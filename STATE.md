@@ -7,6 +7,8 @@ Actualizado: 2026-11-27
 - Repo de la prueba clonado con la cuenta personal en `prueba-lexcore-edwin-mogollon/`, rama `main`, sin cambios.
 - Plazo: ASSUMPTION entrega ≤ 2026-12-01 (5 días naturales desde el commit inicial del 2026-11-26).
 
+- Agente publicado en github.com/eJme1992/prueba-lexcore-edwin-mogollon-agent (público).
+
 ## Tareas
 | Tarea | Estado |
 |---|---|

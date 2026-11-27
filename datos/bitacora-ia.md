@@ -50,3 +50,18 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   corren en esa versión de PHP).
 - **Decisión:** pendiente de Jose: PHP 8.4 de Homebrew solo para el proyecto, o Docker.
 - **Por qué:** se arregla el entorno, no el lock; la inconsistencia se documenta en el PR.
+
+### #4 · 2026-11-27 · Publicar el agente para que se pueda revisar
+- **Herramienta:** Constructor / Claude Code.
+- **Pedido:** subir el agente a un repo propio (`eJme1992/prueba-lexcore-edwin-mogollon-agent`),
+  separado del de la prueba, para que se pueda ver cómo trabajé con IA.
+- **Sugerencia:** la IA propuso hacerlo privado e invitar solo a los evaluadores, porque
+  `conocimiento/prueba.md` resume el enunciado de una prueba privada.
+- **Decisión:** rechazada. Lo dejé público en el repo que ya había creado: la idea es que se
+  pueda mirar sin pedir acceso.
+- **Aceptada:** antes del push la IA revisó qué quedaba expuesto y quitó de los archivos y de la
+  historia (todavía sin publicar) las menciones a mi empleador actual.
+- **Error de la IA, detectado por las pruebas:** al hacer esa limpieza perdió el bit de
+  ejecución de `herramientas/git-personal.sh` y el commit salió igual, porque encadenó las
+  pruebas con un `tail` que siempre devuelve 0. Lo corrigió en el commit siguiente y ahora las
+  corre con `pipefail`. Lección: una prueba que no puede frenar el commit no protege nada.
