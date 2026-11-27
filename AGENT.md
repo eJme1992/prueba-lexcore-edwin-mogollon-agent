@@ -40,8 +40,10 @@ Repo de la prueba: `prueba-lexcore-edwin-mogollon/` (git propio, ignorado por es
 | Leer, correr composer/artisan/tests, editar en una rama propia, commitear en local | ninguna |
 | Elegir un supuesto de negocio o la opción de la Tarea 3 | **Jose** |
 | Primer push de la rama · abrir el PR · cambiar el setup del proyecto | **Jose, explícito** |
-| Merge, push a `main`, force push, reescribir historial publicado | **nunca** |
+| Merge, push a `main` del repo de la prueba, force push, reescribir historial publicado | **nunca** |
+| Push a `main` de **este** repo (`eJme1992/prueba-lexcore-edwin-mogollon-agent`, público) | con las pruebas en verde |
 
+Este agente es público: no escribas en él datos del empleador de Jose ni credenciales.
 GitHub: **solo la cuenta personal `eJme1992`**, a través de `herramientas/git-personal.sh`. La
 cuenta activa de `gh` en esta Mac es la laboral: no la cambies, no la uses. El token no se
 copia a ningún fichero.
