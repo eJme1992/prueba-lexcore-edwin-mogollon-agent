@@ -10,7 +10,7 @@ Actualizado: 2026-11-27
 ## Tareas
 | Tarea | Estado |
 |---|---|
-| Proyecto corriendo en local | pendiente |
+| Proyecto corriendo en local | BLOQUEADO por entorno: el lock exige PHP >= 8.4.1, hay 8.3.13 (flujos/local.md) |
 | Tarea 1 · SOP-114 ingresos | causa raíz identificada (CONFIRMED por lectura), sin corregir |
 | Tarea 2 · cobertura | ambigüedades listadas, esperan decisión de Jose |
 | Tarea 3 · pregunta de criterio | pendiente |
@@ -18,9 +18,10 @@ Actualizado: 2026-11-27
 | Defensa | pendiente |
 
 ## Abierto (lo decide Jose)
+- PHP 8.4: Homebrew `php@8.4` solo para el proyecto (antes `sudo xcodebuild -license accept`) o Docker.
 - Supuestos de la Tarea 2 → `flujos/tarea2.md` §Decisiones.
 - Opción de la Tarea 3.
 - Trailer `Co-Authored-By` en commits asistidos (propuesta: sí, coherente con la bitácora).
 
 ## Próxima acción
-Correr `herramientas/setup-local.sh` y confirmar la suite en verde y el bug reproducido (150000).
+Con PHP 8.4 disponible: `PHP_BIN_DIR=… herramientas/setup-local.sh`, confirmar la suite en verde y el bug reproducido (150000).

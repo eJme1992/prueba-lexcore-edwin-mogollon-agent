@@ -39,3 +39,14 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   00:00 y la regla tiene al menos ocho puntos ambiguos.
 - **Decisión:** pendiente. Lo tomo como hipótesis hasta reproducirlo en local.
 - **Por qué:** una lectura de código no es evidencia de comportamiento; primero lo corro.
+
+### #3 · 2026-11-27 · Setup local: el lock exige PHP 8.4.1
+- **Herramienta:** testLaboral (Claude Code).
+- **Pedido:** levantar el proyecto siguiendo el README.
+- **Hallazgo:** `composer install` falla con PHP 8.3.13: `composer.lock` fija Symfony 8.1, que
+  requiere PHP >= 8.4.1, aunque `composer.json` declara `^8.3`.
+- **Sugerencias descartadas por el propio agente:** `composer update` (el README pide `install`
+  para una instalación reproducible) e `--ignore-platform-reqs` (instalaría paquetes que no
+  corren en esa versión de PHP).
+- **Decisión:** pendiente de Jose: PHP 8.4 de Homebrew solo para el proyecto, o Docker.
+- **Por qué:** se arregla el entorno, no el lock; la inconsistencia se documenta en el PR.
