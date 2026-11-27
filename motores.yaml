@@ -1,0 +1,33 @@
+version: 1
+capacidad: multimotor
+canonico: AGENT.md
+estado_compartido: STATE.md
+skills_canonicas: .claude/skills
+politica_modelo: conservar_referencia_hasta_cero_regresiones
+referencia:
+  motor: UNKNOWN
+  modelo: UNKNOWN
+  esfuerzo: UNKNOWN
+  evidencia: UNKNOWN
+motores:
+  claude:
+    entrada: CLAUDE.md
+    skills: .claude/skills
+    modelo_recomendado: UNKNOWN
+    candidato_ahorro: UNKNOWN
+    estado: preparado
+    pruebas: {}
+  codex:
+    entrada: AGENTS.md
+    skills: .agents/skills
+    modelo_recomendado: UNKNOWN
+    candidato_ahorro: UNKNOWN
+    estado: preparado
+    pruebas: {}
+  gemini:
+    entrada: GEMINI.md
+    skills: .agents/skills
+    modelo_recomendado: UNKNOWN
+    candidato_ahorro: UNKNOWN
+    estado: preparado
+    pruebas: {}

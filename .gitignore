@@ -1,0 +1,4 @@
+# El repo de la prueba tiene su propio git y su propia entrega: no viaja en el del agente (E4).
+/prueba-lexcore-edwin-mogollon/
+.DS_Store
+.permisos-respaldo/

@@ -1,0 +1,32 @@
+# Flujo · Tarea 2 (cobertura)
+
+## 1. Decisiones (las toma Jose, antes de implementar)
+Presentá cada una con las opciones, la consecuencia y tu recomendación. Registrá la respuesta
+en `datos/decisiones.md`.
+| # | Ambigüedad | Opciones |
+|---|---|---|
+| D1 | "plan más reciente" | por `created_at` (+ desempate por `id`) · por `id` · por `expires_at` |
+| D2 | `created_at` descartado por el seeder | corregir `$fillable`/seeder · dejarlo y desempatar por id · documentar solamente |
+| D3 | zona horaria del "final del día" | `config('app.timezone')` · zona del usuario (no existe en el modelo) |
+| D4 | usuario sin planes | `expired` · `none` · 404 |
+| D5 | `currentExpiration()` | fecha del plan más reciente siempre · solo si está activo · null si impago |
+| D6 | ventana de `expiring_soon` | ≤ 7 días inclusive (hoy cuenta) · < 7 |
+| D7 | plan más reciente impago pero hay uno anterior pagado vigente | no activo (regla literal) · activo |
+| D8 | endpoint sin auth (IDOR) | documentar · agregar middleware (cambia el alcance) |
+
+## 2. Implementación
+- `CoverageService`: un solo punto que resuelve "el plan más reciente" y la comparación de
+  fechas, usando `Carbon::today()` / `endOfDay()` según D3. Inyectable el reloj vía
+  `Carbon::setTestNow()` en tests.
+- `CoverageController::status`: `status` ∈ active | expiring_soon | expired (+ lo que diga
+  D4) y `expires_at` `YYYY-MM-DD` o null. Si cambiás el formato sugerido, justificarlo.
+- `CoverageBadge.vue`: los 5 estados; `fetch` con manejo de `!response.ok` y de error de red;
+  `loading` verdadero hasta terminar (hoy se pone en false sin pedir nada); el botón
+  "Renovar" en expired; fecha formateada sin corrimiento de zona (una fecha `YYYY-MM-DD`
+  parseada con `new Date()` se interpreta en UTC y puede mostrarse un día antes).
+- `CoverageTest.php`: con `Carbon::setTestNow()`: vence hoy (activo), venció ayer, a 7 y a 8
+  días, 23:59:59 vs 00:00 del día siguiente, impago más reciente, sin planes, varios planes,
+  endpoint (formato y 404 de usuario inexistente).
+
+## 3. SOLUCION.md §Tarea 2
+Cada decisión D1–D8 con: qué se eligió, alternativas y por qué. Es parte de la evaluación.
