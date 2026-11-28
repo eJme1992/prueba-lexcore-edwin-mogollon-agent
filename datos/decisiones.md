@@ -20,3 +20,4 @@ la sección de supuestos de SOLUCION.md.
 - 2026-11-28 · SOLUCION.md empieza con el link al repo del agente (que lo vean) y a Confluence. La bitácora en SOLUCION.md, la rama y los commits del proyecto son el **paso final**: no se listan a Jose hasta que las tres tareas estén listas.
 - 2026-11-28 · Pint: se corrigen `Controller.php` y `User.php` (originales) **en el mismo commit** del arreglo de la Tarea 1, no en uno aparte como propuso la IA. Criterio: "son correcciones, no modifican los flujos si se aplican". Se explica en SOLUCION.md.
 - 2026-11-28 · Dashboard sin período: no se implementa; se menciona en SOLUCION.md como punto visto, fuera del alcance, que requiere definiciones de negocio.
+- 2026-11-28 · Pint también en `bootstrap/app.php` (espacios sobrantes), mismo criterio y mismo commit. Pint queda en verde en todo el proyecto.

@@ -245,3 +245,4 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   correcciones de formato que no modifican los flujos. El criterio quedó explicado en SOLUCION.md.
 - **Hallazgo de la IA al aplicarlo:** corriendo Pint sobre todo el proyecto aparece un tercer
   detalle en `bootstrap/app.php` (espacios sobrantes). No lo aplicó: no estaba en lo aprobado.
+  Lo consultó, lo aprobé con el mismo criterio y se corrigió: Pint queda en verde en todo el proyecto.

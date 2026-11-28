@@ -29,6 +29,6 @@ Método: skill `depurar`. Análisis y trampas: `conocimiento/prueba.md` §Tarea 
 1. `Dockerfile`, `docker-compose.yml`, `.dockerignore` — receta con PHP 8.4 que respeta el lock.
 2. `Payment`, `app/Repositories/*`, `AppServiceProvider` — repositorio de pagos con estrategias.
 3. Tests de la Tarea 1 (en rojo hasta el 4; o unir 3 y 4 si se prefiere que ninguno quede en rojo).
-4. `DashboardService`, `MonthlyStatementService`, job, controller **+ Pint en `Controller.php` y
-   `User.php`** (decisión de Jose: mismo commit; ver SOLUCION.md §Estilo).
+4. `DashboardService`, `MonthlyStatementService`, job, controller **+ Pint en `Controller.php`,
+   `User.php` y `bootstrap/app.php`** (decisión de Jose: mismo commit; ver SOLUCION.md §Estilo).
 5. `SOLUCION.md`.
