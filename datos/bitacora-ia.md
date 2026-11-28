@@ -262,3 +262,20 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   46 archivos. SOLUCION.md actualizada. La Tarea 1 queda lista.
 - **Error de la IA reconocido:** el comentario falso lo escribió la IA al crear el test, sin
   contrastarlo con lo que el test hace de verdad.
+
+### #14 · 2026-11-28 · Tarea 2: investigación de las decisiones de negocio
+- **Herramienta:** testLaboral (Claude Code, Claude Opus 5.5) con búsqueda web.
+- **Pedido:** dejar asentado en SOLUCION.md que en un proyecto real las ambigüedades las define
+  el analista con los responsables del negocio, y que en la prueba las resuelvo yo; e investigar
+  D1–D8 una por una: cómo lo resuelven otros sistemas, los estándares de Laravel y, con mayor
+  peso, las reglas contables y administrativas de México para 2026.
+- **Qué hizo la IA:** escribió el criterio al inicio de la Tarea 2 en SOLUCION.md; investigó con
+  fuentes primarias (DOF, Código Civil Federal, LFPC, LFPDPPP, OWASP, Stripe, Laravel) y publicó
+  en Confluence una recomendación por decisión, todas marcadas como pendientes de mi decisión.
+- **Hallazgos que cambian el análisis:** la reforma al art. 76 Bis de la LFPC (DOF 12/12/2025)
+  exige avisar una renovación automática al menos 5 días naturales antes; el Código Civil
+  Federal cuenta los días de 24 a 24 horas y exige que el último día sea completo, lo que
+  respalda "vence al final del día"; la Zona Centro de México es UTC−6 fijo desde 2022.
+- **Supuesto de la IA, señalado:** que LexCore opera en México (textos en español y formato de
+  montos); no está dicho en el enunciado.
+- **Decisión:** pendiente. Las ocho opciones las elijo yo.

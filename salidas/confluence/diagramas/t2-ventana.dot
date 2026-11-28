@@ -1,0 +1,11 @@
+digraph ventana { rankdir=LR; nodesep=0.08; ranksep=0.08; node [shape=box style="filled" fontname="DejaVu Sans" fontsize=10 width=1.05 height=0.7 fixedsize=true]; edge [style=invis];
+ labelloc=t; label="Estado según los días que faltan para expires_at (días naturales, Zona Centro de México: America/Mexico_City)"; fontname="DejaVu Sans"; fontsize=11;
+ m2 [label="−2 días\nexpired ✘" fillcolor="#FFEBE6" color="#DE350B"];
+ m1 [label="−1 (ayer)\nexpired ✘" fillcolor="#FFEBE6" color="#DE350B"];
+ d0 [label="0 (vence hoy)\nhasta 23:59:59\nexpiring_soon" fillcolor="#FFF0B3" color="#FF991F" penwidth=2.5];
+ d1 [label="1\nexpiring_soon" fillcolor="#FFF0B3" color="#FF991F"];
+ d5 [label="5\nexpiring_soon\n(mínimo legal\nde aviso)" fillcolor="#FFF0B3" color="#FF991F"];
+ d7 [label="7\nexpiring_soon\n(◆ D6: incluido)" fillcolor="#FFF0B3" color="#FF991F" penwidth=2.5];
+ d8 [label="8 o más\nactive ✔" fillcolor="#E3FCEF" color="#00875A"];
+ m2 -> m1 -> d0 -> d1 -> d5 -> d7 -> d8;
+}
