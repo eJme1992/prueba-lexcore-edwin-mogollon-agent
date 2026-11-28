@@ -18,3 +18,5 @@ la sección de supuestos de SOLUCION.md.
 - 2026-11-28 · Prefijo `I` en interfaces (`IPaymentRepository`): se mantiene aunque no es convención de Laravel; "es una forma de trabajo que aprendí en Wayni y era una política de la empresa".
 - 2026-11-28 · `Payment::user()` se deja aunque no se use: el proyecto simula uno real; se explica en el código.
 - 2026-11-28 · SOLUCION.md empieza con el link al repo del agente (que lo vean) y a Confluence. La bitácora en SOLUCION.md, la rama y los commits del proyecto son el **paso final**: no se listan a Jose hasta que las tres tareas estén listas.
+- 2026-11-28 · Pint: se corrigen `Controller.php` y `User.php` (originales) **en el mismo commit** del arreglo de la Tarea 1, no en uno aparte como propuso la IA. Criterio: "son correcciones, no modifican los flujos si se aplican". Se explica en SOLUCION.md.
+- 2026-11-28 · Dashboard sin período: no se implementa; se menciona en SOLUCION.md como punto visto, fuera del alcance, que requiere definiciones de negocio.

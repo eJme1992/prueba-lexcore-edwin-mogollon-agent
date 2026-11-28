@@ -95,6 +95,13 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 <td>2 rechazos (mantener <code>user()</code> y el prefijo <code>I</code>), 1 aceptada, 1 error de la IA</td>
 <td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
 </tr>
+<tr>
+<td>12</td>
+<td>28/11</td>
+<td>Dashboard sin período y Pint</td>
+<td>1 rechazo (Pint en el mismo commit), 1 aceptada (no implementar período)</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+</tr>
 </tbody>
 </table>
 <ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Por qué hay tantas entradas antes del código</ac:parameter><ac:rich-text-body><p>Primero quise que el agente manejara herramientas y documentara con claridad: si se puede
@@ -345,4 +352,17 @@ reglas: <code>flujos/bitacora.md</code>. Solo intercambios reales.</p>
 <li><strong>Error de la IA reconocido:</strong> el comentario del job quedó desactualizado porque al agregar el
   período actualizó el docblock de la propiedad pero no releyó el comentario de <code>handle()</code>; la
   autorevisión miró el código y los tests, no los comentarios.</li>
+</ul>
+<h3>#12 · 2026-11-28 · Dashboard sin período y estilo con Pint</h3>
+<ul>
+<li><strong>Herramienta:</strong> testLaboral (Claude Code, Claude Opus 5.5).</li>
+<li><strong>Pedido:</strong> cerrar dos puntos de la revisión de la Tarea 1.</li>
+<li><strong>Dashboard sin período:</strong> la IA explicó que el bug corregido era contar cancelados y que el
+  dashboard nunca tuvo período. <strong>Decisión:</strong> no se implementa; se menciona en SOLUCION.md como
+  punto visto, fuera del alcance de la prueba, porque requiere definiciones de negocio.</li>
+<li><strong>Pint en archivos originales:</strong> la IA propuso aplicar las dos correcciones en un commit aparte
+  para no mezclar cambios ajenos al arreglo. <strong>Rechazada:</strong> van en el mismo commit; son
+  correcciones de formato que no modifican los flujos. El criterio quedó explicado en SOLUCION.md.</li>
+<li><strong>Hallazgo de la IA al aplicarlo:</strong> corriendo Pint sobre todo el proyecto aparece un tercer
+  detalle en <code>bootstrap/app.php</code> (espacios sobrantes). No lo aplicó: no estaba en lo aprobado.</li>
 </ul>

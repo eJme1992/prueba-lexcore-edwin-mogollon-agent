@@ -234,3 +234,15 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
 - **Error de la IA reconocido:** el comentario del job quedó desactualizado porque al agregar el
   período actualizó el docblock de la propiedad pero no releyó el comentario de `handle()`; la
   autorevisión miró el código y los tests, no los comentarios.
+
+### #12 · 2026-11-28 · Dashboard sin período y estilo con Pint
+- **Herramienta:** testLaboral (Claude Code, Claude Opus 5.5).
+- **Pedido:** cerrar dos puntos de la revisión de la Tarea 1.
+- **Dashboard sin período:** la IA explicó que el bug corregido era contar cancelados y que el
+  dashboard nunca tuvo período. **Decisión:** no se implementa; se menciona en SOLUCION.md como
+  punto visto, fuera del alcance de la prueba, porque requiere definiciones de negocio.
+- **Pint en archivos originales:** la IA propuso aplicar las dos correcciones en un commit aparte
+  para no mezclar cambios ajenos al arreglo. **Rechazada:** van en el mismo commit; son
+  correcciones de formato que no modifican los flujos. El criterio quedó explicado en SOLUCION.md.
+- **Hallazgo de la IA al aplicarlo:** corriendo Pint sobre todo el proyecto aparece un tercer
+  detalle en `bootstrap/app.php` (espacios sobrantes). No lo aplicó: no estaba en lo aprobado.
