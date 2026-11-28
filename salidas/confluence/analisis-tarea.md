@@ -31,7 +31,7 @@
 > | **Solución posible (propuesta inicial)** | Separar el cálculo en dos: **neto** (sin cancelados) para el dashboard y **bruto** (con cancelados) para el estado de cuenta de contabilidad. Primero los tests que fijan los dos números. |
 > | **Riesgo si se hace mal** | El arreglo rápido (filtrar cancelados en el cálculo actual) corrige el dashboard y **rompe el estado de cuenta** que usa contabilidad (CONT-201). |
 > | **Decisión** | {{estado:DECIDIDO}} Jose eligió **Repository + Strategy + inyección de dependencias** (28/11). Ver [la decisión](#t1-decision). |
-> | **Estado** | {{estado:HECHO}} Implementada: 18 tests en verde; el dashboard devuelve 120.000. Pendiente el commit, que hace Jose. |
+> | **Estado** | {{estado:HECHO}} Implementada: 23 tests en verde; el dashboard devuelve 120.000; el período se valida. Pendiente el commit, que hace Jose. |
 
 
 ![Cómo se produce el bug](diagramas/t1-bug.png)
@@ -126,6 +126,7 @@ Carla de noviembre reporta **30.000** (bruto, su pago cancelado incluido).
 |---|---|---|---|
 | 🔍 | ¿Cómo se ve un pago cancelado en la base? | Solo con soft delete (`deleted_at`). Conserva `status = paid`; no existe estado "cancelled" | el bruto usa `withTrashed()` + `paid`: incluye de verdad a los cancelados |
 | 🔍 | ¿El estado de cuenta respeta el período contable? | **No**: sumaba todo el histórico del usuario. Además nadie despacha el job en el código | {{estado:DECIDIDO}} período = mes por `paid_at` (`YYYY-MM`, UTC), opcional |
+| ⚠️ | ¿Qué pasa con un período mal escrito? | Carbon acepta `2026-13` y lo desborda a enero del año siguiente **sin avisar** | validación estricta: `YYYY-MM` con mes 01–12; si no, error |
 | 📌 | ¿En qué mes cuenta un cancelado? | Carla: pagado el 23/11, cancelado el 27/11 | en el mes del pago (noviembre) |
 
 #### Agregar una variante mañana
@@ -142,10 +143,11 @@ Es un ejemplo para mostrar el diseño: **no está implementado**.
 |---|---|
 | `DashboardTest` (4) | neto 120.000, ignora pending/failed, el endpoint devuelve el **valor** con el seeder |
 | `PaymentRepositoryTest` (6) | cada estrategia por separado, filtro por usuario, período con los dos bordes (00:00:00 y 23:59:59) |
-| `MonthlyStatementTest` (5) | bruto con cancelados, período por `paid_at`, **independencia** neto/bruto, job con período, job viejo sin período |
+| `MonthlyStatementTest` (10) | bruto con cancelados, período por `paid_at`, **rechazo de períodos inválidos** (5 casos), **independencia** neto/bruto, job con período, job viejo sin período |
 
-Resultado: **18 tests en verde** (25 aserciones), [Pint](#g-pint) en verde. Primero se escribieron
-los tests y fallaron (14 en rojo); después se implementó.
+Resultado: **23 tests en verde** (30 aserciones), [Pint](#g-pint) en verde en todo el proyecto.
+Los tests se escribieron antes de cada cambio, en dos ciclos: 14 en rojo antes del arreglo y 3
+de 5 casos en rojo antes de la validación del período.
 
 > [!EXPAND] Para seniors: decisiones finas y verificaciones extra
 > - **Exclusión explícita:** `ExcludeCancelledStrategy` llama a `withoutTrashed()` aunque el scope

@@ -71,7 +71,7 @@ explícita de Jose.</p></ac:rich-text-body></ac:structured-macro>
 </tr>
 <tr>
 <td><strong>Estado</strong></td>
-<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro> Implementada: 18 tests en verde; el dashboard devuelve 120.000. Pendiente el commit, que hace Jose.</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro> Implementada: 23 tests en verde; el dashboard devuelve 120.000; el período se valida. Pendiente el commit, que hace Jose.</td>
 </tr>
 </tbody>
 </table></ac:rich-text-body></ac:structured-macro>
@@ -228,6 +228,12 @@ Carla de noviembre reporta <strong>30.000</strong> (bruto, su pago cancelado inc
 <td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro> período = mes por <code>paid_at</code> (<code>YYYY-MM</code>, UTC), opcional</td>
 </tr>
 <tr>
+<td>⚠️</td>
+<td>¿Qué pasa con un período mal escrito?</td>
+<td>Carbon acepta <code>2026-13</code> y lo desborda a enero del año siguiente <strong>sin avisar</strong></td>
+<td>validación estricta: <code>YYYY-MM</code> con mes 01–12; si no, error</td>
+</tr>
+<tr>
 <td>📌</td>
 <td>¿En qué mes cuenta un cancelado?</td>
 <td>Carla: pagado el 23/11, cancelado el 27/11</td>
@@ -258,13 +264,14 @@ Es un ejemplo para mostrar el diseño: <strong>no está implementado</strong>.</
 <td>cada estrategia por separado, filtro por usuario, período con los dos bordes (00:00:00 y 23:59:59)</td>
 </tr>
 <tr>
-<td><code>MonthlyStatementTest</code> (5)</td>
-<td>bruto con cancelados, período por <code>paid_at</code>, <strong>independencia</strong> neto/bruto, job con período, job viejo sin período</td>
+<td><code>MonthlyStatementTest</code> (10)</td>
+<td>bruto con cancelados, período por <code>paid_at</code>, <strong>rechazo de períodos inválidos</strong> (5 casos), <strong>independencia</strong> neto/bruto, job con período, job viejo sin período</td>
 </tr>
 </tbody>
 </table>
-<p>Resultado: <strong>18 tests en verde</strong> (25 aserciones), <ac:link ac:anchor="g-pint"><ac:plain-text-link-body><![CDATA[Pint]]></ac:plain-text-link-body></ac:link> en verde. Primero se escribieron
-los tests y fallaron (14 en rojo); después se implementó.</p>
+<p>Resultado: <strong>23 tests en verde</strong> (30 aserciones), <ac:link ac:anchor="g-pint"><ac:plain-text-link-body><![CDATA[Pint]]></ac:plain-text-link-body></ac:link> en verde en todo el proyecto.
+Los tests se escribieron antes de cada cambio, en dos ciclos: 14 en rojo antes del arreglo y 3
+de 5 casos en rojo antes de la validación del período.</p>
 <ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: decisiones finas y verificaciones extra</ac:parameter><ac:rich-text-body><ul>
 <li><strong>Exclusión explícita:</strong> <code>ExcludeCancelledStrategy</code> llama a <code>withoutTrashed()</code> aunque el scope
   global ya excluya: la regla no depende de un comportamiento implícito del modelo.</li>
