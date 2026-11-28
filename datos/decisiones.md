@@ -28,3 +28,5 @@ la sección de supuestos de SOLUCION.md.
 - 2026-11-28 · T2 D6: `expiring_soon` = de 0 a 7 días naturales inclusive, en la Hora del Centro, "para cumplir el enunciado y la ley mexicana" (LFPC art. 76 Bis VIII: aviso ≥ 5 días naturales).
 - 2026-11-28 · T2 D7: regla literal (si el plan más reciente está impago no hay cobertura, aunque uno anterior pagado siga vigente). "No podemos contradecir al negocio; sí avisar": el riesgo LFPC art. 7 se documenta en SOLUCION.md.
 - 2026-11-28 · T2 D8: el endpoint sin autenticación se documenta como riesgo alto fuera de alcance (propuesta: Sanctum + Policy). "La investigación era para responder las definiciones faltantes, no para buscar definiciones nuevas."
+- 2026-11-28 · T2 D2: no aplica (falso positivo del análisis: db:seed corre con Model::unguarded() y guarda created_at). No se toca la lógica del seeder; se agrega un comentario que lo explica. Se corrige la documentación que lo presentaba como trampa.
+- 2026-11-28 · Documentación de la T2: el diagrama de flujo del análisis inicial se conserva sin cambios; la regla con las decisiones va en un diagrama nuevo (t2-regla-decidida), "es trabajo nuevo que se debe evidenciar".

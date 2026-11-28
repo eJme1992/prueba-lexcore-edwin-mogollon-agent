@@ -80,7 +80,7 @@ relación inversa `user()`.
 Seeder `DemoSeeder` (fechas relativas a "hoy"): 4 usuarios. Pagos: Ana 50000, Luis 70000,
 Carla 30000 **borrado** (cancelado) → neto 120000, bruto 150000. Coberturas frontera: Ana +3
 meses, Luis vence hoy, Carla venció ayer, Pedro impago +5 días y pagado vencido hace 40
-(el `created_at` de 70 días se pierde por `$fillable`).
+(el `created_at` de 70 días **sí** se guarda: `db:seed` corre sin la protección de `$fillable`).
 
 ## 6. Frontend
 - `resources/js/app.js` está **vacío** y `vite.config.js` no registra el plugin de Vue.
@@ -102,7 +102,7 @@ meses, Luis vence hoy, Carla venció ayer, Pedro impago +5 días y pagado vencid
 | R3 | `DashboardTest` afirma 150000; el test del endpoint solo verifica estructura | la suite verde oculta el bug | T1 | CONFIRMED (ejecutado: suite en verde) |
 | R4 | Job encolado con dependencia de un método compartido | renombrar o cambiar firma rompe jobs ya en cola | T1 | LIKELY (no hay cola real en local) |
 | R5 | Dashboard sin filtro de periodo, el ticket habla de "el periodo" | total histórico vs corte contable | T1 | CONFIRMED por lectura; alcance a documentar |
-| R6 | `$fillable` descarta `created_at`; cast `date` a 00:00; zona UTC fija | "más reciente" empata; "vence hoy" se lee vencido | T2 | CONFIRMED |
+| R6 | cast `date` a 00:00; zona UTC fija. (Que `$fillable` descartara `created_at` en el seeder era un **falso positivo**: `db:seed` corre sin protección; verificado 28/11) | "vence hoy" se lee vencido | T2 | CONFIRMED (el falso positivo, ejecutando) |
 | R7 | API sin autenticación (no hay Sanctum ni middleware) | IDOR: cualquiera consulta la cobertura de cualquier id | T2 | CONFIRMED |
 | R8 | `User` no usa `HasFactory` (`User::factory()` no existe) y `UserFactory` usa columnas que la tabla no tiene | en tests, crear usuarios con `User::create` | T2 | CONFIRMED (ejecutado: método indefinido; sin columna `email_verified_at`) |
 | R9 | `coverage:resend` busca con `strtolower(email)` y `=` | en SQLite no encuentra emails guardados con mayúsculas | T2 | CONFIRMED por lectura |

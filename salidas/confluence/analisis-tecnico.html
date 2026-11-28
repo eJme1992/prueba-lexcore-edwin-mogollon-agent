@@ -183,8 +183,9 @@ hay que tener en cuenta; en rojo, lo que origina el bug.</p>
 </table>
 <ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: detalles del esquema</ac:parameter><ac:rich-text-body><ul>
 <li><code>expires_at</code> es <strong>date</strong> (sin hora) y el <ac:link ac:anchor="g-cast"><ac:plain-text-link-body><![CDATA[cast]]></ac:plain-text-link-body></ac:link> lo carga a las 00:00.</li>
-<li><code>Coverage::$fillable</code> no incluye <code>created_at</code>: el seeder intenta fijarlo y Laravel lo
-  ignora en silencio. "Más reciente por <code>created_at</code>" queda empatado.</li>
+<li><code>Coverage::$fillable</code> no incluye <code>created_at</code>, pero el seeder <strong>sí</strong> lo guarda: <code>db:seed</code> corre
+  los seeders con <code>Model::unguarded()</code>. El análisis inicial lo marcó como trampa; fue un
+  <strong>falso positivo</strong>, detectado al ejecutar <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro> ejecutado.</li>
 <li><code>User</code> no usa el trait <code>HasFactory</code>: <code>User::factory()</code> no existe. Y <code>UserFactory</code> usa
   <code>password</code>, <code>remember_token</code> y <code>email_verified_at</code>, que la tabla no tiene
   <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro> ejecutado.</li>
@@ -272,7 +273,7 @@ hay que tener en cuenta; en rojo, lo que origina el bug.</p>
 </tr>
 <tr>
 <td>R6</td>
-<td><code>created_at</code> ignorado, fecha a las 00:00, UTC fijo</td>
+<td>Fecha a las 00:00 y UTC fijo. (Que <code>created_at</code> se perdiera en el seeder fue un <strong>falso positivo</strong>: <code>db:seed</code> corre sin protección)</td>
 <td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Red</ac:parameter><ac:parameter ac:name="title">ALTO</ac:parameter></ac:structured-macro> "vence hoy" se lee vencido</td>
 <td>T2</td>
 <td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro></td>

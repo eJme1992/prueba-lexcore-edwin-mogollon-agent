@@ -8,7 +8,7 @@ Se presentan con la skill `decidir`; la respuesta va a `datos/decisiones.md`.
 | # | Ambigüedad | Opciones |
 |---|---|---|
 | D1 | "plan más reciente" | por `created_at` (+ desempate por `id`) · por `id` · por `expires_at` |
-| D2 | `created_at` descartado por el seeder | corregir `$fillable`/seeder · dejarlo y desempatar por id · documentar solamente |
+| D2 | ~~`created_at` descartado por el seeder~~ | **no aplica (falso positivo):** `db:seed` corre sin protección de asignación masiva y guarda el dato. Decisión de Jose: no tocar la lógica del seeder; comentario explicativo |
 | D3 | zona horaria del "final del día" | `config('app.timezone')` · zona del usuario (no existe en el modelo) |
 | D4 | usuario sin planes | `expired` · `none` · 404 |
 | D5 | `currentExpiration()` | fecha del plan más reciente siempre · solo si está activo · null si impago |

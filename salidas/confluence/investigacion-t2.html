@@ -32,12 +32,12 @@ México. Volver a: <ac:link><ri:page ri:content-title="Análisis de la tarea" />
 </tr>
 <tr>
 <td>D2</td>
-<td>El seeder pierde <code>created_at</code></td>
-<td>corregir seeder · abrir <code>$fillable</code> · solo documentar</td>
-<td><code>$fillable</code> es lista blanca; <code>preventSilentlyDiscardingAttributes</code> expone el descarte</td>
+<td>~~El seeder pierde <code>created_at</code>~~</td>
 <td>—</td>
-<td>corregir el seeder con asignación explícita</td>
-<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+<td><strong>falso positivo:</strong> <code>db:seed</code> corre con <code>Model::unguarded()</code> y guarda el dato</td>
+<td>—</td>
+<td>no tocar la lógica del seeder; comentario explicativo</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro> no aplica (28/11)</td>
 </tr>
 <tr>
 <td>D3</td>
@@ -109,15 +109,17 @@ México. Volver a: <ac:link><ri:page ri:content-title="Análisis de la tarea" />
 <li><strong>Recomendación:</strong> <code>orderByDesc('created_at')-&gt;orderByDesc('id')</code>.</li>
 <li><strong>Decisión de Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: OK, se sigue la recomendación.</li>
 </ul>
-<h2>D2 · El seeder pierde <code>created_at</code></h2>
+<h2>D2 · El seeder pierde <code>created_at</code> — falso positivo</h2>
+<ac:structured-macro ac:name="warning"><ac:parameter ac:name="title">⚠️ Corrección: esta trampa no existe</ac:parameter><ac:rich-text-body><p>El análisis inicial (por lectura) concluyó que <code>Coverage::$fillable</code>, al no incluir <code>created_at</code>,
+hacía que el seeder lo descartara. <strong>Al ejecutarlo antes de implementar, resultó falso:</strong> el plan
+viejo de Pedro se guarda con <code>created_at</code> de hace 70 días. La causa está en Laravel: <code>db:seed</code>
+ejecuta los seeders dentro de <code>Model::unguarded()</code> (<code>SeedCommand</code>), y <code>$this-&gt;seed()</code> en los
+tests llama a ese mismo comando. Fuera del seeder, <code>Coverage::create()</code> sí lo descartaría.</p></ac:rich-text-body></ac:structured-macro>
 <ul>
-<li><strong>Qué pasa:</strong> <code>Coverage::$fillable</code> no incluye <code>created_at</code>, y Laravel descarta en silencio lo que
-  no está en la lista (la opción <code>preventSilentlyDiscardingAttributes</code> lo convertiría en error).</li>
-<li><strong>Por qué no agregarlo a <code>$fillable</code>:</strong> <code>$fillable</code> es una lista blanca contra asignación masiva;
-  abrir <code>created_at</code> permitiría que una petición falsee la fecha de contratación.</li>
-<li><strong>Recomendación:</strong> corregir el seeder asignando <code>created_at</code> de forma explícita (fuera de la
-  asignación masiva), para que el dato de prueba refleje lo que el autor quiso: el plan viejo de
-  Pedro creado hace 70 días. Documentarlo como cambio en los datos de prueba.</li>
+<li><strong>Lo que se había analizado</strong> (se conserva como registro): no abrir <code>$fillable</code>, porque es una
+  lista blanca contra asignación masiva, y corregir el seeder con asignación explícita.</li>
+<li><strong>Decisión de Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: no se toca la lógica del seeder; se agrega un comentario
+  que explica por qué <code>created_at</code> funciona, para que nadie caiga en la misma confusión.</li>
 </ul>
 <h2>D3 · ¿En qué zona horaria termina el día?</h2>
 <ul>

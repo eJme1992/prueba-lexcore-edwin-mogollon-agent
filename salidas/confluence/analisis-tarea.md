@@ -186,7 +186,7 @@ de 5 casos en rojo antes de la validación del período.
 > | **Causa** | Trabajo incompleto, y una regla de negocio con **8 puntos ambiguos** (qué plan cuenta, en qué zona horaria termina el día, qué pasa sin planes, entre otros). |
 > | **Solución posible** | Un único servicio que aplique la regla en un solo lugar, un endpoint que exponga el estado, un badge con los 5 estados y tests de cada caso límite (vence hoy, venció ayer, 7 vs 8 días, impago). |
 > | **Riesgo si se hace mal** | Marcar como vencido a quien vence hoy, o como activo a quien tiene el último plan impago. Además, el endpoint queda abierto a cualquiera (🔒 IDOR). |
-> | **Decisión pendiente** | {{estado:PENDIENTE}} Las 8 interpretaciones D1–D8 (Jose), antes de programar. |
+> | **Decisión** | {{estado:DECIDIDO}} Jose resolvió D1–D8 el 28/11 con una investigación previa (otros sistemas, Laravel y marco de México 2026). Ver [la regla con las decisiones tomadas](#t2-regla-decidida). |
 
 
 **La regla:** un usuario tiene cobertura activa si su **plan más reciente** está **pagado** y
@@ -200,6 +200,10 @@ expiring_soon · expired · loading · error) y los tests de casos límite.
 
 Cada rombo o caja violeta (◆) es un punto donde **la regla admite más de una lectura**. La
 prueba pide decidir y justificar cada uno.
+
+> [!NOTE] Diagrama del análisis inicial
+> Este es el diagrama **antes** de decidir y se conserva sin cambios como registro. La versión con
+> las decisiones tomadas está en [La regla con las decisiones tomadas](#t2-regla-decidida).
 
 ### Los datos de prueba (seeder)
 
@@ -216,7 +220,7 @@ prueba pide decidir y justificar cada uno.
 
 | | Trampa | Consecuencia si no se ve |
 |---|---|---|
-| ⚠️ | El seeder intenta fijar `created_at` y el modelo lo ignora | los dos planes de Pedro empatan en "más reciente" |
+| ✅ | ~~El seeder pierde `created_at`~~: **falso positivo**. `db:seed` corre sin la protección de `$fillable` y el dato se guarda (verificado ejecutando) | ninguna: Pedro queda con el impago como más reciente |
 | ⚠️ | `expires_at` se carga a las 00:00 | comparar con "ahora" marca a Luis vencido todo el día |
 | ⚠️ | Zona horaria fija en UTC | "fin del día" ¿de quién? |
 | ⚠️ | `coverage:resend` imprime "vencida (vence: fecha)" | con un plan impago futuro diría "vencida, vence en 5 días" |
@@ -228,7 +232,7 @@ prueba pide decidir y justificar cada uno.
 | | Duda | Opciones | Estado |
 |---|---|---|---|
 | D1 | ¿Cuál es el plan "más reciente"? | por `created_at` (+ desempate por id) · por id · por `expires_at` | {{estado:PENDIENTE}} |
-| D2 | El seeder pierde `created_at` | corregir modelo/seeder · desempatar por id · solo documentar | {{estado:PENDIENTE}} |
+| D2 | ~~El seeder pierde `created_at`~~ | no aplica: falso positivo del análisis | {{estado:DECIDIDO}} |
 | D3 | ¿"Fin del día" en qué zona? | la de la app (UTC) · la del usuario (no existe en el modelo) | {{estado:PENDIENTE}} |
 | D4 | Usuario sin planes | expired · none · 404 | {{estado:PENDIENTE}} |
 | D5 | ¿Qué devuelve `currentExpiration()`? | siempre la fecha del más reciente · solo si está activo · null si impago | {{estado:PENDIENTE}} |
@@ -249,13 +253,46 @@ México 2026). La matriz completa, el detalle y las fuentes están en una págin
 | | Recomendación del agente | Estado |
 |---|---|---|
 | D1 | `created_at` descendente, desempate por `id` | {{estado:DECIDIDO}} |
-| D2 | corregir el seeder, no `$fillable` | {{estado:PENDIENTE}} |
+| D2 | no aplica (falso positivo); no se toca la lógica del seeder | {{estado:DECIDIDO}} |
 | D3 | día evaluado en `America/Mexico_City` (Hora del Centro, zona del empleador) | {{estado:DECIDIDO}} |
 | D4 | `200` + `expired` + `expires_at: null` + `contracted_at`; el front muestra Contratar (sin fecha) o Renovar | {{estado:DECIDIDO}} |
 | D5 | fecha solo si está vigente | {{estado:DECIDIDO}} |
 | D6 | 0 a 7 días naturales, incluido el 7 | {{estado:DECIDIDO}} |
 | D7 | regla literal + riesgo documentado | {{estado:DECIDIDO}} |
 | D8 | riesgo alto documentado | {{estado:DECIDIDO}} |
+
+
+### La regla con las decisiones tomadas {#t2-regla-decidida}
+
+> [!TIP] ✅ Trabajo del 28/11: las ocho decisiones, aplicadas
+> Jose resolvió D1–D8 una por una sobre la
+> [investigación](confluence:Tarea 2 · Investigación de decisiones de negocio). Este diagrama es
+> **nuevo**: muestra la regla completa ya sin ambigüedades. El del análisis inicial queda arriba
+> como registro.
+
+![Regla de cobertura con las decisiones tomadas](diagramas/t2-regla-decidida.png)
+
+| | Decisión | Por qué |
+|---|---|---|
+| D1 | plan más reciente: `created_at` descendente, desempate por `id` | así ordena Laravel Cashier; "reciente" es cuándo se contrató |
+| D2 | **no aplica:** el seeder sí guarda `created_at` | falso positivo del análisis, detectado al ejecutar; comentario explicativo en el seeder |
+| D3 | "hoy" en la Hora del Centro (UTC−6, `America/Mexico_City`) | es la zona del empleador (Morelia, Michoacán) |
+| D4 | sin planes: `200` + `expired` + `contracted_at: null` → «Contratar» | renovar no es lo mismo que contratar; la fecha de contratación lo indica sin bandera |
+| D5 | `expires_at` solo si la cobertura está vigente | el código pide la fecha "vigente"; evita mensajes contradictorios |
+| D6 | `expiring_soon` de 0 a 7 días naturales, incluido el 7 | cumple el enunciado y la LFPC (aviso ≥ 5 días naturales) |
+| D7 | regla literal: si el último plan está impago, no hay cobertura | no se contradice al negocio; el riesgo se le avisa |
+| D8 | sin autenticación: riesgo alto documentado, fuera de alcance | la investigación respondía definiciones faltantes, no creaba nuevas |
+
+**Cómo responde el endpoint** con el seeder (cargado el 28/11/2026):
+
+| Usuario | Respuesta | Badge |
+|---|---|---|
+| Ana | `{"status":"active","expires_at":"2027-02-28","contracted_at":"2026-11-28"}` | verde |
+| Luis (vence hoy) | `{"status":"expiring_soon","expires_at":"2026-11-28","contracted_at":"2026-11-28"}` | ámbar |
+| Carla (venció ayer) | `{"status":"expired","expires_at":null,"contracted_at":"2026-11-28"}` | rojo · Renovar |
+| Pedro (último plan impago) | `{"status":"expired","expires_at":null,"contracted_at":"2026-11-28"}` | rojo · Renovar |
+| usuario sin planes | `{"status":"expired","expires_at":null,"contracted_at":null}` | rojo · Contratar |
+| usuario inexistente | `404` | error |
 
 > [!EXPAND] Para seniors: implementación y tests
 > - Un solo punto en el service resuelve "el plan más reciente" y la comparación de fechas

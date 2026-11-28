@@ -299,3 +299,20 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   la había marcado CONFIRMED solo leyendo. Además, en el chat afirmó que el desempate por `id` daba
   igual el resultado correcto, y era al revés: el plan viejo se inserta después y tiene el `id`
   mayor. Lo detectó al verificar antes de implementar. D2 queda abierta.
+
+### #16 · 2026-11-28 · D2 cerrada y la regla decidida, documentada como trabajo nuevo
+- **Herramienta:** testLaboral (Claude Code, Claude Opus 5.5).
+- **Pedido:** cerrar D2 (no tocar la lógica del seeder, corregir la documentación de la trampa
+  falsa, agregar un comentario explicativo) y actualizar la documentación principal con las
+  decisiones, con un diagrama de flujo nuevo. "No toques el viejo: es trabajo nuevo que se debe
+  evidenciar."
+- **Qué hizo la IA:** corrigió la trampa falsa en 9 lugares (conocimiento del agente, casos de
+  evaluación, análisis técnico, análisis de la tarea, investigación y el diagrama de datos);
+  agregó el comentario en `DemoSeeder` y verificó ejecutando lo que afirma (fuera del seeder,
+  `Coverage::create()` sí descarta `created_at`); dibujó `t2-regla-decidida` y sumó a "Análisis de
+  la tarea" la regla con las decisiones y ejemplos de respuesta.
+- **Error de la IA, corregido por la instrucción:** antes de la indicación había editado el diagrama
+  de flujo viejo para quitar la línea de D2. Lo restauró desde git: el diagrama del análisis
+  inicial queda intacto como evidencia, con una nota que remite al nuevo.
+- **Resultado:** 23 tests en verde y Pint en verde (el seeder solo sumó un comentario); páginas
+  publicadas sin errores.

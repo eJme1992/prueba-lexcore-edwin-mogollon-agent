@@ -18,7 +18,7 @@
 | | Pregunta | Opciones | Cómo lo resuelven otros / Laravel | Marco México 2026 | Recomendación del agente | Decisión de Jose |
 |---|---|---|---|---|---|---|
 | D1 | ¿Cuál es el plan "más reciente"? | `created_at` · `id` · `expires_at` | Laravel Cashier ordena las suscripciones por `created_at` descendente | — | `created_at` desc, desempate por `id` | {{estado:DECIDIDO}} OK: se sigue la recomendación (28/11) |
-| D2 | El seeder pierde `created_at` | corregir seeder · abrir `$fillable` · solo documentar | `$fillable` es lista blanca; `preventSilentlyDiscardingAttributes` expone el descarte | — | corregir el seeder con asignación explícita | {{estado:PENDIENTE}} |
+| D2 | ~~El seeder pierde `created_at`~~ | — | **falso positivo:** `db:seed` corre con `Model::unguarded()` y guarda el dato | — | no tocar la lógica del seeder; comentario explicativo | {{estado:DECIDIDO}} no aplica (28/11) |
 | D3 | ¿En qué zona termina el día? | UTC (app) · zona del negocio · zona del usuario | guardar en UTC, evaluar en la zona del negocio | Husos Horarios 2022: Zona Centro UTC−6 fijo · CCF arts. 1178–1179: el día va de 24 a 24 y el último debe ser completo | "hoy" en `America/Mexico_City` vs fecha de `expires_at` | {{estado:DECIDIDO}} Hora del Centro (UTC−6), zona del empleador en Morelia, Michoacán (28/11) |
 | D4 | Usuario sin planes | `expired` · `none` · `404` | `404` = recurso inexistente; el usuario existe | — | `200` + `expired` + `expires_at: null`; `404` solo si no existe el usuario | {{estado:DECIDIDO}} back según la recomendación + `contracted_at` (fecha de contratación del plan más reciente): si es `null` el front muestra **Contratar**, si no **Renovar** (28/11) |
 | D5 | ¿Qué devuelve `currentExpiration()`? | siempre la del más reciente · solo si vigente · null si impago | el docblock dice "vencimiento **vigente**" | — | fecha solo si está vigente; si no, `null` | {{estado:DECIDIDO}} OK: se sigue la recomendación (28/11) |
@@ -42,14 +42,19 @@ La columna **Decisión de Jose** se completa cuando Jose elige; cada elección p
 - **Recomendación:** `orderByDesc('created_at')->orderByDesc('id')`.
 - **Decisión de Jose** {{estado:DECIDIDO}}: OK, se sigue la recomendación.
 
-## D2 · El seeder pierde `created_at`
-- **Qué pasa:** `Coverage::$fillable` no incluye `created_at`, y Laravel descarta en silencio lo que
-  no está en la lista (la opción `preventSilentlyDiscardingAttributes` lo convertiría en error).
-- **Por qué no agregarlo a `$fillable`:** `$fillable` es una lista blanca contra asignación masiva;
-  abrir `created_at` permitiría que una petición falsee la fecha de contratación.
-- **Recomendación:** corregir el seeder asignando `created_at` de forma explícita (fuera de la
-  asignación masiva), para que el dato de prueba refleje lo que el autor quiso: el plan viejo de
-  Pedro creado hace 70 días. Documentarlo como cambio en los datos de prueba.
+## D2 · El seeder pierde `created_at` — falso positivo
+
+> [!WARNING] ⚠️ Corrección: esta trampa no existe
+> El análisis inicial (por lectura) concluyó que `Coverage::$fillable`, al no incluir `created_at`,
+> hacía que el seeder lo descartara. **Al ejecutarlo antes de implementar, resultó falso:** el plan
+> viejo de Pedro se guarda con `created_at` de hace 70 días. La causa está en Laravel: `db:seed`
+> ejecuta los seeders dentro de `Model::unguarded()` (`SeedCommand`), y `$this->seed()` en los
+> tests llama a ese mismo comando. Fuera del seeder, `Coverage::create()` sí lo descartaría.
+
+- **Lo que se había analizado** (se conserva como registro): no abrir `$fillable`, porque es una
+  lista blanca contra asignación masiva, y corregir el seeder con asignación explícita.
+- **Decisión de Jose** {{estado:DECIDIDO}}: no se toca la lógica del seeder; se agrega un comentario
+  que explica por qué `created_at` funciona, para que nadie caiga en la misma confusión.
 
 ## D3 · ¿En qué zona horaria termina el día?
 - **México:** desde la Ley de los Husos Horarios (DOF 28/10/2022) no hay horario de verano salvo en

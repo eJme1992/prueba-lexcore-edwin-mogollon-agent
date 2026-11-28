@@ -102,8 +102,9 @@ hay que tener en cuenta; en rojo, lo que origina el bug.
 
 > [!EXPAND] Para seniors: detalles del esquema
 > - `expires_at` es **date** (sin hora) y el [cast](#g-cast) lo carga a las 00:00.
-> - `Coverage::$fillable` no incluye `created_at`: el seeder intenta fijarlo y Laravel lo
->   ignora en silencio. "Más reciente por `created_at`" queda empatado.
+> - `Coverage::$fillable` no incluye `created_at`, pero el seeder **sí** lo guarda: `db:seed` corre
+>   los seeders con `Model::unguarded()`. El análisis inicial lo marcó como trampa; fue un
+>   **falso positivo**, detectado al ejecutar {{estado:CONFIRMED}} ejecutado.
 > - `User` no usa el trait `HasFactory`: `User::factory()` no existe. Y `UserFactory` usa
 >   `password`, `remember_token` y `email_verified_at`, que la tabla no tiene
 >   {{estado:CONFIRMED}} ejecutado.
@@ -129,7 +130,7 @@ No todo se arregla; **todo se documenta**.
 | R3 | El test afirma el valor con bug (150.000) | {{estado:ALTO}} la suite verde oculta el bug | T1 | {{estado:CONFIRMED}} ejecutado |
 | R4 | Job encolado depende de un método compartido | {{estado:MEDIO}} romper jobs en cola | T1 | {{estado:LIKELY}} |
 | R5 | El dashboard no filtra por periodo | {{estado:MEDIO}} total histórico vs corte contable | T1 | {{estado:CONFIRMED}} |
-| R6 | `created_at` ignorado, fecha a las 00:00, UTC fijo | {{estado:ALTO}} "vence hoy" se lee vencido | T2 | {{estado:CONFIRMED}} |
+| R6 | Fecha a las 00:00 y UTC fijo. (Que `created_at` se perdiera en el seeder fue un **falso positivo**: `db:seed` corre sin protección) | {{estado:ALTO}} "vence hoy" se lee vencido | T2 | {{estado:CONFIRMED}} |
 | R7 | 🔒 API sin autenticación ([IDOR](#g-idor)) | {{estado:ALTO}} cualquiera ve la cobertura de otro | T2 | {{estado:CONFIRMED}} |
 | R8 | `User` sin `HasFactory` y `UserFactory` no coincide con la tabla | {{estado:MEDIO}} tests que fallan al crear usuarios | T2 | {{estado:CONFIRMED}} ejecutado |
 | R9 | `coverage:resend` y mayúsculas en el email | {{estado:BAJO}} no encuentra al usuario | T2 | {{estado:CONFIRMED}} |

@@ -1,0 +1,24 @@
+// Regla de cobertura con las decisiones D1-D8 tomadas por Jose (28/11/2026).
+// Trabajo nuevo: el diagrama del analisis inicial (t2-regla.dot) se conserva sin cambios.
+digraph t2d { rankdir=TB; nodesep=0.45; ranksep=0.42; node [fontname="DejaVu Sans" fontsize=11 style=filled]; edge [fontname="DejaVu Sans" fontsize=10 color="#6B778C"];
+ labelloc=t; label="Regla de cobertura — decisiones tomadas (28/11/2026)"; fontname="DejaVu Sans"; fontsize=13;
+ req [shape=box style="rounded,filled" label="GET /api/users/{user}/coverage" fillcolor="#DEEBFF" color="#0052CC"];
+ existe [shape=diamond label="¿Existe el usuario?" fillcolor="#F4F5F7" color="#97A0AF"];
+ n404 [shape=box style="rounded,filled" label="404 (route model binding)" fillcolor="#F4F5F7" color="#97A0AF"];
+ tiene [shape=diamond label="¿Tiene planes?" fillcolor="#F4F5F7" color="#97A0AF"];
+ sin [shape=box style="rounded,filled" label="✔ D4: 200 · expired\nexpires_at: null · contracted_at: null\nbotón «Contratar»" fillcolor="#FFEBE6" color="#DE350B"];
+ rec [shape=box style="rounded,filled" label="✔ D1: plan más reciente\ncreated_at desc, desempate por id\ncontracted_at = su created_at (D4)" fillcolor="#E3FCEF" color="#00875A"];
+ pag [shape=diamond label="¿Pagado?\n✔ D7: regla literal" fillcolor="#E3FCEF" color="#00875A"];
+ vig [shape=diamond label="¿Hoy ≤ expires_at?\n✔ D3: «hoy» en Hora del Centro\n(UTC−6, America/Mexico_City)" fillcolor="#E3FCEF" color="#00875A"];
+ ven [shape=diamond label="¿Faltan 0 a 7 días\nnaturales?\n✔ D6: incluye el 7" fillcolor="#E3FCEF" color="#00875A"];
+ exp [shape=box style="rounded,filled" label="expired ✘\nexpires_at: null (D5)\nbotón «Renovar»" fillcolor="#FFEBE6" color="#DE350B"];
+ soon [shape=box style="rounded,filled" label="expiring_soon ⚠\nexpires_at: fecha (D5)" fillcolor="#FFF0B3" color="#FF991F"];
+ act [shape=box style="rounded,filled" label="active ✔\nexpires_at: fecha (D5)" fillcolor="#E3FCEF" color="#00875A"];
+ d8 [shape=note label="✔ D8: el endpoint no tiene autenticación.\nRiesgo alto documentado, fuera de alcance\n(propuesta: Sanctum + Policy)." fillcolor="#FFFFFF" color="#DE350B" fontcolor="#DE350B"];
+ d7 [shape=note label="Riesgo avisado a negocio (LFPC art. 7):\nun plan anterior pagado y vigente\nno da cobertura si el último está impago." fillcolor="#FFFFFF" color="#FF991F"];
+ req -> existe; existe -> n404 [label="no"]; existe -> tiene [label="sí"];
+ tiene -> sin [label="no"]; tiene -> rec [label="sí"]; rec -> pag;
+ pag -> exp [label="no"]; pag -> vig [label="sí"]; vig -> exp [label="no"]; vig -> ven [label="sí"];
+ ven -> soon [label="sí"]; ven -> act [label="no (8 o más)"];
+ d8 -> req [style=dotted arrowhead=none]; d7 -> pag [style=dotted arrowhead=none];
+}

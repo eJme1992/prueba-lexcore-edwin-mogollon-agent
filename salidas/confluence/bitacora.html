@@ -121,7 +121,14 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 <td>28/11</td>
 <td>Tarea 2: decisiones D1–D8</td>
 <td>6 aceptadas, D4 corregida (rechacé la bandera), D2 era una trampa falsa (error de la IA)</td>
-<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Yellow</ac:parameter><ac:parameter ac:name="title">LIKELY</ac:parameter></ac:structured-macro></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>16</td>
+<td>28/11</td>
+<td>D2 cerrada y regla decidida como trabajo nuevo</td>
+<td>1 aceptada, 1 error de la IA (había tocado el diagrama viejo)</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
 </tr>
 </tbody>
 </table>
@@ -443,4 +450,22 @@ reglas: <code>flujos/bitacora.md</code>. Solo intercambios reales.</p>
   la había marcado CONFIRMED solo leyendo. Además, en el chat afirmó que el desempate por <code>id</code> daba
   igual el resultado correcto, y era al revés: el plan viejo se inserta después y tiene el <code>id</code>
   mayor. Lo detectó al verificar antes de implementar. D2 queda abierta.</li>
+</ul>
+<h3>#16 · 2026-11-28 · D2 cerrada y la regla decidida, documentada como trabajo nuevo</h3>
+<ul>
+<li><strong>Herramienta:</strong> testLaboral (Claude Code, Claude Opus 5.5).</li>
+<li><strong>Pedido:</strong> cerrar D2 (no tocar la lógica del seeder, corregir la documentación de la trampa
+  falsa, agregar un comentario explicativo) y actualizar la documentación principal con las
+  decisiones, con un diagrama de flujo nuevo. "No toques el viejo: es trabajo nuevo que se debe
+  evidenciar."</li>
+<li><strong>Qué hizo la IA:</strong> corrigió la trampa falsa en 9 lugares (conocimiento del agente, casos de
+  evaluación, análisis técnico, análisis de la tarea, investigación y el diagrama de datos);
+  agregó el comentario en <code>DemoSeeder</code> y verificó ejecutando lo que afirma (fuera del seeder,
+  <code>Coverage::create()</code> sí descarta <code>created_at</code>); dibujó <code>t2-regla-decidida</code> y sumó a "Análisis de
+  la tarea" la regla con las decisiones y ejemplos de respuesta.</li>
+<li><strong>Error de la IA, corregido por la instrucción:</strong> antes de la indicación había editado el diagrama
+  de flujo viejo para quitar la línea de D2. Lo restauró desde git: el diagrama del análisis
+  inicial queda intacto como evidencia, con una nota que remite al nuevo.</li>
+<li><strong>Resultado:</strong> 23 tests en verde y Pint en verde (el seeder solo sumó un comentario); páginas
+  publicadas sin errores.</li>
 </ul>

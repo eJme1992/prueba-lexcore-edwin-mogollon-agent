@@ -372,8 +372,8 @@ de 5 casos en rojo antes de la validación del período.</p>
 <td>Marcar como vencido a quien vence hoy, o como activo a quien tiene el último plan impago. Además, el endpoint queda abierto a cualquiera (🔒 IDOR).</td>
 </tr>
 <tr>
-<td><strong>Decisión pendiente</strong></td>
-<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro> Las 8 interpretaciones D1–D8 (Jose), antes de programar.</td>
+<td><strong>Decisión</strong></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro> Jose resolvió D1–D8 el 28/11 con una investigación previa (otros sistemas, Laravel y marco de México 2026). Ver <ac:link ac:anchor="t2-regla-decidida"><ac:plain-text-link-body><![CDATA[la regla con las decisiones tomadas]]></ac:plain-text-link-body></ac:link>.</td>
 </tr>
 </tbody>
 </table></ac:rich-text-body></ac:structured-macro>
@@ -385,6 +385,8 @@ expiring_soon · expired · loading · error) y los tests de casos límite.</p>
 <ac:image ac:align="center" ac:width="860" ac:alt="La regla como diagrama de flujo, con sus puntos ambiguos"><ri:attachment ri:filename="t2-regla.png" /></ac:image>
 <p>Cada rombo o caja violeta (◆) es un punto donde <strong>la regla admite más de una lectura</strong>. La
 prueba pide decidir y justificar cada uno.</p>
+<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">Diagrama del análisis inicial</ac:parameter><ac:rich-text-body><p>Este es el diagrama <strong>antes</strong> de decidir y se conserva sin cambios como registro. La versión con
+las decisiones tomadas está en <ac:link ac:anchor="t2-regla-decidida"><ac:plain-text-link-body><![CDATA[La regla con las decisiones tomadas]]></ac:plain-text-link-body></ac:link>.</p></ac:rich-text-body></ac:structured-macro>
 <h3>Los datos de prueba (seeder)</h3>
 <ac:image ac:align="center" ac:width="860" ac:alt="Vencimientos del seeder respecto de hoy"><ri:attachment ri:filename="seeder.png" /></ac:image>
 <table>
@@ -434,9 +436,9 @@ prueba pide decidir y justificar cada uno.</p>
 </thead>
 <tbody>
 <tr>
-<td>⚠️</td>
-<td>El seeder intenta fijar <code>created_at</code> y el modelo lo ignora</td>
-<td>los dos planes de Pedro empatan en "más reciente"</td>
+<td>✅</td>
+<td>~~El seeder pierde <code>created_at</code>~~: <strong>falso positivo</strong>. <code>db:seed</code> corre sin la protección de <code>$fillable</code> y el dato se guarda (verificado ejecutando)</td>
+<td>ninguna: Pedro queda con el impago como más reciente</td>
 </tr>
 <tr>
 <td>⚠️</td>
@@ -484,9 +486,9 @@ prueba pide decidir y justificar cada uno.</p>
 </tr>
 <tr>
 <td>D2</td>
-<td>El seeder pierde <code>created_at</code></td>
-<td>corregir modelo/seeder · desempatar por id · solo documentar</td>
-<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+<td>~~El seeder pierde <code>created_at</code>~~</td>
+<td>no aplica: falso positivo del análisis</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro></td>
 </tr>
 <tr>
 <td>D3</td>
@@ -548,8 +550,8 @@ México 2026). La matriz completa, el detalle y las fuentes están en una págin
 </tr>
 <tr>
 <td>D2</td>
-<td>corregir el seeder, no <code>$fillable</code></td>
-<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+<td>no aplica (falso positivo); no se toca la lógica del seeder</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro></td>
 </tr>
 <tr>
 <td>D3</td>
@@ -580,6 +582,105 @@ México 2026). La matriz completa, el detalle y las fuentes están en una págin
 <td>D8</td>
 <td>riesgo alto documentado</td>
 <td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro></td>
+</tr>
+</tbody>
+</table>
+<h3>La regla con las decisiones tomadas <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">t2-regla-decidida</ac:parameter></ac:structured-macro></h3>
+<ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">✅ Trabajo del 28/11: las ocho decisiones, aplicadas</ac:parameter><ac:rich-text-body><p>Jose resolvió D1–D8 una por una sobre la
+<ac:link><ri:page ri:content-title="Tarea 2 · Investigación de decisiones de negocio" /><ac:plain-text-link-body><![CDATA[investigación]]></ac:plain-text-link-body></ac:link>. Este diagrama es
+<strong>nuevo</strong>: muestra la regla completa ya sin ambigüedades. El del análisis inicial queda arriba
+como registro.</p></ac:rich-text-body></ac:structured-macro>
+<ac:image ac:align="center" ac:width="860" ac:alt="Regla de cobertura con las decisiones tomadas"><ri:attachment ri:filename="t2-regla-decidida.png" /></ac:image>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Decisión</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>plan más reciente: <code>created_at</code> descendente, desempate por <code>id</code></td>
+<td>así ordena Laravel Cashier; "reciente" es cuándo se contrató</td>
+</tr>
+<tr>
+<td>D2</td>
+<td><strong>no aplica:</strong> el seeder sí guarda <code>created_at</code></td>
+<td>falso positivo del análisis, detectado al ejecutar; comentario explicativo en el seeder</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>"hoy" en la Hora del Centro (UTC−6, <code>America/Mexico_City</code>)</td>
+<td>es la zona del empleador (Morelia, Michoacán)</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>sin planes: <code>200</code> + <code>expired</code> + <code>contracted_at: null</code> → «Contratar»</td>
+<td>renovar no es lo mismo que contratar; la fecha de contratación lo indica sin bandera</td>
+</tr>
+<tr>
+<td>D5</td>
+<td><code>expires_at</code> solo si la cobertura está vigente</td>
+<td>el código pide la fecha "vigente"; evita mensajes contradictorios</td>
+</tr>
+<tr>
+<td>D6</td>
+<td><code>expiring_soon</code> de 0 a 7 días naturales, incluido el 7</td>
+<td>cumple el enunciado y la LFPC (aviso ≥ 5 días naturales)</td>
+</tr>
+<tr>
+<td>D7</td>
+<td>regla literal: si el último plan está impago, no hay cobertura</td>
+<td>no se contradice al negocio; el riesgo se le avisa</td>
+</tr>
+<tr>
+<td>D8</td>
+<td>sin autenticación: riesgo alto documentado, fuera de alcance</td>
+<td>la investigación respondía definiciones faltantes, no creaba nuevas</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cómo responde el endpoint</strong> con el seeder (cargado el 28/11/2026):</p>
+<table>
+<thead>
+<tr>
+<th>Usuario</th>
+<th>Respuesta</th>
+<th>Badge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ana</td>
+<td><code>{"status":"active","expires_at":"2027-02-28","contracted_at":"2026-11-28"}</code></td>
+<td>verde</td>
+</tr>
+<tr>
+<td>Luis (vence hoy)</td>
+<td><code>{"status":"expiring_soon","expires_at":"2026-11-28","contracted_at":"2026-11-28"}</code></td>
+<td>ámbar</td>
+</tr>
+<tr>
+<td>Carla (venció ayer)</td>
+<td><code>{"status":"expired","expires_at":null,"contracted_at":"2026-11-28"}</code></td>
+<td>rojo · Renovar</td>
+</tr>
+<tr>
+<td>Pedro (último plan impago)</td>
+<td><code>{"status":"expired","expires_at":null,"contracted_at":"2026-11-28"}</code></td>
+<td>rojo · Renovar</td>
+</tr>
+<tr>
+<td>usuario sin planes</td>
+<td><code>{"status":"expired","expires_at":null,"contracted_at":null}</code></td>
+<td>rojo · Contratar</td>
+</tr>
+<tr>
+<td>usuario inexistente</td>
+<td><code>404</code></td>
+<td>error</td>
 </tr>
 </tbody>
 </table>

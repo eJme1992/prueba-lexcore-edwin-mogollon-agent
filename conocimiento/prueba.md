@@ -46,10 +46,8 @@ del día** de `expires_at`. Faltan `isCoverageActive()`, `currentExpiration()`, 
 expired · loading · error) y los tests de los casos límite.
 
 Trampas encontradas (CONFIRMED por lectura):
-- **El seeder descarta `created_at` sin avisar:** `Coverage::$fillable` no incluye
-  `created_at`, así que el `'created_at' => now()->subDays(70)` del plan viejo de Pedro se
-  ignora. Los dos planes de Pedro quedan con el mismo `created_at` y "más reciente por
-  created_at" no desempata.
+- ~~El seeder descarta `created_at` sin avisar~~ — **falso positivo, corregido el 28/11:** `Coverage::$fillable` no incluye `created_at`, pero `db:seed` (y `$this->seed()` en los tests) corre los seeders con `Model::unguarded()`, así que el dato se guarda. Verificado ejecutando. Pedro queda con su plan
+  viejo creado hace 70 días y el impago como el más reciente.
 - **El cast `date` deja `expires_at` a las 00:00.** Comparar con `now()` marca vencido a Luis
   (vence hoy) durante todo el día. Hay que comparar contra el final del día o por fecha.
 - **Zona horaria:** "final del día" ¿de qué zona? `config/app.php` (revisar `timezone`) vs la
