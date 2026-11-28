@@ -113,8 +113,15 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 <td>14</td>
 <td>28/11</td>
 <td>Tarea 2: investigación de D1–D8 (México 2026)</td>
-<td>8 recomendaciones, todas pendientes de decisión</td>
-<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+<td>8 recomendaciones con fuentes</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>15</td>
+<td>28/11</td>
+<td>Tarea 2: decisiones D1–D8</td>
+<td>6 aceptadas, D4 corregida (rechacé la bandera), D2 era una trampa falsa (error de la IA)</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Yellow</ac:parameter><ac:parameter ac:name="title">LIKELY</ac:parameter></ac:structured-macro></td>
 </tr>
 </tbody>
 </table>
@@ -414,4 +421,26 @@ reglas: <code>flujos/bitacora.md</code>. Solo intercambios reales.</p>
 <li><strong>Supuesto de la IA, señalado:</strong> que LexCore opera en México (textos en español y formato de
   montos); no está dicho en el enunciado.</li>
 <li><strong>Decisión:</strong> pendiente. Las ocho opciones las elijo yo.</li>
+</ul>
+<h3>#15 · 2026-11-28 · Tarea 2: decisiones D1–D8, una por una</h3>
+<ul>
+<li><strong>Herramienta:</strong> testLaboral (Claude Code, Claude Opus 5.5).</li>
+<li><strong>Pedido:</strong> decidir las ambigüedades de la regla de cobertura con la investigación publicada en
+  Confluence ("Tarea 2 · Investigación de decisiones de negocio").</li>
+<li><strong>Decisiones mías:</strong></li>
+<li><em>Aceptadas tal cual:</em> D1 (<code>created_at</code> desc, desempate por <code>id</code>), D5 (fecha solo si vigente),
+    D6 (0 a 7 días naturales inclusive, por el enunciado y la LFPC), D7 (regla literal: "no
+    podemos contradecir al negocio; sí avisar") y D8 (documentar, fuera de alcance: "la
+    investigación era para responder las definiciones faltantes, no para buscar nuevas").</li>
+<li><em>D3, con contexto mío:</em> Hora del Centro (UTC−6), porque el empleador está en Morelia,
+    Michoacán; por eso también se usaron las reglas de México. Confirma el supuesto de la IA.</li>
+<li><em>D4, corregida dos veces:</em> acepté el back (<code>200</code> + <code>expired</code>), pero "no es lo mismo renovar
+    que contratar". La IA propuso una bandera <code>has_plans</code>; la <strong>rechacé</strong> y propuse devolver la
+    fecha de contratación del plan más reciente (<code>contracted_at</code>): si nunca contrató, la fecha
+    no existe. Dato real en lugar de bandera y sin consulta extra.</li>
+<li><strong>Error de la IA detectado al ejecutar (D2):</strong> la trampa "el seeder pierde <code>created_at</code>" era
+  <strong>falsa</strong>. <code>db:seed</code> corre los seeders con <code>Model::unguarded()</code>, así que el dato se guarda. La IA
+  la había marcado CONFIRMED solo leyendo. Además, en el chat afirmó que el desempate por <code>id</code> daba
+  igual el resultado correcto, y era al revés: el plan viejo se inserta después y tiene el <code>id</code>
+  mayor. Lo detectó al verificar antes de implementar. D2 queda abierta.</li>
 </ul>

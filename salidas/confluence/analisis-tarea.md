@@ -248,14 +248,14 @@ México 2026). La matriz completa, el detalle y las fuentes están en una págin
 
 | | Recomendación del agente | Estado |
 |---|---|---|
-| D1 | `created_at` descendente, desempate por `id` | {{estado:PENDIENTE}} |
+| D1 | `created_at` descendente, desempate por `id` | {{estado:DECIDIDO}} |
 | D2 | corregir el seeder, no `$fillable` | {{estado:PENDIENTE}} |
-| D3 | día evaluado en `America/Mexico_City` | {{estado:PENDIENTE}} |
-| D4 | `200` + `expired` + `expires_at: null` | {{estado:PENDIENTE}} |
-| D5 | fecha solo si está vigente | {{estado:PENDIENTE}} |
-| D6 | 0 a 7 días naturales, incluido el 7 | {{estado:PENDIENTE}} |
-| D7 | regla literal + riesgo documentado | {{estado:PENDIENTE}} |
-| D8 | riesgo alto documentado | {{estado:PENDIENTE}} |
+| D3 | día evaluado en `America/Mexico_City` (Hora del Centro, zona del empleador) | {{estado:DECIDIDO}} |
+| D4 | `200` + `expired` + `expires_at: null` + `contracted_at`; el front muestra Contratar (sin fecha) o Renovar | {{estado:DECIDIDO}} |
+| D5 | fecha solo si está vigente | {{estado:DECIDIDO}} |
+| D6 | 0 a 7 días naturales, incluido el 7 | {{estado:DECIDIDO}} |
+| D7 | regla literal + riesgo documentado | {{estado:DECIDIDO}} |
+| D8 | riesgo alto documentado | {{estado:DECIDIDO}} |
 
 > [!EXPAND] Para seniors: implementación y tests
 > - Un solo punto en el service resuelve "el plan más reciente" y la comparación de fechas

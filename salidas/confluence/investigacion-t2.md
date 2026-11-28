@@ -7,8 +7,9 @@
 > sistemas**, **las convenciones de Laravel** y, con mayor peso, **el marco contable y
 > administrativo de México vigente en 2026**.
 >
-> Supuesto de partida {{estado:ASSUMPTION}}: LexCore opera en México (textos en español, montos
-> con formato mexicano). Volver a: [Análisis de la tarea](confluence:Análisis de la tarea).
+> **Contexto confirmado por Jose** {{estado:DECIDIDO}}: el empleador está en **Morelia, Michoacán
+> (México)**. Por eso se aplican la Hora del Centro y las reglas contables y administrativas de
+> México. Volver a: [Análisis de la tarea](confluence:Análisis de la tarea).
 
 {{toc}}
 
@@ -16,14 +17,14 @@
 
 | | Pregunta | Opciones | Cómo lo resuelven otros / Laravel | Marco México 2026 | Recomendación del agente | Decisión de Jose |
 |---|---|---|---|---|---|---|
-| D1 | ¿Cuál es el plan "más reciente"? | `created_at` · `id` · `expires_at` | Laravel Cashier ordena las suscripciones por `created_at` descendente | — | `created_at` desc, desempate por `id` | {{estado:PENDIENTE}} |
+| D1 | ¿Cuál es el plan "más reciente"? | `created_at` · `id` · `expires_at` | Laravel Cashier ordena las suscripciones por `created_at` descendente | — | `created_at` desc, desempate por `id` | {{estado:DECIDIDO}} OK: se sigue la recomendación (28/11) |
 | D2 | El seeder pierde `created_at` | corregir seeder · abrir `$fillable` · solo documentar | `$fillable` es lista blanca; `preventSilentlyDiscardingAttributes` expone el descarte | — | corregir el seeder con asignación explícita | {{estado:PENDIENTE}} |
-| D3 | ¿En qué zona termina el día? | UTC (app) · zona del negocio · zona del usuario | guardar en UTC, evaluar en la zona del negocio | Husos Horarios 2022: Zona Centro UTC−6 fijo · CCF arts. 1178–1179: el día va de 24 a 24 y el último debe ser completo | "hoy" en `America/Mexico_City` vs fecha de `expires_at` | {{estado:PENDIENTE}} |
-| D4 | Usuario sin planes | `expired` · `none` · `404` | `404` = recurso inexistente; el usuario existe | — | `200` + `expired` + `expires_at: null`; `404` solo si no existe el usuario | {{estado:PENDIENTE}} |
-| D5 | ¿Qué devuelve `currentExpiration()`? | siempre la del más reciente · solo si vigente · null si impago | el docblock dice "vencimiento **vigente**" | — | fecha solo si está vigente; si no, `null` | {{estado:PENDIENTE}} |
-| D6 | ¿`expiring_soon` incluye el día 7? | ≤ 7 · < 7 | el enunciado: "7 días o menos" | LFPC art. 76 Bis VIII (DOF 12/12/2025): aviso de renovación ≥ 5 días naturales | de 0 a 7 días naturales, incluido el 7 | {{estado:PENDIENTE}} |
-| D7 | Último plan impago, uno anterior pagado vigente | no activo (literal) · activo | Stripe corta acceso en `unpaid`, gracia en `past_due` | LFPC art. 7: respetar términos y plazos convenidos | regla literal + documentar el riesgo ante Profeco | {{estado:PENDIENTE}} |
-| D8 | Endpoint sin autenticación | documentar · agregar auth | OWASP API1:2023 (BOLA), riesgo n.º 1 | LFPDPPP 2025: medidas de seguridad contra acceso no autorizado | riesgo **alto** documentado; propuesta Sanctum + Policy | {{estado:PENDIENTE}} |
+| D3 | ¿En qué zona termina el día? | UTC (app) · zona del negocio · zona del usuario | guardar en UTC, evaluar en la zona del negocio | Husos Horarios 2022: Zona Centro UTC−6 fijo · CCF arts. 1178–1179: el día va de 24 a 24 y el último debe ser completo | "hoy" en `America/Mexico_City` vs fecha de `expires_at` | {{estado:DECIDIDO}} Hora del Centro (UTC−6), zona del empleador en Morelia, Michoacán (28/11) |
+| D4 | Usuario sin planes | `expired` · `none` · `404` | `404` = recurso inexistente; el usuario existe | — | `200` + `expired` + `expires_at: null`; `404` solo si no existe el usuario | {{estado:DECIDIDO}} back según la recomendación + `contracted_at` (fecha de contratación del plan más reciente): si es `null` el front muestra **Contratar**, si no **Renovar** (28/11) |
+| D5 | ¿Qué devuelve `currentExpiration()`? | siempre la del más reciente · solo si vigente · null si impago | el docblock dice "vencimiento **vigente**" | — | fecha solo si está vigente; si no, `null` | {{estado:DECIDIDO}} OK: se sigue la recomendación (28/11) |
+| D6 | ¿`expiring_soon` incluye el día 7? | ≤ 7 · < 7 | el enunciado: "7 días o menos" | LFPC art. 76 Bis VIII (DOF 12/12/2025): aviso de renovación ≥ 5 días naturales | de 0 a 7 días naturales, incluido el 7 | {{estado:DECIDIDO}} A: cumple el enunciado y la ley mexicana (28/11) |
+| D7 | Último plan impago, uno anterior pagado vigente | no activo (literal) · activo | Stripe corta acceso en `unpaid`, gracia en `past_due` | LFPC art. 7: respetar términos y plazos convenidos | regla literal + documentar el riesgo ante Profeco | {{estado:DECIDIDO}} A: no se contradice al negocio; se avisa el riesgo (28/11) |
+| D8 | Endpoint sin autenticación | documentar · agregar auth | OWASP API1:2023 (BOLA), riesgo n.º 1 | LFPDPPP 2025: medidas de seguridad contra acceso no autorizado | riesgo **alto** documentado; propuesta Sanctum + Policy | {{estado:DECIDIDO}} A: fuera de alcance; se documenta (28/11) |
 
 ![Ventana de estados según los días que faltan](diagramas/t2-ventana.png)
 
@@ -39,6 +40,7 @@ La columna **Decisión de Jose** se completa cuando Jose elige; cada elección p
   plan mensual contratado después de uno semestral). "Reciente" habla de cuándo se contrató.
 - **Desempate:** con el mismo `created_at`, el `id` mayor (autoincremental) es el último insertado.
 - **Recomendación:** `orderByDesc('created_at')->orderByDesc('id')`.
+- **Decisión de Jose** {{estado:DECIDIDO}}: OK, se sigue la recomendación.
 
 ## D2 · El seeder pierde `created_at`
 - **Qué pasa:** `Coverage::$fillable` no incluye `created_at`, y Laravel descarta en silencio lo que
@@ -62,6 +64,9 @@ La columna **Decisión de Jose** se completa cuando Jose elige; cada elección p
   cliente en CDMX la cobertura "terminaría" a las 18:00 de su día.
 - **Límite conocido:** Quintana Roo (UTC−5) y Baja California (con horario de verano) quedan con
   algunas horas de diferencia. El modelo no guarda la zona del usuario; se documenta.
+- **Decisión de Jose** {{estado:DECIDIDO}}: se usa la **Hora del Centro (UTC−6,
+  `America/Mexico_City`)**, porque es la zona del empleador (Morelia, Michoacán). Por la misma
+  razón se tomaron como referencia las reglas contables y administrativas de México.
 
 ## D4 · ¿Qué responde el endpoint para un usuario sin planes?
 - **Semántica HTTP:** `404` significa que el recurso no existe. El usuario sí existe; lo que no tiene
@@ -71,6 +76,17 @@ La columna **Decisión de Jose** se completa cuando Jose elige; cada elección p
 - **Recomendación:** `200` con `{"status": "expired", "expires_at": null}`: para el cliente, "no
   tiene cobertura" se ve igual que "venció" (badge rojo y botón Renovar). Alternativa: `none`, si
   negocio quiere distinguir "nunca contrató" de "dejó vencer".
+- **Decisión de Jose** {{estado:DECIDIDO}}: el back responde como se recomendó, pero **renovar no es
+  lo mismo que contratar**. Primero se pensó una bandera (`has_plans`); Jose propuso algo mejor:
+  devolver `contracted_at`, la fecha de contratación del plan más reciente (su `created_at`). Si
+  nunca contrató, esa fecha no existe (`null`) y el front muestra **"Contratar"**; si existe,
+  **"Renovar"**. Es un dato de negocio real en lugar de una bandera, y no agrega consultas: el
+  plan más reciente ya se busca para D1.
+
+| Situación | Respuesta | Botón del badge |
+|---|---|---|
+| nunca contrató | `{"status":"expired","expires_at":null,"contracted_at":null}` | Contratar |
+| tuvo planes y ninguno está vigente | `{"status":"expired","expires_at":null,"contracted_at":"2026-09-19"}` | Renovar |
 
 ## D5 · ¿Qué devuelve `currentExpiration()`?
 - **El propio código** dice "fecha de vencimiento **vigente**, o null". Vigente = en vigor hoy.
@@ -78,6 +94,8 @@ La columna **Decisión de Jose** se completa cuando Jose elige; cada elección p
   imprimiría "vencida (vence: en 5 días)", un mensaje contradictorio para un cliente.
 - **Recomendación:** la fecha solo cuando la cobertura está activa (incluye `expiring_soon`); si no,
   `null`.
+- **Decisión de Jose** {{estado:DECIDIDO}}: OK, solo si está vigente. El front no necesita la fecha de
+  un plan vencido: para elegir el botón usa `contracted_at` (D4).
 
 ## D6 · ¿La ventana de `expiring_soon` incluye el día 7?
 - **El enunciado** dice "a 7 días o menos": el 7 está incluido, y "vence hoy" (día 0) también.
@@ -85,6 +103,8 @@ La columna **Decisión de Jose** se completa cuando Jose elige; cada elección p
   obliga a avisar una renovación automática **al menos 5 días naturales antes**. Una ventana de 7
   días cubre ese mínimo con margen.
 - **Recomendación:** días naturales (no hábiles), de 0 a 7 inclusive, contados en la zona de D3.
+- **Decisión de Jose** {{estado:DECIDIDO}}: de 0 a 7 días naturales inclusive, "para cumplir el
+  enunciado y la ley mexicana".
 
 ## D7 · El último plan está impago, pero uno anterior pagado sigue vigente
 - **La regla dada** es literal: activa solo si el plan **más reciente** está pagado y vigente.
@@ -95,6 +115,8 @@ La columna **Decisión de Jose** se completa cuando Jose elige; cada elección p
 - **Recomendación:** aplicar la regla literal (es la regla de negocio recibida) y documentar este
   caso como riesgo a revisar con negocio. El seeder no lo ejercita: el plan pagado de Pedro venció
   hace 40 días.
+- **Decisión de Jose** {{estado:DECIDIDO}}: regla literal. "No podemos contradecir al negocio; sí
+  avisar": el riesgo frente a la LFPC queda documentado para que negocio lo revise.
 
 ## D8 · El endpoint no tiene autenticación
 - **OWASP:** *Broken Object Level Authorization* es el riesgo número 1 del API Security Top 10 de
@@ -106,6 +128,8 @@ La columna **Decisión de Jose** se completa cuando Jose elige; cada elección p
   contraseña). Agregarlo excede el alcance de la tarea.
 - **Recomendación:** documentarlo como riesgo **alto** en `SOLUCION.md`, con la solución propuesta:
   autenticación (Sanctum) y una Policy que solo deje ver la propia cobertura.
+- **Decisión de Jose** {{estado:DECIDIDO}}: documentar, fuera de alcance. "La investigación era para
+  responder las definiciones faltantes, no para buscar definiciones nuevas."
 
 > [!EXPAND] Fuentes
 > - Ley de los Husos Horarios en los Estados Unidos Mexicanos, DOF 28/10/2022: <https://dof.gob.mx/nota_detalle.php?codigo=5670045&fecha=28/10/2022>

@@ -29,7 +29,8 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 | 11 | 28/11 | Revisión de la Tarea 1 contra el evaluador | 2 rechazos (mantener `user()` y el prefijo `I`), 1 aceptada, 1 error de la IA | {{estado:HECHO}} |
 | 12 | 28/11 | Dashboard sin período y Pint | 1 rechazo (Pint en el mismo commit), 1 aceptada (no implementar período) | {{estado:HECHO}} |
 | 13 | 28/11 | Tarea 1 lista: período validado y comentarios | 1 aceptada (4 correcciones), 1 error de la IA | {{estado:HECHO}} |
-| 14 | 28/11 | Tarea 2: investigación de D1–D8 (México 2026) | 8 recomendaciones, todas pendientes de decisión | {{estado:PENDIENTE}} |
+| 14 | 28/11 | Tarea 2: investigación de D1–D8 (México 2026) | 8 recomendaciones con fuentes | {{estado:HECHO}} |
+| 15 | 28/11 | Tarea 2: decisiones D1–D8 | 6 aceptadas, D4 corregida (rechacé la bandera), D2 era una trampa falsa (error de la IA) | {{estado:LIKELY}} |
 
 > [!TIP] Por qué hay tantas entradas antes del código
 > Primero quise que el agente manejara herramientas y documentara con claridad: si se puede

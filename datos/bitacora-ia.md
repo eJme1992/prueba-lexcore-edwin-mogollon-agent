@@ -279,3 +279,24 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
 - **Supuesto de la IA, señalado:** que LexCore opera en México (textos en español y formato de
   montos); no está dicho en el enunciado.
 - **Decisión:** pendiente. Las ocho opciones las elijo yo.
+
+### #15 · 2026-11-28 · Tarea 2: decisiones D1–D8, una por una
+- **Herramienta:** testLaboral (Claude Code, Claude Opus 5.5).
+- **Pedido:** decidir las ambigüedades de la regla de cobertura con la investigación publicada en
+  Confluence ("Tarea 2 · Investigación de decisiones de negocio").
+- **Decisiones mías:**
+  - *Aceptadas tal cual:* D1 (`created_at` desc, desempate por `id`), D5 (fecha solo si vigente),
+    D6 (0 a 7 días naturales inclusive, por el enunciado y la LFPC), D7 (regla literal: "no
+    podemos contradecir al negocio; sí avisar") y D8 (documentar, fuera de alcance: "la
+    investigación era para responder las definiciones faltantes, no para buscar nuevas").
+  - *D3, con contexto mío:* Hora del Centro (UTC−6), porque el empleador está en Morelia,
+    Michoacán; por eso también se usaron las reglas de México. Confirma el supuesto de la IA.
+  - *D4, corregida dos veces:* acepté el back (`200` + `expired`), pero "no es lo mismo renovar
+    que contratar". La IA propuso una bandera `has_plans`; la **rechacé** y propuse devolver la
+    fecha de contratación del plan más reciente (`contracted_at`): si nunca contrató, la fecha
+    no existe. Dato real en lugar de bandera y sin consulta extra.
+- **Error de la IA detectado al ejecutar (D2):** la trampa "el seeder pierde `created_at`" era
+  **falsa**. `db:seed` corre los seeders con `Model::unguarded()`, así que el dato se guarda. La IA
+  la había marcado CONFIRMED solo leyendo. Además, en el chat afirmó que el desempate por `id` daba
+  igual el resultado correcto, y era al revés: el plan viejo se inserta después y tiene el `id`
+  mayor. Lo detectó al verificar antes de implementar. D2 queda abierta.
