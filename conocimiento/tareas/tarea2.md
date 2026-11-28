@@ -33,3 +33,11 @@ Se presentan con la skill `decidir`; la respuesta va a `datos/decisiones.md`.
 
 ## 3. SOLUCION.md §Tarea 2
 Cada decisión D1–D8 con: qué se eligió, alternativas y por qué. Es parte de la evaluación.
+
+## Secuencia de commits propuesta a Jose (los commits los hace él)
+1. `Coverage` (scopes, relación), `app/Repositories/*Coverage*`, binding — repositorio de coberturas (D1).
+2. `CoverageStatus`, `CoverageSummary`, `config/app.php` (`business_timezone`) — piezas del dominio.
+3. Tests de la Tarea 2 (`CoverageRepositoryTest`, `CoverageTest`) — en rojo hasta el 4, o unir 3 y 4.
+4. `CoverageService`, `CoverageController` — la regla y el endpoint.
+5. `resources/js/constants/coverage.js`, `CoverageBadge.vue` — el front.
+6. `DemoSeeder` (solo el comentario de D2) y `SOLUCION.md` §Tarea 2.

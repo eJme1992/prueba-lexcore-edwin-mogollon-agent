@@ -7,7 +7,7 @@
 > | **Cómo** | Con la misma arquitectura de la Tarea 1: un **[repositorio](#g-repo)** detrás de una interfaz e **[inyección de dependencias](#g-di)**. La regla vive en un solo lugar: `CoverageService`. |
 > | **Qué no se hace** | No se usa Strategy: hay **una sola regla** de cobertura, y una estrategia sería una abstracción innecesaria. |
 > | **Base** | Las ocho decisiones de negocio (D1–D8) ya tomadas: [investigación](confluence:Tarea 2 · Investigación de decisiones de negocio) y [regla decidida](confluence:Análisis de la tarea). |
-> | **Estado** | {{estado:PENDIENTE}} **Diseño aprobado por Jose; la implementación espera su indicación.** |
+> | **Estado** | {{estado:HECHO}} **Implementado el 28/11** según este diseño: 46 tests en verde (23 nuevos), Pint en verde, endpoint verificado con el seeder. Pendiente el commit, que hace Jose. |
 
 {{toc}}
 
@@ -145,7 +145,19 @@ instalado y el enunciado evalúa el componente por lectura de código.
 6. Pint, autorevisión (comentarios y literales) y `SOLUCION.md` §Tarea 2 con las decisiones y los
    riesgos documentados (D7, D8 y la búsqueda de email del comando).
 
-## 9. Decisiones de diseño tomadas
+## 9. Resultado de la implementación
+
+| Verificación | Resultado |
+|---|---|
+| Tests | escritos antes (17 en rojo); hoy **46 en verde, 66 aserciones** |
+| Endpoint real con el seeder | Ana `active` · Luis `expiring_soon` · Carla y Pedro `expired` · id inexistente `404` |
+| Mutación: ventana de 6 días | falla el caso "faltan 7 días" ✔ |
+| Mutación: zona UTC | fallan los 3 tests de la Hora del Centro ✔ |
+| Literales de estado | ninguno fuera del enum y del archivo de constantes del front |
+| Badge | script ejecutado con Node: fechas sin corrimiento, Contratar/Renovar, errores de red y de respuesta. El template no se compila (Vue no está instalado) |
+| Pint | en verde en los 51 archivos |
+
+## 10. Decisiones de diseño tomadas
 
 | Decisión | Elegido | Por qué |
 |---|---|---|

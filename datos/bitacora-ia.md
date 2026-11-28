@@ -332,3 +332,17 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   antes de tocar código, e interrumpí la implementación: "no implementes hasta que no te indique".
 - **Resultado:** página "Tarea 2 · Diseño de la solución" con tres diagramas nuevos; enlazada desde
   "Análisis", "Análisis de la tarea" y SOLUCION.md. Sin cambios en el código del proyecto.
+
+### #18 · 2026-11-28 · Tarea 2 implementada según el diseño
+- **Herramienta:** testLaboral (Claude Code, Claude Opus 5.5), suite en Docker, Node para el badge.
+- **Pedido:** "ejecuta el plan".
+- **Qué hizo la IA:** tests primero (17 en rojo); después repositorio y scopes, enum, objeto de
+  resumen, configuración, service, controller, constantes del front y el badge; SOLUCION.md
+  §Tarea 2 con las decisiones, el diseño, los tests y los riesgos avisados.
+- **Error de la IA, detectado por los propios tests:** el test del seeder fallaba porque el
+  usuario del `setUp` usaba el mismo email que Luis del seeder (email único). Se corrigió el test.
+- **Detalle que corrigió sola:** el mensaje de error del badge estaba sin tilde ("mas tarde"); los
+  comentarios del proyecto van sin tildes, pero el texto que ve el usuario tiene que estar bien escrito.
+- **Verificación:** 46 tests en verde (66 aserciones), Pint en verde, endpoint real con el seeder,
+  dos mutaciones atrapadas (ventana de 6 días; zona UTC), ningún literal de estado fuera de los
+  archivos de constantes, script del badge ejecutado con Node.

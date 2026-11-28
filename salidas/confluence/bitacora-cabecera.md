@@ -33,6 +33,7 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 | 15 | 28/11 | Tarea 2: decisiones D1–D8 | 6 aceptadas, D4 corregida (rechacé la bandera), D2 era una trampa falsa (error de la IA) | {{estado:HECHO}} |
 | 16 | 28/11 | D2 cerrada y regla decidida como trabajo nuevo | 1 aceptada, 1 error de la IA (había tocado el diagrama viejo) | {{estado:HECHO}} |
 | 17 | 28/11 | Tarea 2: diseño antes de implementar | 3 aceptadas, enum con condición (sin literales), implementación frenada hasta su indicación | {{estado:HECHO}} |
+| 18 | 28/11 | Tarea 2 implementada según el diseño | 46 tests en verde; 1 error de la IA atrapado por los tests | {{estado:HECHO}} |
 
 > [!TIP] Por qué hay tantas entradas antes del código
 > Primero quise que el agente manejara herramientas y documentara con claridad: si se puede

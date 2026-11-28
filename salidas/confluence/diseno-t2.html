@@ -24,7 +24,7 @@
 </tr>
 <tr>
 <td><strong>Estado</strong></td>
-<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro> <strong>Diseño aprobado por Jose; la implementación espera su indicación.</strong></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro> <strong>Implementado el 28/11</strong> según este diseño: 46 tests en verde (23 nuevos), Pint en verde, endpoint verificado con el seeder. Pendiente el commit, que hace Jose.</td>
 </tr>
 </tbody>
 </table></ac:rich-text-body></ac:structured-macro>
@@ -381,7 +381,46 @@ instalado y el enunciado evalúa el componente por lectura de código.</p>
 <li>Pint, autorevisión (comentarios y literales) y <code>SOLUCION.md</code> §Tarea 2 con las decisiones y los
    riesgos documentados (D7, D8 y la búsqueda de email del comando).</li>
 </ol>
-<h2>9. Decisiones de diseño tomadas</h2>
+<h2>9. Resultado de la implementación</h2>
+<table>
+<thead>
+<tr>
+<th>Verificación</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>escritos antes (17 en rojo); hoy <strong>46 en verde, 66 aserciones</strong></td>
+</tr>
+<tr>
+<td>Endpoint real con el seeder</td>
+<td>Ana <code>active</code> · Luis <code>expiring_soon</code> · Carla y Pedro <code>expired</code> · id inexistente <code>404</code></td>
+</tr>
+<tr>
+<td>Mutación: ventana de 6 días</td>
+<td>falla el caso "faltan 7 días" ✔</td>
+</tr>
+<tr>
+<td>Mutación: zona UTC</td>
+<td>fallan los 3 tests de la Hora del Centro ✔</td>
+</tr>
+<tr>
+<td>Literales de estado</td>
+<td>ninguno fuera del enum y del archivo de constantes del front</td>
+</tr>
+<tr>
+<td>Badge</td>
+<td>script ejecutado con Node: fechas sin corrimiento, Contratar/Renovar, errores de red y de respuesta. El template no se compila (Vue no está instalado)</td>
+</tr>
+<tr>
+<td>Pint</td>
+<td>en verde en los 51 archivos</td>
+</tr>
+</tbody>
+</table>
+<h2>10. Decisiones de diseño tomadas</h2>
 <table>
 <thead>
 <tr>
