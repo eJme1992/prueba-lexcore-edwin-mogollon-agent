@@ -29,12 +29,13 @@ La prueba se resuelve en siete pasos. **El análisis (1) y el entorno (3) están
 faltan las decisiones de negocio (2), que se toman antes de programar porque cambian qué se
 construye y cómo se prueba.
 
-## Las dos partes del análisis
+## Las partes del análisis
 
 | Página | Responde | Para quién |
 |---|---|---|
 | 🛠️ [Análisis técnico del repo](confluence:Análisis técnico del repo) | ¿Qué sistema nos dieron? Stack, entorno, capas, datos, frontend y 12 riesgos | quien vaya a tocar el código |
 | 📋 [Análisis de la tarea](confluence:Análisis de la tarea) | ¿Qué pide la prueba? Las 3 tareas, sus trampas y las decisiones pendientes | quien vaya a resolver o evaluar la prueba |
+| 🔎 [Tarea 2 · Investigación de decisiones de negocio](confluence:Tarea 2 · Investigación de decisiones de negocio) | ¿Por qué se decidió cada ambigüedad de la Tarea 2? Otros sistemas, Laravel y marco de México 2026 | quien quiera revisar o cambiar una decisión de negocio |
 
 ## Estado al 27/11/2026 (actualizado)
 

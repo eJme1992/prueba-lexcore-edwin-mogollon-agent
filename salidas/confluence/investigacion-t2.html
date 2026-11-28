@@ -1,0 +1,195 @@
+<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">Para qué es esta página</ac:parameter><ac:rich-text-body><p>Justificar las decisiones de la Tarea 2. La regla de cobertura admite varias lecturas; en un
+proyecto real las definiría el analista con los responsables del negocio. En esta prueba las
+resuelve <strong>Jose</strong>, y cada decisión se apoya en esta investigación: <strong>cómo lo resuelven otros
+sistemas</strong>, <strong>las convenciones de Laravel</strong> y, con mayor peso, <strong>el marco contable y
+administrativo de México vigente en 2026</strong>.</p>
+<p>Supuesto de partida <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Blue</ac:parameter><ac:parameter ac:name="title">ASSUMPTION</ac:parameter></ac:structured-macro>: LexCore opera en México (textos en español, montos
+con formato mexicano). Volver a: <ac:link><ri:page ri:content-title="Análisis de la tarea" /><ac:plain-text-link-body><![CDATA[Análisis de la tarea]]></ac:plain-text-link-body></ac:link>.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="toc"><ac:parameter ac:name="maxLevel">2</ac:parameter></ac:structured-macro>
+<h2>Matriz de decisiones</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Pregunta</th>
+<th>Opciones</th>
+<th>Cómo lo resuelven otros / Laravel</th>
+<th>Marco México 2026</th>
+<th>Recomendación del agente</th>
+<th>Decisión de Jose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>¿Cuál es el plan "más reciente"?</td>
+<td><code>created_at</code> · <code>id</code> · <code>expires_at</code></td>
+<td>Laravel Cashier ordena las suscripciones por <code>created_at</code> descendente</td>
+<td>—</td>
+<td><code>created_at</code> desc, desempate por <code>id</code></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>D2</td>
+<td>El seeder pierde <code>created_at</code></td>
+<td>corregir seeder · abrir <code>$fillable</code> · solo documentar</td>
+<td><code>$fillable</code> es lista blanca; <code>preventSilentlyDiscardingAttributes</code> expone el descarte</td>
+<td>—</td>
+<td>corregir el seeder con asignación explícita</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>D3</td>
+<td>¿En qué zona termina el día?</td>
+<td>UTC (app) · zona del negocio · zona del usuario</td>
+<td>guardar en UTC, evaluar en la zona del negocio</td>
+<td>Husos Horarios 2022: Zona Centro UTC−6 fijo · CCF arts. 1178–1179: el día va de 24 a 24 y el último debe ser completo</td>
+<td>"hoy" en <code>America/Mexico_City</code> vs fecha de <code>expires_at</code></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>D4</td>
+<td>Usuario sin planes</td>
+<td><code>expired</code> · <code>none</code> · <code>404</code></td>
+<td><code>404</code> = recurso inexistente; el usuario existe</td>
+<td>—</td>
+<td><code>200</code> + <code>expired</code> + <code>expires_at: null</code>; <code>404</code> solo si no existe el usuario</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>D5</td>
+<td>¿Qué devuelve <code>currentExpiration()</code>?</td>
+<td>siempre la del más reciente · solo si vigente · null si impago</td>
+<td>el docblock dice "vencimiento <strong>vigente</strong>"</td>
+<td>—</td>
+<td>fecha solo si está vigente; si no, <code>null</code></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>D6</td>
+<td>¿<code>expiring_soon</code> incluye el día 7?</td>
+<td>≤ 7 · &lt; 7</td>
+<td>el enunciado: "7 días o menos"</td>
+<td>LFPC art. 76 Bis VIII (DOF 12/12/2025): aviso de renovación ≥ 5 días naturales</td>
+<td>de 0 a 7 días naturales, incluido el 7</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>D7</td>
+<td>Último plan impago, uno anterior pagado vigente</td>
+<td>no activo (literal) · activo</td>
+<td>Stripe corta acceso en <code>unpaid</code>, gracia en <code>past_due</code></td>
+<td>LFPC art. 7: respetar términos y plazos convenidos</td>
+<td>regla literal + documentar el riesgo ante Profeco</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>D8</td>
+<td>Endpoint sin autenticación</td>
+<td>documentar · agregar auth</td>
+<td>OWASP API1:2023 (BOLA), riesgo n.º 1</td>
+<td>LFPDPPP 2025: medidas de seguridad contra acceso no autorizado</td>
+<td>riesgo <strong>alto</strong> documentado; propuesta Sanctum + Policy</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+</tr>
+</tbody>
+</table>
+<ac:image ac:align="center" ac:width="860" ac:alt="Ventana de estados según los días que faltan"><ri:attachment ri:filename="t2-ventana.png" /></ac:image>
+<p>La columna <strong>Decisión de Jose</strong> se completa cuando Jose elige; cada elección pasa a
+<code>SOLUCION.md</code> con su porqué.</p>
+<h2>Detalle por decisión</h2>
+<h2>D1 · ¿Cuál es el plan "más reciente"?</h2>
+<ul>
+<li><strong>Otros sistemas:</strong> Laravel Cashier define la relación de suscripciones de un usuario ordenada
+  por <code>created_at</code> descendente: "la más reciente" es la última creada.</li>
+<li><strong>Por qué no <code>expires_at</code>:</strong> un plan comprado después puede vencer antes que otro (por ejemplo, un
+  plan mensual contratado después de uno semestral). "Reciente" habla de cuándo se contrató.</li>
+<li><strong>Desempate:</strong> con el mismo <code>created_at</code>, el <code>id</code> mayor (autoincremental) es el último insertado.</li>
+<li><strong>Recomendación:</strong> <code>orderByDesc('created_at')-&gt;orderByDesc('id')</code>.</li>
+</ul>
+<h2>D2 · El seeder pierde <code>created_at</code></h2>
+<ul>
+<li><strong>Qué pasa:</strong> <code>Coverage::$fillable</code> no incluye <code>created_at</code>, y Laravel descarta en silencio lo que
+  no está en la lista (la opción <code>preventSilentlyDiscardingAttributes</code> lo convertiría en error).</li>
+<li><strong>Por qué no agregarlo a <code>$fillable</code>:</strong> <code>$fillable</code> es una lista blanca contra asignación masiva;
+  abrir <code>created_at</code> permitiría que una petición falsee la fecha de contratación.</li>
+<li><strong>Recomendación:</strong> corregir el seeder asignando <code>created_at</code> de forma explícita (fuera de la
+  asignación masiva), para que el dato de prueba refleje lo que el autor quiso: el plan viejo de
+  Pedro creado hace 70 días. Documentarlo como cambio en los datos de prueba.</li>
+</ul>
+<h2>D3 · ¿En qué zona horaria termina el día?</h2>
+<ul>
+<li><strong>México:</strong> desde la Ley de los Husos Horarios (DOF 28/10/2022) no hay horario de verano salvo en
+  la frontera norte; la <strong>Zona Centro</strong> (UTC−6 fijo, <code>America/Mexico_City</code>) cubre 26 estados.</li>
+<li><strong>Código Civil Federal:</strong> cuando un plazo se cuenta por días, cada día es de 24 horas naturales,
+  <strong>de las 24 a las 24</strong>, y <strong>el día en que termina el plazo debe ser completo</strong> (arts. 1178–1179,
+  aplicables a las obligaciones por el art. 1956). Respalda "vence al final del día": la cobertura
+  dura todo el día de <code>expires_at</code>.</li>
+<li><strong>Laravel:</strong> la app está en UTC. Cambiar <code>app.timezone</code> afecta todas las fechas; mejor calcular
+  "hoy" en la zona del negocio y comparar fechas, sin tocar cómo se guardan.</li>
+<li><strong>Recomendación:</strong> activa mientras <code>hoy (America/Mexico_City) &lt;= expires_at</code>. Con UTC, para un
+  cliente en CDMX la cobertura "terminaría" a las 18:00 de su día.</li>
+<li><strong>Límite conocido:</strong> Quintana Roo (UTC−5) y Baja California (con horario de verano) quedan con
+  algunas horas de diferencia. El modelo no guarda la zona del usuario; se documenta.</li>
+</ul>
+<h2>D4 · ¿Qué responde el endpoint para un usuario sin planes?</h2>
+<ul>
+<li><strong>Semántica HTTP:</strong> <code>404</code> significa que el recurso no existe. El usuario sí existe; lo que no tiene
+  es cobertura. Para un usuario inexistente, el route model binding ya responde <code>404</code>.</li>
+<li><strong>El componente:</strong> sus estados son <code>active</code>, <code>expiring_soon</code>, <code>expired</code>, <code>loading</code> y <code>error</code>; un
+  estado <code>none</code> obligaría a diseñar un estado visual nuevo.</li>
+<li><strong>Recomendación:</strong> <code>200</code> con <code>{"status": "expired", "expires_at": null}</code>: para el cliente, "no
+  tiene cobertura" se ve igual que "venció" (badge rojo y botón Renovar). Alternativa: <code>none</code>, si
+  negocio quiere distinguir "nunca contrató" de "dejó vencer".</li>
+</ul>
+<h2>D5 · ¿Qué devuelve <code>currentExpiration()</code>?</h2>
+<ul>
+<li><strong>El propio código</strong> dice "fecha de vencimiento <strong>vigente</strong>, o null". Vigente = en vigor hoy.</li>
+<li><strong>Riesgo de la otra lectura:</strong> si devuelve la fecha de un plan impago futuro, el comando de soporte
+  imprimiría "vencida (vence: en 5 días)", un mensaje contradictorio para un cliente.</li>
+<li><strong>Recomendación:</strong> la fecha solo cuando la cobertura está activa (incluye <code>expiring_soon</code>); si no,
+  <code>null</code>.</li>
+</ul>
+<h2>D6 · ¿La ventana de <code>expiring_soon</code> incluye el día 7?</h2>
+<ul>
+<li><strong>El enunciado</strong> dice "a 7 días o menos": el 7 está incluido, y "vence hoy" (día 0) también.</li>
+<li><strong>México 2026:</strong> la reforma al art. 76 Bis de la LFPC (DOF 12/12/2025, vigente desde el 13/12/2025)
+  obliga a avisar una renovación automática <strong>al menos 5 días naturales antes</strong>. Una ventana de 7
+  días cubre ese mínimo con margen.</li>
+<li><strong>Recomendación:</strong> días naturales (no hábiles), de 0 a 7 inclusive, contados en la zona de D3.</li>
+</ul>
+<h2>D7 · El último plan está impago, pero uno anterior pagado sigue vigente</h2>
+<ul>
+<li><strong>La regla dada</strong> es literal: activa solo si el plan <strong>más reciente</strong> está pagado y vigente.</li>
+<li><strong>Otros sistemas:</strong> Stripe deja de dar acceso cuando la suscripción queda <code>unpaid</code>, y suele dar un
+  período de gracia a <code>past_due</code>.</li>
+<li><strong>México:</strong> la LFPC (art. 7) obliga al proveedor a respetar los términos y plazos convenidos; quitar
+  la cobertura de un período ya pagado puede generar una queja ante Profeco.</li>
+<li><strong>Recomendación:</strong> aplicar la regla literal (es la regla de negocio recibida) y documentar este
+  caso como riesgo a revisar con negocio. El seeder no lo ejercita: el plan pagado de Pedro venció
+  hace 40 días.</li>
+</ul>
+<h2>D8 · El endpoint no tiene autenticación</h2>
+<ul>
+<li><strong>OWASP:</strong> <em>Broken Object Level Authorization</em> es el riesgo número 1 del API Security Top 10 de
+  2023: cambiar el id en la URL muestra datos de otro usuario.</li>
+<li><strong>México:</strong> la nueva LFPDPPP (vigente desde el 21/03/2025) obliga a medidas de seguridad
+  administrativas, técnicas y físicas contra el acceso no autorizado a datos personales. El estatus
+  de cobertura de un cliente de un servicio legal es un dato personal.</li>
+<li><strong>El proyecto</strong> no tiene ningún sistema de autenticación (sin Sanctum; los usuarios no tienen
+  contraseña). Agregarlo excede el alcance de la tarea.</li>
+<li><strong>Recomendación:</strong> documentarlo como riesgo <strong>alto</strong> en <code>SOLUCION.md</code>, con la solución propuesta:
+  autenticación (Sanctum) y una Policy que solo deje ver la propia cobertura.</li>
+</ul>
+<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Fuentes</ac:parameter><ac:rich-text-body><ul>
+<li>Ley de los Husos Horarios en los Estados Unidos Mexicanos, DOF 28/10/2022: <a href="https://dof.gob.mx/nota_detalle.php?codigo=5670045&amp;fecha=28/10/2022">https://dof.gob.mx/nota_detalle.php?codigo=5670045&amp;fecha=28/10/2022</a></li>
+<li>Código Civil Federal, arts. 1176–1180: <a href="https://mexico.justia.com/federales/codigos/codigo-civil-federal/libro-segundo/titulo-septimo/capitulo-vi/">https://mexico.justia.com/federales/codigos/codigo-civil-federal/libro-segundo/titulo-septimo/capitulo-vi/</a></li>
+<li>Código Civil Federal, art. 1956: <a href="https://mexico.justia.com/federales/codigos/codigo-civil-federal/libro-cuarto/primera-parte/titulo-segundo/capitulo-ii">https://mexico.justia.com/federales/codigos/codigo-civil-federal/libro-cuarto/primera-parte/titulo-segundo/capitulo-ii</a></li>
+<li>Reforma al art. 76 Bis LFPC, DOF 12/12/2025: <a href="https://dof.gob.mx/nota_detalle.php?codigo=5775999&amp;fecha=12/12/2025">https://dof.gob.mx/nota_detalle.php?codigo=5775999&amp;fecha=12/12/2025</a></li>
+<li>Ley Federal de Protección al Consumidor: <a href="https://mexico.justia.com/federales/leyes/ley-federal-de-proteccion-al-consumidor/capitulo-ii">https://mexico.justia.com/federales/leyes/ley-federal-de-proteccion-al-consumidor/capitulo-ii</a></li>
+<li>LFPDPPP (nueva ley, DOF 20/03/2025): <a href="https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf">https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf</a></li>
+<li>OWASP API Security Top 10 2023: <a href="https://owasp.org/projects/api-security-project">https://owasp.org/projects/api-security-project</a></li>
+<li>Stripe, estados de suscripción: <a href="https://docs.stripe.com/billing/subscriptions/overview">https://docs.stripe.com/billing/subscriptions/overview</a></li>
+<li>Laravel, modo estricto de Eloquent: <a href="https://laravel-news.com/shouldbestrict">https://laravel-news.com/shouldbestrict</a></li>
+<li>Cashier, relación de suscripciones ordenada por <code>created_at</code>: <a href="https://laracasts.com/discuss/replies/135244">https://laracasts.com/discuss/replies/135244</a></li>
+</ul></ac:rich-text-body></ac:structured-macro>
