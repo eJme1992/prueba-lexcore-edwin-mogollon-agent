@@ -16,7 +16,7 @@ Actualizado: 2026-11-27
 | Proyecto corriendo en local | HECHO en Docker (PHP 8.4.28, receta en el proyecto): suite en verde (5), bug reproducido (150000). `herramientas/lexcore.sh` |
 | Tarea 1 · SOP-114 ingresos | LISTA (sin commit; los commits los hace Jose): Repository + Strategy + DI, período validado; 23 tests en verde, Pint en verde en todo el proyecto; SOLUCION.md §Tarea 1 completa |
 | Tarea 2 · cobertura | IMPLEMENTADA sin commit (los commits los hace Jose): repo + service + enum + resumen + controller + badge + constantes; 48 tests en verde; D9 (seeder en zona del negocio) tras la revisión; SOLUCION.md §Tarea 2 completa |
-| Tarea 3 · pregunta de criterio | pendiente |
+| Tarea 3 · criterio | ELEGIDA C + filtro de B (Jose); SOLUCION.md §Tarea 3 escrita; plan de implementación publicado (no se implementa); falta confirmar la frecuencia de avisos |
 | SOLUCION.md | creada: intro (agente + Confluence), cómo correr, Tarea 1 completa; T2 y T3 "en curso" |
 | PR | pendiente (paso final) |
 | Defensa | pendiente |

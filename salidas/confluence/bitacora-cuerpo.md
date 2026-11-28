@@ -362,3 +362,25 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
 - **Verificación:** test nuevo a las 12:00, 18:00 y 23:59 de CDMX (rojo con UTC, verde con la zona
   del negocio); 48 tests en verde (74 aserciones), Pint en verde; seeder real: Carla `expired`.
 - **Detalles menores del badge** (watch de `userId`, estado desconocido, reintentar): avisados, sin cambios.
+
+### #20 · 2026-11-28 · Tarea 3: el criterio de Jose y el plan de implementación
+- **Herramienta:** testLaboral (Claude Code, Claude Opus 5.5); documentación de Laravel 13 y el `vendor` instalado.
+- **Qué propuso la IA:** una tabla A/B/C/D con lo que se rompe primero y la recomendación "C con dos
+  correcciones" (filtrar candidatos en la base e idempotencia).
+- **Qué hizo Jose:** propuso su propio diseño para trabajarlo juntos: C con el filtro de B, **solo IDs**
+  con `chunkById(500)` para no hidratar modelos, un job por ID que recibe solo el ID y revalida, cola
+  compartida para escalar horizontalmente. Sus argumentos: separación de responsabilidades y aislamiento
+  de fallos. Escribió su criterio sobre A (memoria, tiempo, costo de hidratar Eloquent), B (el mismo
+  problema postergado) y D (potencial de rendimiento, pero fallos parciales y concurrencia entre N
+  servidores sin reserva atómica). Pidió adaptarlo a los componentes de las Tareas 1 y 2.
+- **Aportes de la IA aceptados (5):** consulta como superconjunto y regla exacta en el job; idempotencia
+  por usuario, vencimiento y noche; `onOneServer()` (sin él, N servidores despachan N veces); rate limit
+  global en Redis; distinguir errores temporales de permanentes.
+- **Hueco que la IA marcó:** avisar cada noche "a quienes vencen en 7 días" puede mandar hasta 8 correos
+  por vencimiento. Jose respondió que el proceso corre cada noche, como dice el enunciado; la IA lo
+  documentó como un aviso por noche y dejó la alternativa (uno por vencimiento), pendiente de confirmar.
+- **Verificación contra el código instalado:** el atributo `RetryFor` de la documentación **no existe**
+  en Laravel 13.24; el plan usa `retryUntil()`. Confirmados en `vendor` los middlewares y la excepción
+  SMTP que usa el plan.
+- **Entregables:** SOLUCION.md §Tarea 3 (431 palabras, una cuartilla) y la página "Tarea 3 · Plan de
+  implementación", escrita para que otra persona o un modelo más económico la ejecute sin volver a decidir.

@@ -151,6 +151,13 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 <td>Jose elige B ("las horas deben coincidir"); 2 errores de la IA, uno atrapado por el test</td>
 <td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
 </tr>
+<tr>
+<td>20</td>
+<td>28/11</td>
+<td>Tarea 3: criterio de Jose y plan de implementación</td>
+<td>Jose elige C + filtro de B con argumento propio; 5 aportes de la IA aceptados</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+</tr>
 </tbody>
 </table>
 <ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Por qué hay tantas entradas antes del código</ac:parameter><ac:rich-text-body><p>Primero quise que el agente manejara herramientas y documentara con claridad: si se puede
@@ -538,4 +545,27 @@ reglas: <code>flujos/bitacora.md</code>. Solo intercambios reales.</p>
 <li><strong>Verificación:</strong> test nuevo a las 12:00, 18:00 y 23:59 de CDMX (rojo con UTC, verde con la zona
   del negocio); 48 tests en verde (74 aserciones), Pint en verde; seeder real: Carla <code>expired</code>.</li>
 <li><strong>Detalles menores del badge</strong> (watch de <code>userId</code>, estado desconocido, reintentar): avisados, sin cambios.</li>
+</ul>
+<h3>#20 · 2026-11-28 · Tarea 3: el criterio de Jose y el plan de implementación</h3>
+<ul>
+<li><strong>Herramienta:</strong> testLaboral (Claude Code, Claude Opus 5.5); documentación de Laravel 13 y el <code>vendor</code> instalado.</li>
+<li><strong>Qué propuso la IA:</strong> una tabla A/B/C/D con lo que se rompe primero y la recomendación "C con dos
+  correcciones" (filtrar candidatos en la base e idempotencia).</li>
+<li><strong>Qué hizo Jose:</strong> propuso su propio diseño para trabajarlo juntos: C con el filtro de B, <strong>solo IDs</strong>
+  con <code>chunkById(500)</code> para no hidratar modelos, un job por ID que recibe solo el ID y revalida, cola
+  compartida para escalar horizontalmente. Sus argumentos: separación de responsabilidades y aislamiento
+  de fallos. Escribió su criterio sobre A (memoria, tiempo, costo de hidratar Eloquent), B (el mismo
+  problema postergado) y D (potencial de rendimiento, pero fallos parciales y concurrencia entre N
+  servidores sin reserva atómica). Pidió adaptarlo a los componentes de las Tareas 1 y 2.</li>
+<li><strong>Aportes de la IA aceptados (5):</strong> consulta como superconjunto y regla exacta en el job; idempotencia
+  por usuario, vencimiento y noche; <code>onOneServer()</code> (sin él, N servidores despachan N veces); rate limit
+  global en Redis; distinguir errores temporales de permanentes.</li>
+<li><strong>Hueco que la IA marcó:</strong> avisar cada noche "a quienes vencen en 7 días" puede mandar hasta 8 correos
+  por vencimiento. Jose respondió que el proceso corre cada noche, como dice el enunciado; la IA lo
+  documentó como un aviso por noche y dejó la alternativa (uno por vencimiento), pendiente de confirmar.</li>
+<li><strong>Verificación contra el código instalado:</strong> el atributo <code>RetryFor</code> de la documentación <strong>no existe</strong>
+  en Laravel 13.24; el plan usa <code>retryUntil()</code>. Confirmados en <code>vendor</code> los middlewares y la excepción
+  SMTP que usa el plan.</li>
+<li><strong>Entregables:</strong> SOLUCION.md §Tarea 3 (431 palabras, una cuartilla) y la página "Tarea 3 · Plan de
+  implementación", escrita para que otra persona o un modelo más económico la ejecute sin volver a decidir.</li>
 </ul>

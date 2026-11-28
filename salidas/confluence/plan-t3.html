@@ -1,0 +1,1098 @@
+<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">📌 Resumen ejecutivo</ac:parameter><ac:rich-text-body><table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Resumen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Qué se construye</strong></td>
+<td>Un proceso nocturno que avisa por correo a los clientes cuya cobertura vence en los próximos 7 días, preparado para 50.000 usuarios hoy y 500.000 mañana.</td>
+</tr>
+<tr>
+<td><strong>Decisión de Jose</strong></td>
+<td><strong>Opción C con el filtro de B</strong>: la base devuelve solo los IDs de los candidatos, paginados con <code>chunkById(500)</code>; un job por ID valida y envía. Ver <ac:link><ri:page ri:content-title="Análisis de la tarea" /><ac:plain-text-link-body><![CDATA[Análisis de la tarea → Tarea 3]]></ac:plain-text-link-body></ac:link>.</td>
+</tr>
+<tr>
+<td><strong>Por qué</strong></td>
+<td>Separa la identificación de los destinatarios del envío, aísla los fallos (se reintenta solo el usuario que falló) y escala sumando workers, con lo que Laravel ya trae.</td>
+</tr>
+<tr>
+<td><strong>Sobre lo que ya existe</strong></td>
+<td>Reutiliza la regla de la Tarea 2 (<code>CoverageService</code>, <code>CoverageStatus</code>, zona del negocio) y el patrón repositorio + interfaz + inyección de la Tarea 1.</td>
+</tr>
+<tr>
+<td><strong>Estado</strong></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro> <strong>Plan, no implementado.</strong> El alcance acordado es documentar; la implementación se hace solo si Jose lo pide.</td>
+</tr>
+</tbody>
+</table></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="toc"><ac:parameter ac:name="maxLevel">2</ac:parameter></ac:structured-macro>
+<ac:structured-macro ac:name="warning"><ac:parameter ac:name="title">🤖 Cómo ejecutar este plan (persona o modelo de IA)</ac:parameter><ac:rich-text-body><ol>
+<li>Seguí las fases <strong>en orden</strong> (sección 13). No saltees la de tests: cada fase empieza con sus tests en rojo.</li>
+<li><strong>No tomes decisiones de arquitectura.</strong> Todas están cerradas en la sección 1. Si algo del código real no coincide con lo que dice este plan, <strong>pará y preguntá</strong> a Jose antes de improvisar.</li>
+<li>Nunca <code>composer update</code> ni <code>composer require</code>: el <code>composer.lock</code> no se toca (política del proyecto). Por eso Redis se usa con la extensión <code>phpredis</code> y no se instala Horizon.</li>
+<li>No cambies la regla de cobertura de la Tarea 2. Los únicos cambios permitidos en <code>CoverageService</code> son los de la sección 4.4.</li>
+<li>Comentarios del código <strong>sin tildes</strong> (estilo del proyecto); textos que lee el cliente <strong>con tildes</strong>.</li>
+<li>Sin literales repetidos: estados, métricas y nombres de cola viven en un enum o en configuración.</li>
+<li>Al cerrar cada fase: suite completa en verde y <code>vendor/bin/pint --test</code> en verde. Los commits los hace Jose.</li>
+</ol></ac:rich-text-body></ac:structured-macro>
+<p><strong>Cómo leer los diagramas:</strong> verde = <strong>nuevo</strong> · azul = <strong>se modifica o se reutiliza</strong> · amarillo = infraestructura de colas · gris = sin cambios.</p>
+<h2>1. Decisiones cerradas <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">decisiones</ac:parameter></ac:structured-macro></h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decisión</th>
+<th>Quién</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T3-1</td>
+<td><strong>Opción C con el filtro en la base de B</strong></td>
+<td>Jose</td>
+<td>separación de responsabilidades y aislamiento de fallos; usa la cola de Laravel en lugar de construir mecanismos distribuidos</td>
+</tr>
+<tr>
+<td>T3-2</td>
+<td>La consulta trae <strong>solo IDs</strong>, en bloques de 500 con <code>chunkById</code>, sin hidratar modelos</td>
+<td>Jose</td>
+<td>traer el usuario completo es memoria y transferencia que no se usan</td>
+</tr>
+<tr>
+<td>T3-3</td>
+<td><strong>Un job por usuario</strong> que recibe <strong>solo el ID</strong>; el job busca sus datos, revalida y envía</td>
+<td>Jose</td>
+<td>cada fallo se reintenta solo; el job decide con datos frescos</td>
+</tr>
+<tr>
+<td>T3-4</td>
+<td>Cola <strong>compartida</strong> consumida por workers de cualquier servidor</td>
+<td>Jose</td>
+<td>escalar = sumar servidores o workers, sin tocar la lógica</td>
+</tr>
+<tr>
+<td>T3-5</td>
+<td>El proceso <strong>corre cada noche</strong> y avisa a todos los que están en la ventana de 7 días</td>
+<td>Jose ("tal como lo establece el enunciado")</td>
+<td>lectura literal del enunciado: un cliente en la ventana recibe un aviso por noche, como máximo <strong>uno por noche</strong></td>
+</tr>
+<tr>
+<td>T3-6</td>
+<td>La consulta es un <strong>superconjunto barato</strong> (algún plan pagado que vence en la ventana); la regla exacta la confirma <code>CoverageService::summarize()</code> en el job</td>
+<td>IA, aceptada</td>
+<td>la regla vive en un solo lugar; B y D la copiaban en SQL</td>
+</tr>
+<tr>
+<td>T3-7</td>
+<td>Idempotencia con tabla <code>coverage_notices</code>, clave única <code>(user_id, expires_at, notice_date)</code> + lock atómico por usuario y noche + <code>ShouldBeUnique</code></td>
+<td>IA, sobre T3-5</td>
+<td>un reintento o una segunda corrida en la misma noche no duplican el correo</td>
+</tr>
+<tr>
+<td>T3-8</td>
+<td>Redis para cola, caché, locks, rate limit y métricas; <strong>MySQL 8.4</strong> como base compartida</td>
+<td>IA (técnica)</td>
+<td>varios servidores necesitan estado compartido; SQLite es un archivo local y no se comparte</td>
+</tr>
+<tr>
+<td>T3-9</td>
+<td>Límite de envíos <strong>global</strong> con <code>RateLimitedWithRedis</code></td>
+<td>IA (técnica)</td>
+<td>más workers no deben significar más rechazos del proveedor</td>
+</tr>
+<tr>
+<td>T3-10</td>
+<td>Semántica <strong>al menos una vez</strong></td>
+<td>IA (técnica)</td>
+<td>con un proveedor externo no existe "exactamente una vez": si el proceso muere entre el envío y el registro, ese usuario puede recibir un segundo correo. Se acota a los jobs en vuelo</td>
+</tr>
+<tr>
+<td>T3-11</td>
+<td>Horario: <strong>03:00 Hora del Centro</strong></td>
+<td>IA (técnica, configurable)</td>
+<td>México no tiene horario de verano desde 2022, así que no hay horas que se repitan o se salteen</td>
+</tr>
+</tbody>
+</table>
+<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">🔁 Si negocio quisiera un solo aviso por vencimiento</ac:parameter><ac:rich-text-body><p>Cambia una sola cosa: la clave única pasa a <code>(user_id, expires_at)</code> y el job consulta sin <code>notice_date</code>. El resto del plan no cambia.</p></ac:rich-text-body></ac:structured-macro>
+<h2>2. Arquitectura</h2>
+<ac:image ac:align="center" ac:width="860" ac:alt="Flujo del aviso nocturno"><ri:attachment ri:filename="t3-plan-flujo.png" /></ac:image>
+<table>
+<thead>
+<tr>
+<th>Paso</th>
+<th>Componente</th>
+<th>Responsabilidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Scheduler</td>
+<td>dispara el comando a las 03:00 de la zona del negocio, <strong>en un solo servidor</strong> y sin superponerse</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>coverage:notify-expiring</code></td>
+<td>calcula la ventana, recorre los IDs candidatos en bloques de 500 y <strong>solo despacha jobs</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>ICoverageRepository::chunkCandidateUserIds()</code></td>
+<td>la consulta de IDs, con <code>chunkById</code> y sin hidratar modelos</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Cola <code>notifications</code> en Redis</td>
+<td>reparte los jobs entre todos los workers de todos los servidores</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>SendExpiryEmailJob</code></td>
+<td>busca al usuario, <strong>revalida</strong> con <code>CoverageService</code>, toma el lock, verifica que no se haya avisado esta noche, envía y registra</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>coverage_notices</code></td>
+<td>registro de avisos enviados (idempotencia y auditoría)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Métricas y alertas</td>
+<td>conteos por noche, heartbeat, <code>queue:monitor</code> y verificación de cierre a las 07:00</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Archivos</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Archivo</th>
+<th>Tipo</th>
+<th>Responsabilidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🟢</td>
+<td><code>config/coverage.php</code></td>
+<td>nuevo</td>
+<td>toda la configuración del aviso (cola, tamaño de bloque, límite, horario, alertas)</td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>database/migrations/2026_12_01_000001_create_coverage_notices_table.php</code></td>
+<td>nuevo</td>
+<td>tabla de avisos con la clave única</td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>app/Models/CoverageNotice.php</code></td>
+<td>nuevo</td>
+<td>modelo de la tabla de avisos</td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>app/Repositories/ICoverageNoticeRepository.php</code></td>
+<td>nuevo</td>
+<td>contrato: ¿ya se avisó? / registrar aviso</td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>app/Repositories/CoverageNoticeRepository.php</code></td>
+<td>nuevo</td>
+<td>implementación con Eloquent</td>
+</tr>
+<tr>
+<td>🔵</td>
+<td><code>app/Repositories/ICoverageRepository.php</code></td>
+<td>se amplía</td>
+<td>método <code>chunkCandidateUserIds()</code></td>
+</tr>
+<tr>
+<td>🔵</td>
+<td><code>app/Repositories/CoverageRepository.php</code></td>
+<td>se amplía</td>
+<td>implementación del método</td>
+</tr>
+<tr>
+<td>🔵</td>
+<td><code>app/Models/Coverage.php</code></td>
+<td>se amplía</td>
+<td>scopes <code>paid()</code> y <code>expiringBetween()</code></td>
+</tr>
+<tr>
+<td>🔵</td>
+<td><code>app/Services/CoverageService.php</code></td>
+<td>cambio mínimo</td>
+<td><code>today()</code> pasa a público y se agrega <code>expiringSoonWindow()</code></td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>app/Enums/CoverageNoticeMetric.php</code></td>
+<td>nuevo</td>
+<td>nombres de las métricas (sin literales sueltos)</td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>app/Services/CoverageNoticeMetrics.php</code></td>
+<td>nuevo</td>
+<td>incrementa y lee las métricas por noche</td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>app/Mail/CoverageExpiringMail.php</code></td>
+<td>nuevo</td>
+<td>el correo</td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>resources/views/mail/coverage-expiring.blade.php</code></td>
+<td>nuevo</td>
+<td>plantilla Markdown del correo</td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>app/Jobs/SendExpiryEmailJob.php</code></td>
+<td>nuevo</td>
+<td>validar y enviar el aviso de <strong>un</strong> usuario</td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>app/Console/Commands/NotifyExpiringCoverages.php</code></td>
+<td>nuevo</td>
+<td><code>coverage:notify-expiring</code>: identificar y despachar</td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>app/Console/Commands/CoverageNoticesReport.php</code></td>
+<td>nuevo</td>
+<td><code>coverage:notices-report</code>: métricas de una noche y alerta de cierre</td>
+</tr>
+<tr>
+<td>🔵</td>
+<td><code>routes/console.php</code></td>
+<td>se amplía</td>
+<td>programación del comando, del monitor de cola y del reporte</td>
+</tr>
+<tr>
+<td>🔵</td>
+<td><code>app/Providers/AppServiceProvider.php</code></td>
+<td>se amplía</td>
+<td>binding del repositorio nuevo, limitador <code>coverage-notices</code>, listener de <code>QueueBusy</code></td>
+</tr>
+<tr>
+<td>🔵</td>
+<td><code>Dockerfile</code></td>
+<td>se amplía</td>
+<td>extensiones <code>pdo_mysql</code>, <code>pcntl</code> y <code>redis</code></td>
+</tr>
+<tr>
+<td>🔵</td>
+<td><code>docker-compose.yml</code></td>
+<td>se amplía</td>
+<td>servicios <code>mysql</code>, <code>redis</code>, <code>worker</code>, <code>scheduler</code> y <code>mailpit</code> en el perfil <code>colas</code></td>
+</tr>
+<tr>
+<td>🔵</td>
+<td><code>.env.example</code></td>
+<td>se amplía</td>
+<td>bloque comentado con las variables del aviso</td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>deploy/supervisor/coverage-notices-worker.conf</code></td>
+<td>nuevo</td>
+<td>workers en producción</td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>database/seeders/CoverageLoadSeeder.php</code></td>
+<td>nuevo</td>
+<td>datos de carga para 50.000 y 500.000 usuarios</td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>tests/Feature/CoverageNotices/*.php</code></td>
+<td>nuevos</td>
+<td>tests (sección 11)</td>
+</tr>
+<tr>
+<td>🔵</td>
+<td><code>phpunit.xml</code></td>
+<td>se amplía</td>
+<td>grupo <code>integration</code> excluido por defecto</td>
+</tr>
+<tr>
+<td>🔵</td>
+<td><code>SOLUCION.md</code></td>
+<td>se amplía</td>
+<td>si se implementa: sección con lo hecho y cómo operarlo</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Especificación de cada archivo <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">especificacion</ac:parameter></ac:structured-macro></h2>
+<h3>4.1 <code>config/coverage.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+return [
+    // Aviso nocturno de vencimiento (Tarea 3). Ver plan de implementacion en Confluence.
+    'notices' =&gt; [
+        'queue' =&gt; env('COVERAGE_NOTICES_QUEUE', 'notifications'),
+        'chunk_size' =&gt; (int) env('COVERAGE_NOTICES_CHUNK', 500),
+        'rate_per_second' =&gt; (int) env('COVERAGE_NOTICES_RATE', 10),
+        'schedule_at' =&gt; env('COVERAGE_NOTICES_AT', '03:00'),
+        'retry_hours' =&gt; (int) env('COVERAGE_NOTICES_RETRY_HOURS', 6),
+        'heartbeat_url' =&gt; env('COVERAGE_NOTICES_HEARTBEAT_URL'),
+        'alert_channel' =&gt; env('COVERAGE_NOTICES_ALERT_CHANNEL', 'stack'),
+        'failed_alert_threshold' =&gt; (int) env('COVERAGE_NOTICES_FAILED_ALERT', 50),
+        'queue_busy_max' =&gt; (int) env('COVERAGE_NOTICES_QUEUE_MAX', 100000),
+        'metrics_ttl_days' =&gt; (int) env('COVERAGE_NOTICES_METRICS_DAYS', 30),
+    ],
+];
+</code></pre>
+<p><strong>Cómo elegir <code>rate_per_second</code>:</strong> es el límite que acepte el proveedor de correo contratado. Con 10 por segundo, 50.000 avisos tardan unos 83 minutos. La ventana nocturna de 03:00 a 07:00 permite hasta 144.000 avisos a ese ritmo. Si los candidatos superan eso, se sube el límite con el proveedor; no se agregan workers.</p>
+<h3>4.2 Migración <code>create_coverage_notices_table</code></h3>
+<table>
+<thead>
+<tr>
+<th>Columna</th>
+<th>Tipo</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td><code>id()</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>user_id</code></td>
+<td><code>foreignId()-&gt;constrained()-&gt;cascadeOnDelete()</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>expires_at</code></td>
+<td><code>date</code></td>
+<td>vencimiento avisado</td>
+</tr>
+<tr>
+<td><code>notice_date</code></td>
+<td><code>date</code></td>
+<td>noche del aviso, en la zona del negocio</td>
+</tr>
+<tr>
+<td><code>sent_at</code></td>
+<td><code>timestamp</code></td>
+<td>momento del envío</td>
+</tr>
+<tr>
+<td>timestamps</td>
+<td><code>timestamps()</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Índices: <code>unique(['user_id', 'expires_at', 'notice_date'], 'coverage_notices_unique_notice')</code> y <code>index('notice_date')</code> (reporte y limpieza). <code>down()</code> hace <code>dropIfExists</code>.</p>
+<h3>4.3 Modelo y repositorio de avisos</h3>
+<ul>
+<li><code>CoverageNotice</code>: <code>$fillable = ['user_id', 'expires_at', 'notice_date', 'sent_at']</code>; casts <code>expires_at</code> y <code>notice_date</code> a <code>date</code>, <code>sent_at</code> a <code>datetime</code>.</li>
+<li><code>ICoverageNoticeRepository</code> (prefijo <code>I</code>, convención del proyecto):</li>
+<li><code>wasSent(int $userId, string $expiresAt, string $noticeDate): bool</code></li>
+<li><code>record(int $userId, string $expiresAt, string $noticeDate): void</code></li>
+<li><code>CoverageNoticeRepository</code>: <code>wasSent</code> con <code>exists()</code>; <code>record</code> con <code>CoverageNotice::query()-&gt;insertOrIgnore([...])</code> (si la fila ya existe, no falla: la clave única la protege). Fechas en <code>YYYY-MM-DD</code>; <code>sent_at = now()</code>.</li>
+<li>Binding en <code>AppServiceProvider::register()</code>, igual que los otros dos repositorios.</li>
+</ul>
+<h3>4.4 Cambios en la regla existente (Tarea 2)</h3>
+<p><code>CoverageService</code> — <strong>solo esto:</strong></p>
+<ol>
+<li><code>today()</code> pasa de <code>private</code> a <code>public</code> (la usa el job para la fecha del aviso). Docblock: "Hoy, a medianoche, en la zona horaria del negocio (D3)".</li>
+<li>Método nuevo, debajo de <code>currentExpiration()</code>:</li>
+</ol>
+<pre><code class="language-php">/**
+
+ * Ventana de &quot;por vencer&quot; (D6): de hoy a hoy + EXPIRING_SOON_DAYS, inclusive,
+ * en la zona del negocio. La usa el aviso nocturno para elegir candidatos.
+ *
+
+ * @return array{from: string, to: string} Fechas YYYY-MM-DD.
+ */
+public function expiringSoonWindow(): array
+{
+    $today = $this-&gt;today();
+
+    return [
+        'from' =&gt; $today-&gt;toDateString(),
+        'to' =&gt; $today-&gt;addDays(self::EXPIRING_SOON_DAYS)-&gt;toDateString(),
+    ];
+}
+</code></pre>
+<p><code>Coverage</code> — scopes nuevos:</p>
+<pre><code class="language-php">public function scopePaid(Builder $query): Builder
+{
+    return $query-&gt;where('paid', true);
+}
+
+/** Planes que vencen entre dos fechas YYYY-MM-DD, inclusive. */
+public function scopeExpiringBetween(Builder $query, string $from, string $to): Builder
+{
+    return $query-&gt;whereBetween('expires_at', [$from, $to]);
+}
+</code></pre>
+<p><code>ICoverageRepository</code> / <code>CoverageRepository</code> — método nuevo:</p>
+<pre><code class="language-php">/**
+
+ * Recorre en bloques los IDs de los usuarios con al menos un plan pagado que
+ * vence entre $from y $to. Es un superconjunto: la regla exacta (plan mas
+ * reciente, D7) la confirma CoverageService en cada job.
+ *
+
+ * @param  callable(array&lt;int, int&gt;): void  $callback
+ */
+public function chunkCandidateUserIds(string $from, string $to, int $size, callable $callback): void
+{
+    User::query()
+        -&gt;select('id')
+        -&gt;whereHas('coverages', fn (Builder $q) =&gt; $q-&gt;paid()-&gt;expiringBetween($from, $to))
+        -&gt;toBase() // sin hidratar modelos: solo se necesitan los IDs
+        -&gt;chunkById($size, fn (Collection $rows) =&gt; $callback($rows-&gt;pluck('id')-&gt;map(fn ($id) =&gt; (int) $id)-&gt;all()));
+}
+</code></pre>
+<p><code>User::coverages()</code> ya existe. <code>whereHas</code> genera un <code>EXISTS</code>, así que un usuario con dos planes en la ventana aparece <strong>una sola vez</strong>. <code>toBase()</code> devuelve filas planas en lugar de modelos.</p>
+<h3>4.5 Métricas</h3>
+<p><code>CoverageNoticeMetric</code> (enum string): <code>Candidates = 'candidates'</code>, <code>Sent = 'sent'</code>, <code>SkippedNotEligible = 'skipped_not_eligible'</code>, <code>SkippedAlreadySent = 'skipped_already_sent'</code>, <code>SkippedMissingUser = 'skipped_missing_user'</code>, <code>FailedPermanent = 'failed_permanent'</code>, <code>Failed = 'failed'</code>.</p>
+<p><code>CoverageNoticeMetrics</code>:</p>
+<ul>
+<li><code>increment(CoverageNoticeMetric $metric, string $noticeDate, int $by = 1): void</code> → clave <code>coverage-notices:{fecha}:{metrica}</code>. Primero <code>Cache::add($clave, 0, now()-&gt;plus(days: ttl))</code> y después <code>Cache::increment($clave, $by)</code>: es atómico en Redis y funciona con el store <code>array</code> en los tests.</li>
+<li><code>snapshot(string $noticeDate): array&lt;string, int&gt;</code> → un valor por cada caso del enum (0 si no existe).</li>
+</ul>
+<h3>4.6 El correo</h3>
+<ul>
+<li><code>CoverageExpiringMail extends Mailable</code> (<strong>sin</strong> <code>ShouldQueue</code>: ya corre dentro del job). Constructor <code>public function __construct(public readonly string $name, public readonly string $expiresAt)</code>.</li>
+<li>Asunto: <code>Tu cobertura de LexCore vence el {fecha}</code>. Fecha: <code>CarbonImmutable::parse($expiresAt)-&gt;locale('es')-&gt;isoFormat('D [de] MMMM [de] YYYY')</code> → "3 de diciembre de 2026".</li>
+<li>Plantilla <code>mail.coverage-expiring</code> (Markdown). Texto inicial, <strong>editable por negocio</strong>:</li>
+</ul>
+<blockquote>
+<p>Hola {nombre}: tu cobertura de monitoreo de expedientes vence el {fecha}. Renuévala antes de esa fecha para no perder el seguimiento de tus asuntos.</p>
+</blockquote>
+<h3>4.7 <code>SendExpiryEmailJob</code></h3>
+<pre><code class="language-php">#[MaxExceptions(3)]
+#[Backoff([60, 300, 900])]
+#[Timeout(30)]
+#[UniqueFor(72000)] // 20 h: cubre la noche y se libera antes de la siguiente corrida
+class SendExpiryEmailJob implements ShouldQueue, ShouldBeUnique
+{
+    use Queueable;
+
+    public function __construct(public readonly int $userId)
+    {
+        $this-&gt;onQueue(config('coverage.notices.queue'));
+    }
+
+    public function uniqueId(): string { return (string) $this-&gt;userId; }
+
+    public function retryUntil(): DateTimeInterface
+    {
+        return now()-&gt;plus(hours: config('coverage.notices.retry_hours'));
+    }
+
+    public function middleware(): array
+    {
+        return [
+            new RateLimitedWithRedis('coverage-notices'),
+            (new ThrottlesExceptionsWithRedis(10, 5 * 60))-&gt;by('coverage-notices-provider'),
+        ];
+    }
+}
+</code></pre>
+<p>Attributes de Laravel 13 verificados en <code>vendor/laravel/framework/src/Illuminate/Queue/Attributes/</code>: <code>MaxExceptions</code>, <code>Backoff</code>, <code>Timeout</code>, <code>UniqueFor</code>. <strong>No existe <code>RetryFor</code> en la versión instalada (13.24)</strong>: por eso <code>retryUntil()</code> es un método. Se usa <code>retryUntil</code> y no <code>Tries</code> porque cada vez que el limitador devuelve el job a la cola suma un intento; con <code>Tries</code> un job sano podría fallar solo por esperar turno. <code>MaxExceptions(3)</code> corta los errores reales.</p>
+<p><strong><code>handle(CoverageService $coverage, ICoverageNoticeRepository $notices, CoverageNoticeMetrics $metrics)</code></strong>, paso a paso:</p>
+<ol>
+<li><code>$noticeDate = $coverage-&gt;today()-&gt;toDateString()</code>.</li>
+<li><code>$user = User::find($this-&gt;userId)</code>. Si es <code>null</code>: métrica <code>SkippedMissingUser</code> y <code>return</code>.</li>
+<li><code>$summary = $coverage-&gt;summarize($user)</code>. Si <code>$summary-&gt;status !== CoverageStatus::ExpiringSoon</code>: métrica <code>SkippedNotEligible</code> y <code>return</code> (renovó, último plan impago, ya venció).</li>
+<li>Si <code>filter_var($user-&gt;email, FILTER_VALIDATE_EMAIL) === false</code>: métrica <code>FailedPermanent</code>, <code>$this-&gt;fail(new InvalidArgumentException("Email invalido para el usuario {$user-&gt;id}"))</code> y <code>return</code>.</li>
+<li><code>$lock = Cache::lock("coverage-notice:{$user-&gt;id}:{$noticeDate}", 60)</code>. Si <code>! $lock-&gt;get()</code>: <code>$this-&gt;release(30)</code> y <code>return</code> (otro worker está avisando a este usuario).</li>
+<li>Dentro de <code>try { … } finally { $lock-&gt;release(); }</code>:</li>
+<li>Si <code>$notices-&gt;wasSent($user-&gt;id, $summary-&gt;expiresAt, $noticeDate)</code>: métrica <code>SkippedAlreadySent</code> y <code>return</code>.</li>
+<li><code>Mail::to($user-&gt;email)-&gt;send(new CoverageExpiringMail($user-&gt;name, $summary-&gt;expiresAt))</code>.</li>
+<li><code>$notices-&gt;record($user-&gt;id, $summary-&gt;expiresAt, $noticeDate)</code>.</li>
+<li>Métrica <code>Sent</code>.</li>
+<li>Errores del envío (<code>catch</code> alrededor del paso 6.2):
+   - <code>Symfony\Component\Mailer\Exception\UnexpectedResponseException</code> con <code>getCode()</code> entre 500 y 599 (rechazo permanente SMTP): métrica <code>FailedPermanent</code> y <code>$this-&gt;fail($e)</code>. <strong>No se reintenta.</strong>
+   - Cualquier otro error (código 4xx, caída de conexión, timeout): se relanza. Laravel reintenta con el backoff y <code>ThrottlesExceptionsWithRedis</code> frena a todos los workers si el proveedor está caído.</li>
+</ol>
+<p><code>failed(?Throwable $e)</code>: métrica <code>Failed</code> y <code>Log::channel(config('coverage.notices.alert_channel'))-&gt;error('Aviso de vencimiento fallido', ['user_id' =&gt; $this-&gt;userId, 'error' =&gt; $e?-&gt;getMessage()])</code>.</p>
+<h3>4.8 <code>coverage:notify-expiring</code></h3>
+<ul>
+<li>Firma: <code>coverage:notify-expiring {--dry-run : Cuenta los candidatos sin despachar jobs}</code>.</li>
+<li><code>handle(CoverageService $coverage, ICoverageRepository $coverages, CoverageNoticeMetrics $metrics): int</code>:
+  1. <code>['from' =&gt; $from, 'to' =&gt; $to] = $coverage-&gt;expiringSoonWindow()</code> y <code>$noticeDate = $from</code>.
+  2. <code>$coverages-&gt;chunkCandidateUserIds($from, $to, config('coverage.notices.chunk_size'), function (array $ids) use (…) { … })</code>: suma <code>count($ids)</code>; si no es <code>--dry-run</code>, <code>SendExpiryEmailJob::dispatch($id)</code> por cada ID.
+  3. Sin <code>--dry-run</code>: métrica <code>Candidates</code> con el total.
+  4. Salida: <code>Ventana {from} a {to}: {n} candidatos[, {n} jobs despachados]. Memoria pico: {MB} MB.</code> (<code>memory_get_peak_usage(true)</code>), y un <code>Log::info</code> con los mismos datos.
+  5. Devuelve <code>self::SUCCESS</code>.</li>
+<li>Correrlo dos veces en la misma noche es seguro: <code>ShouldBeUnique</code> descarta los jobs de usuarios que todavía están en cola, y el registro de avisos descarta los ya enviados.</li>
+</ul>
+<h3>4.9 <code>coverage:notices-report</code></h3>
+<ul>
+<li>Firma: <code>coverage:notices-report {date? : YYYY-MM-DD, por defecto hoy en la zona del negocio} {--alert : Avisa si la noche no cerró bien}</code>.</li>
+<li>Imprime una tabla con <code>CoverageNoticeMetrics::snapshot()</code>.</li>
+<li>Con <code>--alert</code>, escribe <code>critical</code> en el canal de alertas si: <code>Candidates</code> es 0 o no existe (el proceso no corrió); enviados + omitidos + fallidos &lt; candidatos (la cola no terminó); o fallidos ≥ <code>failed_alert_threshold</code>.</li>
+</ul>
+<h3>4.10 Scheduler y proveedor de servicios</h3>
+<p><code>routes/console.php</code>:</p>
+<pre><code class="language-php">$notices = config('coverage.notices');
+
+Schedule::command('coverage:notify-expiring')
+    -&gt;dailyAt($notices['schedule_at'])
+    -&gt;timezone(config('app.business_timezone'))
+    -&gt;withoutOverlapping(120)
+    -&gt;onOneServer()
+    -&gt;pingOnSuccessIf(filled($notices['heartbeat_url']), (string) $notices['heartbeat_url'])
+    -&gt;onFailure(fn () =&gt; Log::channel($notices['alert_channel'])-&gt;critical('coverage:notify-expiring fallo'));
+
+Schedule::command('queue:monitor', [&quot;redis:{$notices['queue']}&quot;, '--max' =&gt; $notices['queue_busy_max']])
+    -&gt;everyFiveMinutes()
+    -&gt;onOneServer();
+
+Schedule::command('coverage:notices-report', ['--alert'])
+    -&gt;dailyAt('07:00')
+    -&gt;timezone(config('app.business_timezone'))
+    -&gt;onOneServer();
+</code></pre>
+<p><code>AppServiceProvider::boot()</code>:</p>
+<ul>
+<li><code>RateLimiter::for('coverage-notices', fn () =&gt; Limit::perSecond(config('coverage.notices.rate_per_second')))</code>.</li>
+<li><code>Event::listen(QueueBusy::class, fn (QueueBusy $e) =&gt; Log::channel(config('coverage.notices.alert_channel'))-&gt;critical('Cola ocupada', ['queue' =&gt; $e-&gt;queue, 'size' =&gt; $e-&gt;size]))</code>.</li>
+</ul>
+<h2>5. Infraestructura <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">infraestructura</ac:parameter></ac:structured-macro></h2>
+<ac:image ac:align="center" ac:width="860" ac:alt="Infraestructura"><ri:attachment ri:filename="t3-plan-infra.png" /></ac:image>
+<h3>5.1 Dockerfile</h3>
+<p>Agregar <strong>después</strong> del <code>apt-get</code> existente, en un solo <code>RUN</code>:</p>
+<pre><code class="language-dockerfile"># Aviso nocturno (Tarea 3): MySQL compartido, workers con señales (pcntl) y Redis con phpredis
+# (extension de PHP: no modifica composer.lock).
+RUN apt-get update \
+ &amp;&amp; apt-get install -y --no-install-recommends $PHPIZE_DEPS \
+ &amp;&amp; docker-php-ext-install pdo_mysql pcntl \
+ &amp;&amp; pecl install redis \
+ &amp;&amp; docker-php-ext-enable redis \
+ &amp;&amp; apt-get purge -y --auto-remove $PHPIZE_DEPS \
+ &amp;&amp; rm -rf /var/lib/apt/lists/* /tmp/pear
+</code></pre>
+<p>Verificación: <code>docker compose run --rm app php -m | grep -E "pdo_mysql|pcntl|redis"</code> muestra los tres. Anotar en el PR la versión de <code>php --ri redis</code>.</p>
+<h3>5.2 docker-compose.yml</h3>
+<p>Los servicios nuevos van en el <strong>perfil <code>colas</code></strong>: <code>docker compose run --rm app php artisan test</code> sigue funcionando igual, con SQLite y sin levantar nada más.</p>
+<pre><code class="language-yaml">x-colas-env: &amp;colas-env
+  DB_CONNECTION: mysql
+  DB_HOST: mysql
+  DB_PORT: 3306
+  DB_DATABASE: lexcore
+  DB_USERNAME: lexcore
+  DB_PASSWORD: lexcore
+  REDIS_HOST: redis
+  QUEUE_CONNECTION: redis
+  CACHE_STORE: redis
+  MAIL_MAILER: smtp
+  MAIL_HOST: mailpit
+  MAIL_PORT: 1025
+
+services:
+  app: { … sin cambios … }
+
+  mysql:
+    image: mysql:8.4
+    profiles: [colas]
+    environment:
+      MYSQL_DATABASE: lexcore
+      MYSQL_USER: lexcore
+      MYSQL_PASSWORD: lexcore
+      MYSQL_ROOT_PASSWORD: root
+    volumes: [mysql-data:/var/lib/mysql]
+    healthcheck:
+      test: [&quot;CMD&quot;, &quot;mysqladmin&quot;, &quot;ping&quot;, &quot;-h&quot;, &quot;127.0.0.1&quot;, &quot;-plexcore&quot;, &quot;-ulexcore&quot;]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    profiles: [colas]
+    healthcheck: { test: [&quot;CMD&quot;, &quot;redis-cli&quot;, &quot;ping&quot;], interval: 5s, retries: 20 }
+
+  mailpit:
+    image: axllent/mailpit
+    profiles: [colas]
+    ports: [&quot;8025:8025&quot;]   # bandeja web: http://localhost:8025
+
+  worker:
+    image: lexcore-php84
+    profiles: [colas]
+    volumes: [.:/app]
+    environment: *colas-env
+    command: php artisan queue:work redis --queue=notifications --sleep=1 --timeout=30 --max-time=3600 --memory=128
+    depends_on: { mysql: { condition: service_healthy }, redis: { condition: service_healthy } }
+
+  app-colas:               # para correr comandos contra MySQL y Redis
+    image: lexcore-php84
+    profiles: [colas]
+    volumes: [.:/app]
+    environment: *colas-env
+    command: sleep infinity
+    depends_on: { mysql: { condition: service_healthy }, redis: { condition: service_healthy } }
+
+  scheduler:
+    image: lexcore-php84
+    profiles: [colas]
+    volumes: [.:/app]
+    environment: *colas-env
+    command: php artisan schedule:work
+    depends_on: { mysql: { condition: service_healthy }, redis: { condition: service_healthy } }
+
+volumes:
+  mysql-data:
+</code></pre>
+<p>Los comandos contra este entorno se corren con el servicio <code>app-colas</code>, que comparte el bloque <code>environment</code> con <code>worker</code> y <code>scheduler</code> para no repetir variables.</p>
+<h3>5.3 Variables de entorno</h3>
+<p>Las variables del perfil <code>colas</code> llegan por <code>environment</code> del compose: el <code>.env</code> de desarrollo no cambia. En <code>.env.example</code> se agrega un bloque <strong>comentado</strong> que documenta las claves <code>COVERAGE_NOTICES_*</code> de la sección 4.1 y las de producción (<code>DB_*</code> de MySQL, <code>REDIS_*</code>, <code>QUEUE_CONNECTION=redis</code>, <code>CACHE_STORE=redis</code>, <code>MAIL_*</code> del proveedor, <code>REDIS_QUEUE_RETRY_AFTER=90</code>).</p>
+<p><strong>Regla de tiempos:</strong> <code>--timeout</code> del worker (30) &lt; <code>#[Timeout]</code> del job (30) ≤ <code>retry_after</code> de la conexión (90). Si un job tarda más que <code>retry_after</code>, otro worker lo toma y el correo puede duplicarse.</p>
+<h3>5.4 Producción: Supervisor y cron</h3>
+<p><code>deploy/supervisor/coverage-notices-worker.conf</code>:</p>
+<pre><code class="language-ini">[program:coverage-notices-worker]
+process_name=%(program_name)s_%(process_num)02d
+command=php /var/www/lexcore/artisan queue:work redis --queue=notifications --sleep=1 --timeout=30 --max-time=3600 --memory=128
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+user=www-data
+numprocs=4
+redirect_stderr=true
+stdout_logfile=/var/www/lexcore/storage/logs/coverage-notices-worker.log
+stopwaitsecs=60
+</code></pre>
+<p>Cron en <strong>cada</strong> servidor: <code>* * * * * cd /var/www/lexcore &amp;&amp; php artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1</code>. <code>onOneServer()</code> garantiza que el comando corra en uno solo. En cada despliegue: <code>php artisan queue:restart</code>.</p>
+<h2>6. Consultas, índices y paginación <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">consultas</ac:parameter></ac:structured-macro></h2>
+<p>SQL esperado por bloque (MySQL; <code>?</code> = fechas de la ventana y último ID del bloque anterior):</p>
+<pre><code class="language-sql">select id from users
+where exists (
+  select * from coverages
+  where users.id = coverages.user_id and paid = 1 and expires_at between ? and ?
+)
+and id &gt; ?
+order by id asc
+limit 500;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Índice</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paginación por <code>users.id</code></td>
+<td>clave primaria</td>
+<td>ya existe</td>
+</tr>
+<tr>
+<td><code>EXISTS</code> por usuario y fecha</td>
+<td><code>coverages (user_id, expires_at)</code></td>
+<td><strong>ya existe</strong> en la migración original</td>
+</tr>
+<tr>
+<td>Búsqueda de aviso enviado</td>
+<td><code>coverage_notices_unique_notice</code></td>
+<td>nuevo (4.2)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>chunkById</code> pagina con <code>id &gt; último</code>, no con <code>OFFSET</code>: cada bloque cuesta lo mismo aunque haya 500.000 usuarios.</li>
+<li>Verificación obligatoria: <code>EXPLAIN</code> de la consulta en MySQL con 500.000 usuarios. <strong>No puede aparecer <code>type: ALL</code> sobre <code>coverages</code>.</strong> Si aparece, parar y avisar antes de crear índices nuevos.</li>
+<li>No se usa <code>OFFSET</code>, ni <code>User::all()</code>, ni <code>get()</code> sin paginar.</li>
+</ul>
+<h2>7. Procesamiento distribuido <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">distribuido</ac:parameter></ac:structured-macro></h2>
+<table>
+<thead>
+<tr>
+<th>Riesgo</th>
+<th>Mecanismo</th>
+<th>Dónde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dos servidores lanzan el comando a la vez</td>
+<td><code>onOneServer()</code> (lock atómico en Redis)</td>
+<td>scheduler</td>
+</tr>
+<tr>
+<td>Una corrida larga se superpone con la siguiente</td>
+<td><code>withoutOverlapping(120)</code></td>
+<td>scheduler</td>
+</tr>
+<tr>
+<td>Dos workers toman el mismo job</td>
+<td>la cola Redis de Laravel reserva cada job de forma atómica</td>
+<td>Laravel</td>
+</tr>
+<tr>
+<td>El mismo usuario encolado dos veces</td>
+<td><code>ShouldBeUnique</code> con <code>uniqueId = userId</code></td>
+<td>job</td>
+</tr>
+<tr>
+<td>Dos jobs del mismo usuario procesándose a la vez</td>
+<td><code>Cache::lock("coverage-notice:{user}:{fecha}")</code></td>
+<td>job, paso 5</td>
+</tr>
+<tr>
+<td>Correo ya enviado esa noche</td>
+<td><code>wasSent()</code> + clave única en la base</td>
+<td>job, paso 6</td>
+</tr>
+<tr>
+<td>El proveedor rechaza por exceso</td>
+<td><code>RateLimitedWithRedis</code>, límite <strong>global</strong></td>
+<td>job</td>
+</tr>
+<tr>
+<td>El proveedor está caído</td>
+<td><code>ThrottlesExceptionsWithRedis</code>: tras 10 errores frena 5 minutos a todos</td>
+<td>job</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cuántos workers:</strong> workers ≈ límite por segundo × segundos que tarda un envío. Con 10 por segundo y 0,5 s por envío alcanzan 5; se dejan 4 por servidor en 2 servidores (8) para tener margen y tolerar la caída de uno. Más workers no aceleran el proceso: el techo lo pone el proveedor.</p>
+<h2>8. Reintentos y recuperación ante fallos <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">fallos</ac:parameter></ac:structured-macro></h2>
+<table>
+<thead>
+<tr>
+<th>Escenario</th>
+<th>Qué pasa</th>
+<th>Acción manual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Error temporal del proveedor (4xx, timeout, conexión)</td>
+<td>reintento a los 60 s, 5 min y 15 min, hasta 3 excepciones o 6 h</td>
+<td>ninguna</td>
+</tr>
+<tr>
+<td>Proveedor caído</td>
+<td><code>ThrottlesExceptions</code> frena a todos 5 min; los jobs esperan</td>
+<td>revisar el proveedor si la alerta de cierre dispara</td>
+</tr>
+<tr>
+<td>Rechazo permanente (5xx) o email inválido</td>
+<td><code>fail()</code> sin reintento → <code>failed_jobs</code> + métrica</td>
+<td>corregir el email y <code>php artisan queue:retry --queue=notifications</code></td>
+</tr>
+<tr>
+<td>Muere un worker a mitad de un job</td>
+<td>a los 90 s (<code>retry_after</code>) otro worker lo toma; el registro evita repetir si ya se había registrado</td>
+<td>ninguna</td>
+</tr>
+<tr>
+<td>Muere el comando a mitad del recorrido</td>
+<td>se vuelve a correr <code>coverage:notify-expiring</code>: los ya encolados y los ya avisados se descartan solos</td>
+<td>correrlo a mano</td>
+</tr>
+<tr>
+<td>Redis se reinicia y pierde la cola</td>
+<td>volver a correr el comando (mismo motivo)</td>
+<td>correrlo a mano</td>
+</tr>
+<tr>
+<td>El proceso no corrió</td>
+<td>alerta del heartbeat y del reporte de las 07:00</td>
+<td>correrlo a mano</td>
+</tr>
+<tr>
+<td>Usuario renovó entre la consulta y el envío</td>
+<td>el job revalida y lo omite</td>
+<td>ninguna</td>
+</tr>
+</tbody>
+</table>
+<p>Limpieza: programar <code>queue:prune-failed --hours=720</code> (30 días) y borrar filas de <code>coverage_notices</code> de más de 180 días si negocio no pide conservarlas más.</p>
+<h2>9. Observabilidad y alertas <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">observabilidad</ac:parameter></ac:structured-macro></h2>
+<table>
+<thead>
+<tr>
+<th>Señal</th>
+<th>Cómo</th>
+<th>Alerta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>¿Corrió esta noche?</td>
+<td><code>pingOnSuccessIf()</code> a un monitor externo (Healthchecks.io, Better Stack, etc.)</td>
+<td>el monitor avisa si no recibe el ping</td>
+</tr>
+<tr>
+<td>¿Terminó?</td>
+<td><code>coverage:notices-report --alert</code> a las 07:00</td>
+<td><code>critical</code> si quedan avisos sin procesar</td>
+</tr>
+<tr>
+<td>¿Cuántos fallaron?</td>
+<td>métricas <code>failed</code> y <code>failed_permanent</code></td>
+<td><code>critical</code> si superan <code>failed_alert_threshold</code></td>
+</tr>
+<tr>
+<td>¿La cola se atasca?</td>
+<td><code>queue:monitor</code> cada 5 min</td>
+<td>evento <code>QueueBusy</code> → <code>critical</code></td>
+</tr>
+<tr>
+<td>Detalle por usuario</td>
+<td><code>failed_jobs</code> y log del job</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Rendimiento</td>
+<td>salida del comando (candidatos, memoria pico) en el log</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>El canal <code>alert_channel</code> es <code>stack</code> por defecto y <code>slack</code> en producción (la configuración de Slack ya viene en <code>config/logging.php</code>).</p>
+<h2>10. Seguridad y datos personales</h2>
+<ul>
+<li>El job recibe solo el ID: en Redis no quedan nombres ni emails.</li>
+<li>Los logs registran <code>user_id</code>, nunca el email (LFPDPPP).</li>
+<li><code>coverage_notices</code> guarda solo IDs y fechas.</li>
+</ul>
+<h2>11. Pruebas <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">pruebas</ac:parameter></ac:structured-macro></h2>
+<p>Todas con PHPUnit, en <code>tests/Feature/CoverageNotices/</code>, con el reloj fijo en la Hora del Centro (<code>travelTo</code>), como en <code>CoverageTest</code>.</p>
+<h3>11.1 Unitarias y de feature (SQLite, <code>Queue::fake</code>, <code>Mail::fake</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Qué verifica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CandidateUserIdsTest</code></td>
+<td>entran los que vencen hoy y en 7 días; quedan fuera los de 8 días y los vencidos ayer; los impagos no entran; un usuario con dos planes en la ventana sale una vez; con 3 candidatos y bloque de 2 hay 2 llamadas; el callback recibe enteros</td>
+</tr>
+<tr>
+<td><code>ExpiringSoonWindowTest</code></td>
+<td>a las 23:30 de CDMX la ventana empieza en la fecha de México, no en la de UTC; <code>to</code> = <code>from</code> + 7</td>
+</tr>
+<tr>
+<td><code>NotifyExpiringCoveragesTest</code></td>
+<td>un job por candidato en la cola <code>notifications</code>; ninguno para los no candidatos; <code>--dry-run</code> no despacha nada; métrica <code>candidates</code></td>
+</tr>
+<tr>
+<td><code>SendExpiryEmailJobTest</code></td>
+<td>envía si está por vencer (destinatario y fecha en el asunto); omite si renovó, si el último plan está impago (D7) o si el usuario no existe; no envía dos veces la misma noche; <strong>sí envía la noche siguiente</strong> (T3-5); email inválido → <code>assertFailed</code> sin correo; error 550 → <code>assertFailed</code>; error 421 o de conexión → la excepción sube y no se registra aviso; <code>uniqueId()</code> = ID; <code>middleware()</code> contiene <code>RateLimitedWithRedis</code> y <code>ThrottlesExceptionsWithRedis</code>; <code>failed()</code> suma la métrica</td>
+</tr>
+<tr>
+<td><code>CoverageExpiringMailTest</code></td>
+<td>asunto y cuerpo con "3 de diciembre de 2026"</td>
+</tr>
+<tr>
+<td><code>CoverageNoticeMetricsTest</code></td>
+<td>incrementa y lee por noche; <code>snapshot()</code> trae todas las métricas en 0 al empezar</td>
+</tr>
+<tr>
+<td><code>CoverageNoticesReportTest</code></td>
+<td>con <code>--alert</code>: <code>critical</code> si no hubo candidatos, si la noche no cerró o si los fallidos superan el umbral</td>
+</tr>
+<tr>
+<td><code>CoverageNoticesScheduleTest</code></td>
+<td>el evento existe, a las 03:00, zona del negocio, <code>onOneServer</code> y <code>withoutOverlapping</code> (inspeccionando <code>app(Schedule::class)-&gt;events()</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Para simular errores del proveedor se reemplaza el mailer con un transport de prueba que lanza <code>UnexpectedResponseException</code> con el código deseado.</p>
+<h3>11.2 Integración (grupo <code>integration</code>, perfil <code>colas</code>: MySQL, Redis y Mailpit)</h3>
+<ol>
+<li>Base con 1.000 usuarios del <code>CoverageLoadSeeder</code> → <code>coverage:notify-expiring</code> → workers hasta vaciar la cola → la cantidad de correos en Mailpit (API <code>GET http://mailpit:8025/api/v1/messages</code>) y las filas de <code>coverage_notices</code> son iguales a los usuarios en <code>expiring_soon</code> según <code>CoverageService</code>.</li>
+<li><code>EXPLAIN</code> de la consulta de candidatos: sin <code>type: ALL</code> en <code>coverages</code>.</li>
+</ol>
+<h3>11.3 Concurrencia (grupo <code>integration</code>)</h3>
+<ol>
+<li><strong>Comando duplicado:</strong> dos <code>coverage:notify-expiring</code> en paralelo con 4 workers → un aviso por usuario.</li>
+<li><strong>Worker que muere:</strong> <code>docker compose kill</code> de un worker a mitad del proceso → al terminar, ningún usuario elegible sin aviso; duplicados como máximo iguales a los jobs que ese worker tenía en vuelo (T3-10). Se documenta el número observado.</li>
+<li><strong>Rate limit:</strong> <code>COVERAGE_NOTICES_RATE=5</code> con 100 candidatos → el vaciado tarda al menos 20 s.</li>
+</ol>
+<h3>11.4 Rendimiento (manual, perfil <code>colas</code>)</h3>
+<p><code>CoverageLoadSeeder</code>: lee <code>LOAD_USERS</code> (por defecto 50.000), inserta con <code>DB::table()-&gt;insert()</code> en lotes de 1.000 (no Eloquent) y reparte así: 10 % con un plan pagado que vence en la ventana, 3 % con el último plan impago y uno anterior pagado en la ventana (D7), 2 % con dos planes en la ventana y el resto fuera. Emails <code>carga{n}@example.com</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Medición</th>
+<th>50.000</th>
+<th>500.000</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Memoria pico del comando</td>
+<td>&lt; 64 MB</td>
+<td>&lt; 64 MB (<strong>no debe crecer</strong> con los usuarios)</td>
+</tr>
+<tr>
+<td>Tiempo del comando (<code>--dry-run</code>)</td>
+<td>&lt; 30 s</td>
+<td>&lt; 5 min</td>
+</tr>
+<tr>
+<td>Tiempo por bloque de la consulta</td>
+<td>&lt; 100 ms</td>
+<td>&lt; 100 ms</td>
+</tr>
+<tr>
+<td>Vaciado de la cola con <code>MAIL_MAILER=log</code> y <code>MAIL_LOG_CHANNEL=null</code></td>
+<td>lo marca el límite (≈ candidatos / rate)</td>
+<td>ídem</td>
+</tr>
+</tbody>
+</table>
+<p>Son objetivos iniciales. Si alguno no se cumple, <strong>se reporta con los números antes de cambiar el diseño.</strong></p>
+<h2>12. Comandos <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">comandos</ac:parameter></ac:structured-macro></h2>
+<pre><code class="language-bash"># Construir la imagen con las extensiones nuevas
+docker compose build
+
+# Levantar el entorno de colas
+docker compose --profile colas up -d mysql redis mailpit
+docker compose --profile colas run --rm app-colas php artisan migrate --force
+
+# Datos de carga
+docker compose --profile colas run --rm -e LOAD_USERS=50000 app-colas php artisan db:seed --class=CoverageLoadSeeder
+
+# Workers (escalar a 4) y scheduler
+docker compose --profile colas up -d --scale worker=4 worker scheduler
+
+# Ejecutar el proceso a mano
+docker compose --profile colas run --rm app-colas php artisan coverage:notify-expiring --dry-run
+docker compose --profile colas run --rm app-colas php artisan coverage:notify-expiring
+
+# Verificar
+docker compose --profile colas run --rm app-colas php artisan coverage:notices-report
+docker compose --profile colas run --rm app-colas php artisan queue:failed
+docker compose --profile colas run --rm app-colas php artisan schedule:list
+open http://localhost:8025   # correos recibidos en Mailpit
+
+# Tests
+docker compose run --rm app php artisan test                                   # unitarias y feature (SQLite)
+docker compose --profile colas run --rm app-colas php artisan test --group=integration
+</code></pre>
+<h2>13. Fases y commits <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">fases</ac:parameter></ac:structured-macro></h2>
+<table>
+<thead>
+<tr>
+<th>Fase</th>
+<th>Contenido</th>
+<th>Tests que la cierran</th>
+<th>Commit sugerido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Dockerfile, compose (perfil <code>colas</code>), <code>.env.example</code></td>
+<td><code>php -m</code> con las 3 extensiones; <code>docker compose run --rm app php artisan test</code> sigue en verde</td>
+<td><code>chore: entorno de colas con MySQL, Redis y Mailpit</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>config/coverage.php</code>, migración, <code>CoverageNotice</code>, repositorio de avisos, binding</td>
+<td>repositorio de avisos</td>
+<td><code>feat: registro de avisos de vencimiento</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>scopes, <code>chunkCandidateUserIds()</code>, <code>today()</code> público, <code>expiringSoonWindow()</code></td>
+<td><code>CandidateUserIdsTest</code>, <code>ExpiringSoonWindowTest</code>; <strong>suite de la Tarea 2 sin cambios y en verde</strong></td>
+<td><code>feat: candidatos del aviso de vencimiento</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>enum y servicio de métricas, Mailable y plantilla</td>
+<td><code>CoverageNoticeMetricsTest</code>, <code>CoverageExpiringMailTest</code></td>
+<td><code>feat: correo y metricas del aviso</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>SendExpiryEmailJob</code>, limitador en el provider</td>
+<td><code>SendExpiryEmailJobTest</code></td>
+<td><code>feat: job de aviso de vencimiento</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>los dos comandos</td>
+<td><code>NotifyExpiringCoveragesTest</code>, <code>CoverageNoticesReportTest</code></td>
+<td><code>feat: comandos del aviso nocturno</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>scheduler, <code>QueueBusy</code>, Supervisor</td>
+<td><code>CoverageNoticesScheduleTest</code></td>
+<td><code>feat: programacion y alertas del aviso</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>CoverageLoadSeeder</code>, grupo <code>integration</code> en <code>phpunit.xml</code>, tests de integración y concurrencia</td>
+<td>11.2 y 11.3</td>
+<td><code>test: integracion y concurrencia del aviso</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>mediciones 11.4 y documentación</td>
+<td>tabla de rendimiento completa</td>
+<td><code>docs: resultados de rendimiento del aviso</code></td>
+</tr>
+</tbody>
+</table>
+<h2>14. Criterios de aceptación <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">aceptacion</ac:parameter></ac:structured-macro></h2>
+<ul>
+<li>[ ] Suite completa en verde (incluidos los 26 tests de la Tarea 2 sin modificarlos) y <code>pint --test</code> en verde.</li>
+<li>[ ] Ningún archivo de la sección 3 queda sin hacer; ninguno fuera de esa lista fue modificado.</li>
+<li>[ ] <code>composer.lock</code> sin cambios.</li>
+<li>[ ] Sin literales repetidos: cola, métricas y estados salen de configuración o enums.</li>
+<li>[ ] El comando solo despacha jobs; nunca envía correos.</li>
+<li>[ ] Un usuario elegible recibe <strong>exactamente un</strong> correo por noche, también con el comando corrido dos veces y 4 workers (11.3.1).</li>
+<li>[ ] Un usuario que renovó o cuyo último plan está impago no recibe correo (revalidación en el job).</li>
+<li>[ ] Un fallo permanente no se reintenta y queda en <code>failed_jobs</code>; uno temporal se reintenta solo para ese usuario.</li>
+<li>[ ] La memoria pico del comando con 500.000 usuarios es &lt; 64 MB y no crece respecto de 50.000.</li>
+<li>[ ] <code>EXPLAIN</code> sin <code>type: ALL</code> sobre <code>coverages</code>.</li>
+<li>[ ] <code>schedule:list</code> muestra el comando a las 03:00 en <code>America/Mexico_City</code>, el monitor cada 5 minutos y el reporte a las 07:00.</li>
+<li>[ ] Las alertas se probaron: sin ping, cola sin terminar y fallidos sobre el umbral.</li>
+<li>[ ] Los logs no contienen emails.</li>
+<li>[ ] <code>SOLUCION.md</code> documenta lo implementado, las mediciones y cómo operarlo.</li>
+</ul>
+<h2>15. Riesgos y fuera de alcance</h2>
+<ul>
+<li><strong>Al menos una vez (T3-10):</strong> si el proceso muere entre el envío y el registro, ese usuario puede recibir dos correos. Si el proveedor acepta una clave de idempotencia por mensaje, usar <code>"{user_id}:{expires_at}:{notice_date}"</code> y el riesgo desaparece.</li>
+<li><strong>Ocho avisos por vencimiento (T3-5):</strong> es la lectura literal del enunciado. Si negocio prefiere uno solo, ver la nota de la sección 1.</li>
+<li><strong>Horizon</strong> daría panel y métricas de colas, pero exige <code>composer require</code>: queda como propuesta que necesita aprobar el cambio del lock.</li>
+<li><strong>Opción D</strong> queda como optimización futura (envío por lotes con la API del proveedor) si el volumen supera lo que permite el límite por mensaje.</li>
+<li>El endpoint sin autenticación (D8 de la Tarea 2) no tiene relación con este proceso.</li>
+</ul>
+<h2>Glosario</h2>
+<ul>
+<li><strong>Backoff:</strong> espera creciente entre reintentos.</li>
+<li><strong>chunkById:</strong> paginación por ID (<code>id &gt; último</code>), de costo constante aunque la tabla crezca.</li>
+<li><strong>Heartbeat:</strong> ping a un servicio externo; si no llega a tiempo, el servicio avisa que el proceso no corrió.</li>
+<li><strong>Hidratar:</strong> convertir una fila de la base en un modelo de Eloquent; tiene costo de memoria y CPU.</li>
+<li><strong>Idempotencia:</strong> correr el proceso dos veces no produce efectos dobles.</li>
+<li><strong>Lock atómico:</strong> candado en Redis que solo un proceso puede tomar a la vez.</li>
+<li><strong>Rate limiting:</strong> límite de operaciones por unidad de tiempo, acá compartido por todos los workers.</li>
+<li><strong>Worker:</strong> proceso que toma jobs de la cola y los ejecuta.</li>
+</ul>

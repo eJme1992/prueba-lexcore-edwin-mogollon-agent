@@ -35,6 +35,7 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 | 17 | 28/11 | Tarea 2: diseño antes de implementar | 3 aceptadas, enum con condición (sin literales), implementación frenada hasta su indicación | {{estado:HECHO}} |
 | 18 | 28/11 | Tarea 2 implementada según el diseño | 46 tests en verde; 1 error de la IA atrapado por los tests | {{estado:HECHO}} |
 | 19 | 28/11 | Tarea 2 contra el enunciado: seeder en UTC | Jose elige B ("las horas deben coincidir"); 2 errores de la IA, uno atrapado por el test | {{estado:HECHO}} |
+| 20 | 28/11 | Tarea 3: criterio de Jose y plan de implementación | Jose elige C + filtro de B con argumento propio; 5 aportes de la IA aceptados | {{estado:HECHO}} |
 
 > [!TIP] Por qué hay tantas entradas antes del código
 > Primero quise que el agente manejara herramientas y documentara con claridad: si se puede

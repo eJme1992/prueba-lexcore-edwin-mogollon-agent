@@ -1,0 +1,24 @@
+// Tarea 3: flujo del aviso nocturno con la opcion elegida por Jose (C + filtro en la base de B).
+// Trabajo nuevo: t3-opciones.dot (analisis inicial) se conserva sin cambios.
+digraph t3p { rankdir=TB; nodesep=0.35; ranksep=0.38; node [fontname="DejaVu Sans" fontsize=10 style=filled]; edge [fontname="DejaVu Sans" fontsize=9 color="#6B778C"];
+ labelloc=t; label="Aviso nocturno de vencimiento — opción C con el filtro de B (decisión de Jose)"; fontname="DejaVu Sans"; fontsize=12;
+ sch [shape=box style="rounded,filled" label="Scheduler · 03:00 Hora del Centro\nonOneServer() · withoutOverlapping()" fillcolor="#DEEBFF" color="#0052CC"];
+ cmd [shape=box style="rounded,filled" label="coverage:notify-expiring\n(solo identifica destinatarios)" fillcolor="#E3FCEF" color="#00875A"];
+ win [shape=box style="rounded,filled" label="CoverageService::expiringSoonWindow()\nhoy … hoy + 7 (D3, D6)" fillcolor="#DEEBFF" color="#0052CC"];
+ repo [shape=box style="rounded,filled" label="ICoverageRepository::chunkCandidateUserIds()\nsolo IDs · whereHas(paid, expiringBetween)\nchunkById(500) · sin hidratar modelos" fillcolor="#DEEBFF" color="#0052CC"];
+ q [shape=cylinder label="Redis · cola «notifications»\n1 job por ID (ShouldBeUnique)" fillcolor="#FFF0B3" color="#FF991F"];
+ w [shape=box3d label="Workers en N servidores\nqueue:work redis --queue=notifications" fillcolor="#F4F5F7" color="#97A0AF"];
+ job [shape=box style="rounded,filled" label="SendExpiryEmailJob(userId)\nRateLimitedWithRedis · ThrottlesExceptionsWithRedis" fillcolor="#E3FCEF" color="#00875A"];
+ val [shape=diamond label="¿Sigue en expiring_soon?\nCoverageService::summarize()" fillcolor="#DEEBFF" color="#0052CC"];
+ lock [shape=diamond label="Lock usuario + noche\n¿ya avisado hoy?" fillcolor="#FFF0B3" color="#FF991F"];
+ mail [shape=box style="rounded,filled" label="Mail::send(CoverageExpiringMail)" fillcolor="#E3FCEF" color="#00875A"];
+ reg [shape=cylinder label="coverage_notices\núnico (user_id, expires_at, notice_date)" fillcolor="#E3FCEF" color="#00875A"];
+ skip [shape=box style="rounded,filled" label="omitido ✔\n(renovó, impago D7,\nya avisado, no existe)" fillcolor="#F4F5F7" color="#97A0AF"];
+ retry [shape=box style="rounded,filled" label="error temporal ⚠\nreintento con backoff\nsolo de ese usuario" fillcolor="#FFF0B3" color="#FF991F"];
+ fail [shape=box style="rounded,filled" label="error permanente ✘\nfailed_jobs + métrica" fillcolor="#FFEBE6" color="#DE350B"];
+ met [shape=note label="Métricas por noche: candidatos · enviados ·\nomitidos · fallidos. Alertas: heartbeat,\nqueue:monitor, cierre 07:00" fillcolor="#FFFFFF" color="#0052CC"];
+ sch -> cmd; cmd -> win; cmd -> repo; repo -> q [label="dispatch(id)"]; q -> w; w -> job; job -> val;
+ val -> skip [label="no"]; val -> lock [label="sí"]; lock -> skip [label="ya avisado"]; lock -> mail [label="no"];
+ mail -> reg [label="ok"]; mail -> retry [label="4xx / caída"]; mail -> fail [label="5xx / email inválido"]; retry -> q [style=dashed];
+ met -> job [style=dotted arrowhead=none];
+}

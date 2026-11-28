@@ -321,7 +321,7 @@ México 2026). La matriz completa, el detalle y las fuentes están en una págin
 > | **Causa** | Las 4 opciones funcionan a la escala actual; la diferencia aparece al crecer y cuando algo falla a mitad de camino. |
 > | **Solución posible** | Elegir la opción que escale y tolere fallas, y sumarle lo que le falte: reintentos, no duplicar envíos (idempotencia), métricas y alertas. |
 > | **Riesgo si se hace mal** | Clientes sin aviso o con avisos repetidos, y nadie se entera si el proceso falló. |
-> | **Decisión pendiente** | {{estado:PENDIENTE}} La opción y el argumento son de Jose; el agente prepara la comparación. |
+> | **Decisión** | {{estado:DECIDIDO}} Jose eligió el 28/11 la **opción C con el filtro en la base de B**: solo IDs con `chunkById(500)` y un job por usuario. Ver [su criterio](#t3-decision) y el [plan de implementación](confluence:Tarea 3 · Plan de implementación). |
 
 
 **El problema:** un proceso nocturno revisa 50.000 usuarios y avisa por correo a quienes les
@@ -344,9 +344,35 @@ vence la cobertura en 7 días. Hay cuatro soluciones, las cuatro funcionan hoy.
 Criterios para comparar: 🧠 memoria · ⏱️ tiempo total · 📮 límite de envíos del proveedor ·
 🔁 reintentos · 📬 doble envío · 📈 métricas y alertas.
 
-> [!NOTE] 🧩 Pendiente de Jose
-> La elección y su razonamiento son de Jose. El agente prepara la comparación y redacta con
-> su argumento.
+### La decisión de Jose: C con el filtro de B {#t3-decision}
+
+![Flujo del aviso nocturno con la opción elegida](diagramas/t3-plan-flujo.png)
+
+**Su idea:** la base filtra y devuelve solo los IDs de los usuarios a notificar, paginados con
+`chunkById` en bloques de 500 (los bloques son solo de lectura). Por cada ID se despacha un job que
+recibe únicamente ese ID, busca sus datos, valida que el usuario siga cumpliendo y envía. Los jobs van
+a una cola compartida por los workers de todos los servidores.
+
+**Sus argumentos:** separar la identificación de los destinatarios del envío, y aislar los fallos:
+si falla un correo se reintenta solo ese job, sin reprocesar el bloque ni afectar al resto.
+
+| Opción | Ventajas | Limitaciones | Riesgo con 500.000 usuarios (criterio de Jose) |
+|---|---|---|---|
+| A | simple; usa la regla real del service | todo en memoria; envío en serie | memoria y tiempo: hidratar cientos de miles de modelos bloquea o tira el proceso a mitad de la noche |
+| B | consulta eficiente: trae solo la ventana | envío en serie en el mismo loop; copia la regla en SQL | el mismo problema que A, postergado: reducir el volumen no resuelve memoria, tiempo ni recuperación ante fallos |
+| **C + filtro de B** ✔ | separa identificación y envío; aísla fallos; escala con workers; herramientas nativas de Laravel | necesita idempotencia, rate limit global y observabilidad (incluidos en el plan) | el límite del proveedor: se controla con un limitador global en Redis |
+| D | gran potencial de rendimiento (envío por lotes) | más compleja; Jose no la implementó antes | fallos parciales de un lote, registro individual, reintentos sin duplicar; con N servidores, sin reserva atómica, dos toman la misma porción. **Optimización futura, no para mañana** |
+
+**Aportes del agente que Jose aceptó:** la consulta como superconjunto barato y la regla exacta en el
+job (no se copia a SQL); idempotencia por usuario, vencimiento y noche; `onOneServer()`; rate limit
+global; distinguir errores temporales de permanentes. **Respuesta de Jose sobre la frecuencia:** el
+proceso corre cada noche, tal como lo establece el enunciado.
+
+> [!INFO] 📐 Plan de implementación
+> Archivos, infraestructura, Docker, Redis, colas, consultas e índices, concurrencia, reintentos,
+> observabilidad, pruebas con 50.000 y 500.000 usuarios, comandos y criterios de aceptación:
+> [Tarea 3 · Plan de implementación](confluence:Tarea 3 · Plan de implementación). **Alcance acordado:
+> documentar, no implementar.**
 
 ## Setup: se respeta el versionado
 
