@@ -345,3 +345,20 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
 - **Verificación:** 46 tests en verde (66 aserciones), Pint en verde, endpoint real con el seeder,
   dos mutaciones atrapadas (ventana de 6 días; zona UTC), ningún literal de estado fuera de los
   archivos de constantes, script del badge ejecutado con Node.
+
+### #19 · 2026-11-28 · Tarea 2 contra el enunciado: el seeder calculaba "hoy" en UTC
+- **Herramienta:** testLaboral (Claude Code, Claude Opus 5.5), suite en Docker.
+- **Pedido:** revisar la Tarea 2 contra el README y los comentarios del código, y verificar los entregables.
+- **Hallazgo:** el comentario de `CoverageTest` pide cubrir los casos frontera "en los datos del
+  seeder". Cargándolo a distintas horas de CDMX, desde las 18:00 Carla aparecía `expiring_soon` en
+  lugar de `expired`: el seeder usaba `Carbon::today()` en UTC y la regla cuenta el día en la Hora del Centro.
+- **Error de la IA (1):** el diseño no lo había visto; el test del seeder fijaba el reloj a las 12:00,
+  justo una hora en la que no se nota.
+- **Opciones propuestas:** A, solo documentarlo; B, que el seeder use la zona del negocio.
+  **Jose eligió B: "las horas deben coincidir".**
+- **Error de la IA (2), atrapado por el test:** usé `Illuminate\Support\Carbon`, que es mutable;
+  `addMonths()` cambiaba `$today` para las líneas siguientes y los tres casos del seeder fallaron.
+  Se pasó a `CarbonImmutable`.
+- **Verificación:** test nuevo a las 12:00, 18:00 y 23:59 de CDMX (rojo con UTC, verde con la zona
+  del negocio); 48 tests en verde (74 aserciones), Pint en verde; seeder real: Carla `expired`.
+- **Detalles menores del badge** (watch de `userId`, estado desconocido, reintentar): avisados, sin cambios.

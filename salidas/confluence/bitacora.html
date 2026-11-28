@@ -144,6 +144,13 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 <td>46 tests en verde; 1 error de la IA atrapado por los tests</td>
 <td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
 </tr>
+<tr>
+<td>19</td>
+<td>28/11</td>
+<td>Tarea 2 contra el enunciado: seeder en UTC</td>
+<td>Jose elige B ("las horas deben coincidir"); 2 errores de la IA, uno atrapado por el test</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+</tr>
 </tbody>
 </table>
 <ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Por qué hay tantas entradas antes del código</ac:parameter><ac:rich-text-body><p>Primero quise que el agente manejara herramientas y documentara con claridad: si se puede
@@ -513,4 +520,22 @@ reglas: <code>flujos/bitacora.md</code>. Solo intercambios reales.</p>
 <li><strong>Verificación:</strong> 46 tests en verde (66 aserciones), Pint en verde, endpoint real con el seeder,
   dos mutaciones atrapadas (ventana de 6 días; zona UTC), ningún literal de estado fuera de los
   archivos de constantes, script del badge ejecutado con Node.</li>
+</ul>
+<h3>#19 · 2026-11-28 · Tarea 2 contra el enunciado: el seeder calculaba "hoy" en UTC</h3>
+<ul>
+<li><strong>Herramienta:</strong> testLaboral (Claude Code, Claude Opus 5.5), suite en Docker.</li>
+<li><strong>Pedido:</strong> revisar la Tarea 2 contra el README y los comentarios del código, y verificar los entregables.</li>
+<li><strong>Hallazgo:</strong> el comentario de <code>CoverageTest</code> pide cubrir los casos frontera "en los datos del
+  seeder". Cargándolo a distintas horas de CDMX, desde las 18:00 Carla aparecía <code>expiring_soon</code> en
+  lugar de <code>expired</code>: el seeder usaba <code>Carbon::today()</code> en UTC y la regla cuenta el día en la Hora del Centro.</li>
+<li><strong>Error de la IA (1):</strong> el diseño no lo había visto; el test del seeder fijaba el reloj a las 12:00,
+  justo una hora en la que no se nota.</li>
+<li><strong>Opciones propuestas:</strong> A, solo documentarlo; B, que el seeder use la zona del negocio.
+  <strong>Jose eligió B: "las horas deben coincidir".</strong></li>
+<li><strong>Error de la IA (2), atrapado por el test:</strong> usé <code>Illuminate\Support\Carbon</code>, que es mutable;
+  <code>addMonths()</code> cambiaba <code>$today</code> para las líneas siguientes y los tres casos del seeder fallaron.
+  Se pasó a <code>CarbonImmutable</code>.</li>
+<li><strong>Verificación:</strong> test nuevo a las 12:00, 18:00 y 23:59 de CDMX (rojo con UTC, verde con la zona
+  del negocio); 48 tests en verde (74 aserciones), Pint en verde; seeder real: Carla <code>expired</code>.</li>
+<li><strong>Detalles menores del badge</strong> (watch de <code>userId</code>, estado desconocido, reintentar): avisados, sin cambios.</li>
 </ul>

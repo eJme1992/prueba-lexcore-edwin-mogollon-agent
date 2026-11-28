@@ -187,7 +187,7 @@ de 5 casos en rojo antes de la validación del período.
 > | **Solución posible** | Un único servicio que aplique la regla en un solo lugar, un endpoint que exponga el estado, un badge con los 5 estados y tests de cada caso límite (vence hoy, venció ayer, 7 vs 8 días, impago). |
 > | **Riesgo si se hace mal** | Marcar como vencido a quien vence hoy, o como activo a quien tiene el último plan impago. Además, el endpoint queda abierto a cualquiera (🔒 IDOR). |
 > | **Decisión** | {{estado:DECIDIDO}} Jose resolvió D1–D8 el 28/11 con una investigación previa (otros sistemas, Laravel y marco de México 2026). Ver [la regla con las decisiones tomadas](#t2-regla-decidida). |
-> | **Estado** | {{estado:HECHO}} Implementada según el [diseño](confluence:Tarea 2 · Diseño de la solución): 46 tests en verde. Pendiente el commit, que hace Jose. |
+> | **Estado** | {{estado:HECHO}} Implementada según el [diseño](confluence:Tarea 2 · Diseño de la solución): 48 tests en verde. En la revisión, Jose decidió D9: el seeder calcula las fechas en la zona del negocio. Pendiente el commit, que hace Jose. |
 
 
 **La regla:** un usuario tiene cobertura activa si su **plan más reciente** está **pagado** y
