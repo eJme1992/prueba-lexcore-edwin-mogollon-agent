@@ -1,0 +1,11 @@
+digraph ext { rankdir=LR; node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=10]; edge [fontname="DejaVu Sans" fontsize=9 color="#6B778C"];
+ labelloc=b; label="Ejemplo hipotético (no implementado): una variante nueva no toca lo existente"; fontname="DejaVu Sans"; fontsize=10; fontcolor="#6B778C";
+ istr [label="«interfaz»\nIPaymentQueryStrategy" fillcolor="#EAE6FF" color="#6554C0"];
+ ex [label="ExcludeCancelled\n(sin cambios)" fillcolor="#F4F5F7" color="#97A0AF"];
+ in [label="IncludeCancelled\n(sin cambios)" fillcolor="#F4F5F7" color="#97A0AF"];
+ nueva [label="+ OnlyCancelledStrategy\nonlyTrashed()" fillcolor="#E3FCEF" color="#00875A" penwidth=2];
+ cons [label="+ CreditNoteService\n(consumidor nuevo)" fillcolor="#E3FCEF" color="#00875A" penwidth=2];
+ repo [label="PaymentRepository\n(sin cambios)" fillcolor="#F4F5F7" color="#97A0AF"];
+ ex -> istr [arrowhead=empty style=dashed]; in -> istr [arrowhead=empty style=dashed]; nueva -> istr [arrowhead=empty style=dashed];
+ cons -> repo [label="misma consulta"]; cons -> nueva [style=dashed label="elige"];
+}

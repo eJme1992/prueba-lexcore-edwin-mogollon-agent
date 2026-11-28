@@ -28,9 +28,10 @@
 > | **Problema** | El dashboard reporta **$1.500** de ingresos y contabilidad **$1.200**. Los números del producto no coinciden con los contables. |
 > | **Impacto** | Ingresos inflados un **25 %** en el dashboard. Se pierde la confianza en el reporte y cualquier decisión que se tome con él. |
 > | **Causa** | El cálculo suma un pago **cancelado** de $300, porque usa una consulta que no excluye cancelados. |
-> | **Solución posible** | Separar el cálculo en dos: **neto** (sin cancelados) para el dashboard y **bruto** (con cancelados) para el estado de cuenta de contabilidad. Primero los tests que fijan los dos números. |
+> | **Solución posible (propuesta inicial)** | Separar el cálculo en dos: **neto** (sin cancelados) para el dashboard y **bruto** (con cancelados) para el estado de cuenta de contabilidad. Primero los tests que fijan los dos números. |
 > | **Riesgo si se hace mal** | El arreglo rápido (filtrar cancelados en el cálculo actual) corrige el dashboard y **rompe el estado de cuenta** que usa contabilidad (CONT-201). |
-> | **Decisión pendiente** | {{estado:PENDIENTE}} Los nombres y la forma de los dos cálculos (Jose). |
+> | **Decisión** | {{estado:DECIDIDO}} Jose eligió **Repository + Strategy + inyección de dependencias** (28/11). Ver [la decisión](#t1-decision). |
+> | **Estado** | {{estado:HECHO}} Implementada: 18 tests en verde; el dashboard devuelve 120.000. Pendiente el commit, que hace Jose. |
 
 
 ![Cómo se produce el bug](diagramas/t1-bug.png)
@@ -47,7 +48,10 @@ vez de 120.000. {{estado:CONFIRMED}} ejecutado: `GET /api/dashboard/revenue` →
 > [!WARNING] ⚠️ Trampa 2: la suite "llega en verde" porque el test tiene el bug
 > `DashboardTest` afirma `150000`: el test confirma el error. Hay que corregirlo.
 
-**Cómo se arregla (propuesta):** separar los dos números en dos métodos con nombres claros.
+### Propuesta inicial del agente {{estado:DESCARTADA|Grey}}
+
+Separar los dos números en dos métodos con nombres claros dentro del servicio. Se conserva acá
+como registro: fue la base de la discusión y la descartó Jose.
 
 ![Arreglo propuesto: neto y bruto separados](diagramas/t1-arreglo.png)
 
@@ -58,8 +62,9 @@ vez de 120.000. {{estado:CONFIRMED}} ejecutado: `GET /api/dashboard/revenue` →
 | El endpoint devuelve el **valor**, no solo la estructura | 120.000 |
 | Corregir `test_dashboard_shows_total_revenue` | de 150.000 a 120.000 |
 
-> [!NOTE] 🧩 Pendiente de Jose
-> Los nombres y la forma exacta de los dos métodos.
+> [!NOTE] Descartada el 28/11
+> Jose la consideró eficaz pero poco elegante, poco escalable y no alineada con la separación de
+> responsabilidades. Ver [la decisión](#t1-decision) y [la comparación](#t1-comparacion).
 
 > [!EXPAND] Para seniors: despliegue y alcance
 > - **Job en cola:** `GenerateMonthlyStatementJob` es `ShouldQueue`. Debe seguir recibiendo
@@ -70,6 +75,104 @@ vez de 120.000. {{estado:CONFIRMED}} ejecutado: `GET /api/dashboard/revenue` →
 > - Solo cuenta `status = paid`: pending y failed quedan fuera, correcto.
 > - Código: [DashboardService](https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Services/DashboardService.php) ·
 >   [el job](https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Jobs/GenerateMonthlyStatementJob.php) · [DashboardTest](https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/tests/Feature/DashboardTest.php)
+
+### Decisión de Jose: Repository + Strategy {#t1-decision}
+
+> [!TIP] 📌 Por qué
+> - El cálculo de pagos **no es del dashboard**: es una operación de pagos. Va en un
+>   [repositorio](#g-repo) de pagos, desacoplado de quien lo use.
+> - `DashboardService` hace solo cosas del dashboard. El estado de cuenta tiene **su propio
+>   servicio** (`MonthlyStatementService`): el job deja de depender del dashboard.
+> - Los dos necesitan "sumar pagos" con **reglas distintas** (neto y bruto): eso es una
+>   [estrategia](#g-strategy) que cada consumidor elige.
+> - Una variante nueva se agrega **sin tocar a los consumidores existentes** ni sus reglas de
+>   negocio ([principio abierto/cerrado](#g-ocp)).
+> - **Sin estrategia por defecto**: es información contable, cada consumidor declara qué necesita.
+
+#### Antes y después
+
+![Antes y después de la decisión](diagramas/t1-antes-despues.png)
+
+Antes, dos consumidores con reglas distintas compartían un método del dashboard que no aplicaba
+ninguna regla. Ahora cada uno tiene su servicio y declara su regla; los dos llegan a los datos
+por la misma interfaz.
+
+#### Cómo encajan las piezas
+
+![Clases e interfaces de la solución](diagramas/t1-solucion-clases.png)
+
+| Pieza | Responsabilidad | Archivo |
+|---|---|---|
+| `IPaymentRepository` | contrato: "sumar pagos confirmados con esta estrategia" | `app/Repositories/IPaymentRepository.php` |
+| `PaymentRepository` | ejecuta la consulta, aplica la estrategia y suma | `app/Repositories/PaymentRepository.php` |
+| `IPaymentQueryStrategy` | contrato de la regla: qué pagos entran | `app/Repositories/Strategies/` |
+| `ExcludeCancelledStrategy` | neto: sin cancelados (dashboard) | `app/Repositories/Strategies/` |
+| `IncludeCancelledStrategy` | bruto: con cancelados (CONT-201) | `app/Repositories/Strategies/` |
+| `Payment` | scopes `paid`, `forUser`, `paidBetween` y relación `user()` | `app/Models/Payment.php` |
+| `DashboardService` | `totalRevenue()`: neto | `app/Services/DashboardService.php` |
+| `MonthlyStatementService` | `grossTotal(userId, ?'YYYY-MM')`: bruto del mes | `app/Services/MonthlyStatementService.php` |
+| `AppServiceProvider` | [inyección](#g-di): `IPaymentRepository` → `PaymentRepository` | `app/Providers/AppServiceProvider.php` |
+
+#### Cómo se calcula cada número
+
+![Recorrido de cada consumidor con los datos del seeder](diagramas/t1-solucion-flujo.png)
+
+Mismos datos, dos reglas: el dashboard muestra **120.000** (neto) y el estado de cuenta de
+Carla de noviembre reporta **30.000** (bruto, su pago cancelado incluido).
+
+#### Lo que se revisó antes de implementar
+
+| | Pregunta | Hallazgo (ejecutando) | Decisión |
+|---|---|---|---|
+| 🔍 | ¿Cómo se ve un pago cancelado en la base? | Solo con soft delete (`deleted_at`). Conserva `status = paid`; no existe estado "cancelled" | el bruto usa `withTrashed()` + `paid`: incluye de verdad a los cancelados |
+| 🔍 | ¿El estado de cuenta respeta el período contable? | **No**: sumaba todo el histórico del usuario. Además nadie despacha el job en el código | {{estado:DECIDIDO}} período = mes por `paid_at` (`YYYY-MM`, UTC), opcional |
+| 📌 | ¿En qué mes cuenta un cancelado? | Carla: pagado el 23/11, cancelado el 27/11 | en el mes del pago (noviembre) |
+
+#### Agregar una variante mañana
+
+![Ejemplo de extensión sin tocar lo existente](diagramas/t1-extension.png)
+
+Si contabilidad pidiera "solo cancelados" para las notas de crédito, se agrega una estrategia y
+un consumidor nuevos. El repositorio, las estrategias existentes y sus consumidores no se tocan.
+Es un ejemplo para mostrar el diseño: **no está implementado**.
+
+#### Tests
+
+| 🧪 Test | Qué protege |
+|---|---|
+| `DashboardTest` (4) | neto 120.000, ignora pending/failed, el endpoint devuelve el **valor** con el seeder |
+| `PaymentRepositoryTest` (6) | cada estrategia por separado, filtro por usuario, período con los dos bordes (00:00:00 y 23:59:59) |
+| `MonthlyStatementTest` (5) | bruto con cancelados, período por `paid_at`, **independencia** neto/bruto, job con período, job viejo sin período |
+
+Resultado: **18 tests en verde** (25 aserciones), [Pint](#g-pint) en verde. Primero se escribieron
+los tests y fallaron (14 en rojo); después se implementó.
+
+> [!EXPAND] Para seniors: decisiones finas y verificaciones extra
+> - **Exclusión explícita:** `ExcludeCancelledStrategy` llama a `withoutTrashed()` aunque el scope
+>   global ya excluya: la regla no depende de un comportamiento implícito del modelo.
+> - **Compatibilidad del job:** `period` se declara como propiedad con valor por defecto, no
+>   promovida en el constructor. Un job serializado antes del deploy no trae `period`; promovida,
+>   quedaría sin inicializar y fallaría al leerla. Verificado deserializando un payload viejo.
+> - **Prueba de mutación:** si se cambia la estrategia del dashboard por la del bruto, fallan 3
+>   tests. Los tests detectan que alguien "unifique" las reglas.
+> - **Período:** `Carbon::createFromFormat('!Y-m')` fija el día 1 y evita el desborde de fin de
+>   mes (p. ej. pedir febrero un día 31).
+> - **Fuera de alcance, documentado:** el dashboard sigue sumando todo el histórico (el ticket
+>   habla de "el periodo"); no se cambia sin un pedido explícito.
+
+### Comparación de las dos soluciones {#t1-comparacion}
+
+| Criterio | Propuesta inicial: dos métodos en el servicio | Decisión: Repository + Strategy + DI |
+|---|---|---|
+| Dónde vive el cálculo | en `DashboardService` (un servicio de presentación) | en `PaymentRepository` (dominio de pagos) |
+| De quién depende el job | sigue dependiendo de `DashboardService` | de su propio `MonthlyStatementService` |
+| Variante nueva del cálculo | un método más y otra consulta parecida | una estrategia nueva; consumidores sin cambios |
+| Consultas duplicadas | crecen con cada variante | una sola consulta, reglas enchufables |
+| Riesgo de usar la regla equivocada | medio: dos métodos parecidos en la misma clase | bajo: cada servicio declara su estrategia y no hay default |
+| Período contable | no estaba contemplado | `grossTotal(userId, 'YYYY-MM')` |
+| Testeo | por servicio | por estrategia, repositorio y servicio, por separado |
+| Costo | 0 archivos nuevos, cambio chico | 6 archivos nuevos y un binding en el provider |
+| Cuándo conviene | arreglo puntual y urgente | código que se mantiene y crece (este caso) |
 
 ## Tarea 2 · Estatus de cobertura
 
@@ -195,10 +298,15 @@ intacto, suite en verde). La inconsistencia y la receta se documentan en el PR. 
 
 ## Glosario
 
+- **Abierto/cerrado** {#g-ocp}: principio de diseño: se agrega comportamiento nuevo sin modificar el código que ya funciona.
 - **Bruto / neto** {#g-bruto}: bruto incluye los pagos cancelados; neto los excluye.
 - **CONT-201** {#g-cont201}: requerimiento de contabilidad: el estado de cuenta reporta el bruto para conciliar con notas de crédito.
 - **Idempotencia** {#g-idem}: correr el proceso dos veces no produce efectos dobles (p. ej. no manda dos correos).
 - **IDOR** {#g-idor}: falla de seguridad: se accede a datos de otro cambiando un id en la URL.
+- **Inyección de dependencias** {#g-di}: la clase recibe lo que necesita (p. ej. el repositorio) en lugar de crearlo; Laravel lo resuelve con su contenedor.
+- **Pint** {#g-pint}: herramienta que formatea el código PHP con el estilo estándar de Laravel.
 - **Query builder** {#g-qb}: constructor de consultas de Laravel; no aplica las reglas de los modelos, como excluir cancelados.
+- **Repository (repositorio)** {#g-repo}: clase que concentra el acceso a los datos de una entidad (acá, pagos) detrás de una interfaz.
 - **Seeder** {#g-seeder}: script que carga datos de ejemplo en la base.
 - **SOP-114** {#g-sop114}: el ticket del cliente: el dashboard no cuadra con contabilidad.
+- **Strategy (estrategia)** {#g-strategy}: patrón de diseño: una regla intercambiable que el consumidor elige; acá, con o sin cancelados.

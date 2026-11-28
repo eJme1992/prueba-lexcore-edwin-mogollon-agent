@@ -1,0 +1,14 @@
+digraph flujo { rankdir=LR; nodesep=0.3; node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=10]; edge [fontname="DejaVu Sans" fontsize=9 color="#6B778C"];
+ subgraph cluster_m { label="Estado de cuenta (CONT-201)" fontname="DejaVu Sans" fontsize=11 style="rounded" color="#0052CC";
+  m1 [label="Job(userId: Carla,\nperíodo: 2026-11)" fillcolor="#DEEBFF" color="#0052CC"];
+  m2 [label="MonthlyStatementService\nelige IncludeCancelled" fillcolor="#E3FCEF" color="#00875A"];
+  m3 [label="->withTrashed()->paid()\n->forUser()->paidBetween(nov)" fillcolor="#F4F5F7" color="#97A0AF"];
+  m4 [label="Carla 30.000 (cancelado)\n= 30.000 ✔ (bruto)" fillcolor="#E3FCEF" color="#00875A" penwidth=2];
+  m1 -> m2 -> m3 -> m4; }
+ subgraph cluster_d { label="Dashboard (SOP-114)" fontname="DejaVu Sans" fontsize=11 style="rounded" color="#0052CC";
+  d1 [label="GET /api/dashboard/revenue" fillcolor="#DEEBFF" color="#0052CC"];
+  d2 [label="DashboardService\nelige ExcludeCancelled" fillcolor="#E3FCEF" color="#00875A"];
+  d3 [label="Payment::query()\n->withoutTrashed()->paid()" fillcolor="#F4F5F7" color="#97A0AF"];
+  d4 [label="Ana 50.000 + Luis 70.000\n= 120.000 ✔ (neto)" fillcolor="#E3FCEF" color="#00875A" penwidth=2];
+  d1 -> d2 -> d3 -> d4; }
+}

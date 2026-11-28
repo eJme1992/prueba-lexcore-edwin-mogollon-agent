@@ -58,7 +58,7 @@ explícita de Jose.</p></ac:rich-text-body></ac:structured-macro>
 <td>El cálculo suma un pago <strong>cancelado</strong> de $300, porque usa una consulta que no excluye cancelados.</td>
 </tr>
 <tr>
-<td><strong>Solución posible</strong></td>
+<td><strong>Solución posible (propuesta inicial)</strong></td>
 <td>Separar el cálculo en dos: <strong>neto</strong> (sin cancelados) para el dashboard y <strong>bruto</strong> (con cancelados) para el estado de cuenta de contabilidad. Primero los tests que fijan los dos números.</td>
 </tr>
 <tr>
@@ -66,8 +66,12 @@ explícita de Jose.</p></ac:rich-text-body></ac:structured-macro>
 <td>El arreglo rápido (filtrar cancelados en el cálculo actual) corrige el dashboard y <strong>rompe el estado de cuenta</strong> que usa contabilidad (CONT-201).</td>
 </tr>
 <tr>
-<td><strong>Decisión pendiente</strong></td>
-<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro> Los nombres y la forma de los dos cálculos (Jose).</td>
+<td><strong>Decisión</strong></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro> Jose eligió <strong>Repository + Strategy + inyección de dependencias</strong> (28/11). Ver <ac:link ac:anchor="t1-decision"><ac:plain-text-link-body><![CDATA[la decisión]]></ac:plain-text-link-body></ac:link>.</td>
+</tr>
+<tr>
+<td><strong>Estado</strong></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro> Implementada: 18 tests en verde; el dashboard devuelve 120.000. Pendiente el commit, que hace Jose.</td>
 </tr>
 </tbody>
 </table></ac:rich-text-body></ac:structured-macro>
@@ -79,7 +83,9 @@ vez de 120.000. <ac:structured-macro ac:name="status"><ac:parameter ac:name="col
 <strong>bruto con cancelados</strong>. Si se filtran los cancelados dentro del método, el dashboard
 queda bien y contabilidad queda mal.</p></ac:rich-text-body></ac:structured-macro>
 <ac:structured-macro ac:name="warning"><ac:parameter ac:name="title">⚠️ Trampa 2: la suite &quot;llega en verde&quot; porque el test tiene el bug</ac:parameter><ac:rich-text-body><p><code>DashboardTest</code> afirma <code>150000</code>: el test confirma el error. Hay que corregirlo.</p></ac:rich-text-body></ac:structured-macro>
-<p><strong>Cómo se arregla (propuesta):</strong> separar los dos números en dos métodos con nombres claros.</p>
+<h3>Propuesta inicial del agente <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Grey</ac:parameter><ac:parameter ac:name="title">DESCARTADA</ac:parameter></ac:structured-macro></h3>
+<p>Separar los dos números en dos métodos con nombres claros dentro del servicio. Se conserva acá
+como registro: fue la base de la discusión y la descartó Jose.</p>
 <ac:image ac:align="center" ac:width="860" ac:alt="Arreglo propuesto: neto y bruto separados"><ri:attachment ri:filename="t1-arreglo.png" /></ac:image>
 <table>
 <thead>
@@ -107,7 +113,8 @@ queda bien y contabilidad queda mal.</p></ac:rich-text-body></ac:structured-macr
 </tr>
 </tbody>
 </table>
-<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">🧩 Pendiente de Jose</ac:parameter><ac:rich-text-body><p>Los nombres y la forma exacta de los dos métodos.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">Descartada el 28/11</ac:parameter><ac:rich-text-body><p>Jose la consideró eficaz pero poco elegante, poco escalable y no alineada con la separación de
+responsabilidades. Ver <ac:link ac:anchor="t1-decision"><ac:plain-text-link-body><![CDATA[la decisión]]></ac:plain-text-link-body></ac:link> y <ac:link ac:anchor="t1-comparacion"><ac:plain-text-link-body><![CDATA[la comparación]]></ac:plain-text-link-body></ac:link>.</p></ac:rich-text-body></ac:structured-macro>
 <ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: despliegue y alcance</ac:parameter><ac:rich-text-body><ul>
 <li><strong>Job en cola:</strong> <code>GenerateMonthlyStatementJob</code> es <code>ShouldQueue</code>. Debe seguir recibiendo
   <code>userId</code> con la misma firma; si se renombra lo que usa, los jobs ya serializados pueden
@@ -118,6 +125,216 @@ queda bien y contabilidad queda mal.</p></ac:rich-text-body></ac:structured-macr
 <li>Código: <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Services/DashboardService.php">DashboardService</a> ·
   <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Jobs/GenerateMonthlyStatementJob.php">el job</a> · <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/tests/Feature/DashboardTest.php">DashboardTest</a></li>
 </ul></ac:rich-text-body></ac:structured-macro>
+<h3>Decisión de Jose: Repository + Strategy <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">t1-decision</ac:parameter></ac:structured-macro></h3>
+<ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">📌 Por qué</ac:parameter><ac:rich-text-body><ul>
+<li>El cálculo de pagos <strong>no es del dashboard</strong>: es una operación de pagos. Va en un
+  <ac:link ac:anchor="g-repo"><ac:plain-text-link-body><![CDATA[repositorio]]></ac:plain-text-link-body></ac:link> de pagos, desacoplado de quien lo use.</li>
+<li><code>DashboardService</code> hace solo cosas del dashboard. El estado de cuenta tiene <strong>su propio
+  servicio</strong> (<code>MonthlyStatementService</code>): el job deja de depender del dashboard.</li>
+<li>Los dos necesitan "sumar pagos" con <strong>reglas distintas</strong> (neto y bruto): eso es una
+  <ac:link ac:anchor="g-strategy"><ac:plain-text-link-body><![CDATA[estrategia]]></ac:plain-text-link-body></ac:link> que cada consumidor elige.</li>
+<li>Una variante nueva se agrega <strong>sin tocar a los consumidores existentes</strong> ni sus reglas de
+  negocio (<ac:link ac:anchor="g-ocp"><ac:plain-text-link-body><![CDATA[principio abierto/cerrado]]></ac:plain-text-link-body></ac:link>).</li>
+<li><strong>Sin estrategia por defecto</strong>: es información contable, cada consumidor declara qué necesita.</li>
+</ul></ac:rich-text-body></ac:structured-macro>
+<h4>Antes y después</h4>
+<ac:image ac:align="center" ac:width="860" ac:alt="Antes y después de la decisión"><ri:attachment ri:filename="t1-antes-despues.png" /></ac:image>
+<p>Antes, dos consumidores con reglas distintas compartían un método del dashboard que no aplicaba
+ninguna regla. Ahora cada uno tiene su servicio y declara su regla; los dos llegan a los datos
+por la misma interfaz.</p>
+<h4>Cómo encajan las piezas</h4>
+<ac:image ac:align="center" ac:width="860" ac:alt="Clases e interfaces de la solución"><ri:attachment ri:filename="t1-solucion-clases.png" /></ac:image>
+<table>
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Responsabilidad</th>
+<th>Archivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IPaymentRepository</code></td>
+<td>contrato: "sumar pagos confirmados con esta estrategia"</td>
+<td><code>app/Repositories/IPaymentRepository.php</code></td>
+</tr>
+<tr>
+<td><code>PaymentRepository</code></td>
+<td>ejecuta la consulta, aplica la estrategia y suma</td>
+<td><code>app/Repositories/PaymentRepository.php</code></td>
+</tr>
+<tr>
+<td><code>IPaymentQueryStrategy</code></td>
+<td>contrato de la regla: qué pagos entran</td>
+<td><code>app/Repositories/Strategies/</code></td>
+</tr>
+<tr>
+<td><code>ExcludeCancelledStrategy</code></td>
+<td>neto: sin cancelados (dashboard)</td>
+<td><code>app/Repositories/Strategies/</code></td>
+</tr>
+<tr>
+<td><code>IncludeCancelledStrategy</code></td>
+<td>bruto: con cancelados (CONT-201)</td>
+<td><code>app/Repositories/Strategies/</code></td>
+</tr>
+<tr>
+<td><code>Payment</code></td>
+<td>scopes <code>paid</code>, <code>forUser</code>, <code>paidBetween</code> y relación <code>user()</code></td>
+<td><code>app/Models/Payment.php</code></td>
+</tr>
+<tr>
+<td><code>DashboardService</code></td>
+<td><code>totalRevenue()</code>: neto</td>
+<td><code>app/Services/DashboardService.php</code></td>
+</tr>
+<tr>
+<td><code>MonthlyStatementService</code></td>
+<td><code>grossTotal(userId, ?'YYYY-MM')</code>: bruto del mes</td>
+<td><code>app/Services/MonthlyStatementService.php</code></td>
+</tr>
+<tr>
+<td><code>AppServiceProvider</code></td>
+<td><ac:link ac:anchor="g-di"><ac:plain-text-link-body><![CDATA[inyección]]></ac:plain-text-link-body></ac:link>: <code>IPaymentRepository</code> → <code>PaymentRepository</code></td>
+<td><code>app/Providers/AppServiceProvider.php</code></td>
+</tr>
+</tbody>
+</table>
+<h4>Cómo se calcula cada número</h4>
+<ac:image ac:align="center" ac:width="860" ac:alt="Recorrido de cada consumidor con los datos del seeder"><ri:attachment ri:filename="t1-solucion-flujo.png" /></ac:image>
+<p>Mismos datos, dos reglas: el dashboard muestra <strong>120.000</strong> (neto) y el estado de cuenta de
+Carla de noviembre reporta <strong>30.000</strong> (bruto, su pago cancelado incluido).</p>
+<h4>Lo que se revisó antes de implementar</h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Pregunta</th>
+<th>Hallazgo (ejecutando)</th>
+<th>Decisión</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🔍</td>
+<td>¿Cómo se ve un pago cancelado en la base?</td>
+<td>Solo con soft delete (<code>deleted_at</code>). Conserva <code>status = paid</code>; no existe estado "cancelled"</td>
+<td>el bruto usa <code>withTrashed()</code> + <code>paid</code>: incluye de verdad a los cancelados</td>
+</tr>
+<tr>
+<td>🔍</td>
+<td>¿El estado de cuenta respeta el período contable?</td>
+<td><strong>No</strong>: sumaba todo el histórico del usuario. Además nadie despacha el job en el código</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro> período = mes por <code>paid_at</code> (<code>YYYY-MM</code>, UTC), opcional</td>
+</tr>
+<tr>
+<td>📌</td>
+<td>¿En qué mes cuenta un cancelado?</td>
+<td>Carla: pagado el 23/11, cancelado el 27/11</td>
+<td>en el mes del pago (noviembre)</td>
+</tr>
+</tbody>
+</table>
+<h4>Agregar una variante mañana</h4>
+<ac:image ac:align="center" ac:width="860" ac:alt="Ejemplo de extensión sin tocar lo existente"><ri:attachment ri:filename="t1-extension.png" /></ac:image>
+<p>Si contabilidad pidiera "solo cancelados" para las notas de crédito, se agrega una estrategia y
+un consumidor nuevos. El repositorio, las estrategias existentes y sus consumidores no se tocan.
+Es un ejemplo para mostrar el diseño: <strong>no está implementado</strong>.</p>
+<h4>Tests</h4>
+<table>
+<thead>
+<tr>
+<th>🧪 Test</th>
+<th>Qué protege</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DashboardTest</code> (4)</td>
+<td>neto 120.000, ignora pending/failed, el endpoint devuelve el <strong>valor</strong> con el seeder</td>
+</tr>
+<tr>
+<td><code>PaymentRepositoryTest</code> (6)</td>
+<td>cada estrategia por separado, filtro por usuario, período con los dos bordes (00:00:00 y 23:59:59)</td>
+</tr>
+<tr>
+<td><code>MonthlyStatementTest</code> (5)</td>
+<td>bruto con cancelados, período por <code>paid_at</code>, <strong>independencia</strong> neto/bruto, job con período, job viejo sin período</td>
+</tr>
+</tbody>
+</table>
+<p>Resultado: <strong>18 tests en verde</strong> (25 aserciones), <ac:link ac:anchor="g-pint"><ac:plain-text-link-body><![CDATA[Pint]]></ac:plain-text-link-body></ac:link> en verde. Primero se escribieron
+los tests y fallaron (14 en rojo); después se implementó.</p>
+<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: decisiones finas y verificaciones extra</ac:parameter><ac:rich-text-body><ul>
+<li><strong>Exclusión explícita:</strong> <code>ExcludeCancelledStrategy</code> llama a <code>withoutTrashed()</code> aunque el scope
+  global ya excluya: la regla no depende de un comportamiento implícito del modelo.</li>
+<li><strong>Compatibilidad del job:</strong> <code>period</code> se declara como propiedad con valor por defecto, no
+  promovida en el constructor. Un job serializado antes del deploy no trae <code>period</code>; promovida,
+  quedaría sin inicializar y fallaría al leerla. Verificado deserializando un payload viejo.</li>
+<li><strong>Prueba de mutación:</strong> si se cambia la estrategia del dashboard por la del bruto, fallan 3
+  tests. Los tests detectan que alguien "unifique" las reglas.</li>
+<li><strong>Período:</strong> <code>Carbon::createFromFormat('!Y-m')</code> fija el día 1 y evita el desborde de fin de
+  mes (p. ej. pedir febrero un día 31).</li>
+<li><strong>Fuera de alcance, documentado:</strong> el dashboard sigue sumando todo el histórico (el ticket
+  habla de "el periodo"); no se cambia sin un pedido explícito.</li>
+</ul></ac:rich-text-body></ac:structured-macro>
+<h3>Comparación de las dos soluciones <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">t1-comparacion</ac:parameter></ac:structured-macro></h3>
+<table>
+<thead>
+<tr>
+<th>Criterio</th>
+<th>Propuesta inicial: dos métodos en el servicio</th>
+<th>Decisión: Repository + Strategy + DI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dónde vive el cálculo</td>
+<td>en <code>DashboardService</code> (un servicio de presentación)</td>
+<td>en <code>PaymentRepository</code> (dominio de pagos)</td>
+</tr>
+<tr>
+<td>De quién depende el job</td>
+<td>sigue dependiendo de <code>DashboardService</code></td>
+<td>de su propio <code>MonthlyStatementService</code></td>
+</tr>
+<tr>
+<td>Variante nueva del cálculo</td>
+<td>un método más y otra consulta parecida</td>
+<td>una estrategia nueva; consumidores sin cambios</td>
+</tr>
+<tr>
+<td>Consultas duplicadas</td>
+<td>crecen con cada variante</td>
+<td>una sola consulta, reglas enchufables</td>
+</tr>
+<tr>
+<td>Riesgo de usar la regla equivocada</td>
+<td>medio: dos métodos parecidos en la misma clase</td>
+<td>bajo: cada servicio declara su estrategia y no hay default</td>
+</tr>
+<tr>
+<td>Período contable</td>
+<td>no estaba contemplado</td>
+<td><code>grossTotal(userId, 'YYYY-MM')</code></td>
+</tr>
+<tr>
+<td>Testeo</td>
+<td>por servicio</td>
+<td>por estrategia, repositorio y servicio, por separado</td>
+</tr>
+<tr>
+<td>Costo</td>
+<td>0 archivos nuevos, cambio chico</td>
+<td>6 archivos nuevos y un binding en el provider</td>
+</tr>
+<tr>
+<td>Cuándo conviene</td>
+<td>arreglo puntual y urgente</td>
+<td>código que se mantiene y crece (este caso)</td>
+</tr>
+</tbody>
+</table>
 <h2>Tarea 2 · Estatus de cobertura</h2>
 <ac:structured-macro ac:name="info"><ac:parameter ac:name="title">📌 Resumen ejecutivo</ac:parameter><ac:rich-text-body><table>
 <thead>
@@ -399,11 +616,16 @@ intacto, suite en verde). La inconsistencia y la receta se documentan en el PR. 
 <ac:link><ri:page ri:content-title="Análisis técnico del repo" /><ac:plain-text-link-body><![CDATA[Análisis técnico del repo]]></ac:plain-text-link-body></ac:link>.</p>
 <h2>Glosario</h2>
 <ul>
+<li><strong>Abierto/cerrado</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-ocp</ac:parameter></ac:structured-macro>: principio de diseño: se agrega comportamiento nuevo sin modificar el código que ya funciona.</li>
 <li><strong>Bruto / neto</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-bruto</ac:parameter></ac:structured-macro>: bruto incluye los pagos cancelados; neto los excluye.</li>
 <li><strong>CONT-201</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-cont201</ac:parameter></ac:structured-macro>: requerimiento de contabilidad: el estado de cuenta reporta el bruto para conciliar con notas de crédito.</li>
 <li><strong>Idempotencia</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-idem</ac:parameter></ac:structured-macro>: correr el proceso dos veces no produce efectos dobles (p. ej. no manda dos correos).</li>
 <li><strong>IDOR</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-idor</ac:parameter></ac:structured-macro>: falla de seguridad: se accede a datos de otro cambiando un id en la URL.</li>
+<li><strong>Inyección de dependencias</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-di</ac:parameter></ac:structured-macro>: la clase recibe lo que necesita (p. ej. el repositorio) en lugar de crearlo; Laravel lo resuelve con su contenedor.</li>
+<li><strong>Pint</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-pint</ac:parameter></ac:structured-macro>: herramienta que formatea el código PHP con el estilo estándar de Laravel.</li>
 <li><strong>Query builder</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-qb</ac:parameter></ac:structured-macro>: constructor de consultas de Laravel; no aplica las reglas de los modelos, como excluir cancelados.</li>
+<li><strong>Repository (repositorio)</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-repo</ac:parameter></ac:structured-macro>: clase que concentra el acceso a los datos de una entidad (acá, pagos) detrás de una interfaz.</li>
 <li><strong>Seeder</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-seeder</ac:parameter></ac:structured-macro>: script que carga datos de ejemplo en la base.</li>
 <li><strong>SOP-114</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-sop114</ac:parameter></ac:structured-macro>: el ticket del cliente: el dashboard no cuadra con contabilidad.</li>
+<li><strong>Strategy (estrategia)</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-strategy</ac:parameter></ac:structured-macro>: patrón de diseño: una regla intercambiable que el consumidor elige; acá, con o sin cancelados.</li>
 </ul>

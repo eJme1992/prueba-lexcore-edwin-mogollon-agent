@@ -1,0 +1,9 @@
+digraph ad { rankdir=LR; nodesep=0.25; node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=10]; edge [color="#6B778C"];
+ subgraph cluster_b { label="Después" fontname="DejaVu Sans" fontsize=11 style="rounded" color="#00875A";
+  b1 [label="DashboardController" fillcolor="#DEEBFF" color="#0052CC"]; b2 [label="GenerateMonthlyStatementJob" fillcolor="#DEEBFF" color="#0052CC"];
+  b3 [label="DashboardService\n+ ExcludeCancelled" fillcolor="#E3FCEF" color="#00875A"]; b4 [label="MonthlyStatementService\n+ IncludeCancelled" fillcolor="#E3FCEF" color="#00875A"];
+  b5 [label="IPaymentRepository" fillcolor="#EAE6FF" color="#6554C0"]; b1 -> b3; b2 -> b4; b3 -> b5; b4 -> b5; }
+ subgraph cluster_a { label="Antes" fontname="DejaVu Sans" fontsize=11 style="rounded" color="#DE350B";
+  a1 [label="DashboardController" fillcolor="#DEEBFF" color="#0052CC"]; a2 [label="GenerateMonthlyStatementJob" fillcolor="#DEEBFF" color="#0052CC"];
+  a3 [label="DashboardService::sumPayments()\nDB::table → sin regla" fillcolor="#FFEBE6" color="#DE350B"]; a1 -> a3; a2 -> a3 [color="#DE350B"]; }
+}

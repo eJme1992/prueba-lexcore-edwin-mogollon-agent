@@ -180,6 +180,28 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   dependencia del job en `DashboardService`); **sin estrategia por defecto**, porque es
   información contable; el modelo `Payment` tiene scopes y relaciones. Pedí revisar antes cómo
   se representan los cancelados y si el estado de cuenta respeta el período contable.
+- **Instrucciones completas de Jose (corrección al plan inicial de la IA).** *Completado el
+  28/11 a pedido de Jose: la versión anterior de esta entrada las resumía.*
+  1. `sumPayments` no es responsabilidad del Dashboard aunque hoy se use ahí: es una operación
+     de pagos → modelo `Payment` o, más limpio y desacoplado, un repositorio de pagos.
+  2. `DashboardService` solo para operaciones del dashboard. Es incorrecto que
+     `GenerateMonthlyStatementJob` dependa de él: el job tiene su propio `MonthlyStatementService`.
+  3. Strategy para el comportamiento distinto: `ExcludeCancelledStrategy` (dashboard) e
+     `IncludeCancelledStrategy` (estado de cuenta, CONT-201).
+  4. Ambos servicios usan `IPaymentRepository` por inyección de dependencias e indican
+     explícitamente la estrategia.
+  5. `PaymentRepository` ejecuta la consulta, aplica la estrategia recibida y agrega; el modelo
+     `Payment` tiene los scopes, relaciones y comportamientos propios.
+  6. Objetivo: no duplicar consultas ni crear un método por cada variante nueva del cálculo;
+     poder agregar comportamientos **sin modificar los consumidores existentes** ni afectar las
+     reglas de negocio de otros servicios.
+  7. **Sin estrategia por defecto** en el repositorio: cada consumidor declara la suya, porque es
+     información contable.
+  8. Antes de implementar: revisar cómo se representan los cancelados en la base (que el bruto
+     realmente los incluya) y si el estado de cuenta contempla el período contable.
+  9. Agregar y modificar tests para que ambos casos de uso mantengan su comportamiento de forma
+     independiente y evitar regresiones.
+  10. Respetar las convenciones del proyecto y no introducir abstracciones que no hagan falta.
 - **Lo que encontró la revisión (ejecutando):** los cancelados son solo soft delete y conservan
   `status = paid` (no existe un estado "cancelled"); el job **no filtraba por período** (sumaba
   todo el histórico) y nadie lo despacha en el código. La IA propuso período por mes de

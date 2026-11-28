@@ -1,0 +1,21 @@
+digraph clases { rankdir=LR; nodesep=0.35; ranksep=0.7; node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=11]; edge [fontname="DejaVu Sans" fontsize=9 color="#6B778C"];
+ subgraph cluster_c { label="Consumidores" fontname="DejaVu Sans" fontsize=11 style="rounded,dashed" color="#97A0AF";
+  ctl [label="DashboardController\n::revenue" fillcolor="#DEEBFF" color="#0052CC"];
+  job [label="GenerateMonthlyStatementJob\n(userId, ?período)" fillcolor="#DEEBFF" color="#0052CC"]; }
+ ds [label="DashboardService\n::totalRevenue()" fillcolor="#E3FCEF" color="#00875A"];
+ ms [label="MonthlyStatementService\n::grossTotal(userId, ?'YYYY-MM')" fillcolor="#E3FCEF" color="#00875A"];
+ irepo [label="«interfaz»\nIPaymentRepository\nsumPaidAmount(estrategia, ?user, ?período)" fillcolor="#EAE6FF" color="#6554C0" penwidth=2];
+ repo [label="PaymentRepository\nconsulta · aplica estrategia · suma" fillcolor="#DEEBFF" color="#0052CC"];
+ istr [label="«interfaz»\nIPaymentQueryStrategy\napply(query)" fillcolor="#EAE6FF" color="#6554C0" penwidth=2];
+ ex [label="ExcludeCancelledStrategy\nwithoutTrashed() → NETO" fillcolor="#E3FCEF" color="#00875A"];
+ in [label="IncludeCancelledStrategy\nwithTrashed() → BRUTO" fillcolor="#E3FCEF" color="#00875A"];
+ pay [label="Payment (modelo)\nscopes: paid · forUser · paidBetween\nrelación: user()" fillcolor="#DEEBFF" color="#0052CC"];
+ ctl -> ds; job -> ms;
+ ds -> irepo [label="inyección"]; ms -> irepo [label="inyección"];
+ ds -> ex [style=dashed label="elige"]; ms -> in [style=dashed label="elige"];
+ repo -> irepo [arrowhead=empty style=dashed label="implementa"];
+ ex -> istr [arrowhead=empty style=dashed]; in -> istr [arrowhead=empty style=dashed];
+ repo -> istr [label="usa"]; repo -> pay [label="consulta"];
+ bind [shape=note label="AppServiceProvider:\nIPaymentRepository → PaymentRepository" fillcolor="#FFFFFF" color="#97A0AF"];
+ bind -> irepo [style=dotted arrowhead=none];
+}
