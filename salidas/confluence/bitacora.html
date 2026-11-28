@@ -102,6 +102,13 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 <td>1 rechazo (Pint en el mismo commit), 1 aceptada (no implementar período)</td>
 <td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
 </tr>
+<tr>
+<td>13</td>
+<td>28/11</td>
+<td>Tarea 1 lista: período validado y comentarios</td>
+<td>1 aceptada (4 correcciones), 1 error de la IA</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+</tr>
 </tbody>
 </table>
 <ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Por qué hay tantas entradas antes del código</ac:parameter><ac:rich-text-body><p>Primero quise que el agente manejara herramientas y documentara con claridad: si se puede
@@ -366,4 +373,20 @@ reglas: <code>flujos/bitacora.md</code>. Solo intercambios reales.</p>
 <li><strong>Hallazgo de la IA al aplicarlo:</strong> corriendo Pint sobre todo el proyecto aparece un tercer
   detalle en <code>bootstrap/app.php</code> (espacios sobrantes). No lo aplicó: no estaba en lo aprobado.
   Lo consultó, lo aprobé con el mismo criterio y se corrigió: Pint queda en verde en todo el proyecto.</li>
+</ul>
+<h3>#13 · 2026-11-28 · Tarea 1 lista: validación del período y comentarios</h3>
+<ul>
+<li><strong>Herramienta:</strong> testLaboral (Claude Code, Claude Opus 5.5).</li>
+<li><strong>Pedido:</strong> volver a revisar la Tarea 1 contra el evaluador, incluyendo los comentarios del
+  código, que también se evalúan.</li>
+<li><strong>Qué encontró la IA:</strong> el bug del período seguía abierto (<code>2026-13</code> desbordaba en silencio);
+  un comentario <strong>falso</strong> en un test ("cancelado en diciembre": el test cancela en la fecha de
+  ejecución); tildes en los comentarios de los tests, cuando el proyecto escribe sin tildes; y
+  una afirmación especulativa en el comentario de <code>Payment::user()</code>.</li>
+<li><strong>Decisión:</strong> aceptadas las cuatro correcciones.</li>
+<li><strong>Resultado:</strong> test del período inválido primero (3 de 5 casos en rojo), validación estricta
+  <code>YYYY-MM</code> en <code>MonthlyStatementService</code>, 23 tests en verde (30 aserciones), Pint en verde en los
+  46 archivos. SOLUCION.md actualizada. La Tarea 1 queda lista.</li>
+<li><strong>Error de la IA reconocido:</strong> el comentario falso lo escribió la IA al crear el test, sin
+  contrastarlo con lo que el test hace de verdad.</li>
 </ul>

@@ -247,3 +247,18 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
 - **Hallazgo de la IA al aplicarlo:** corriendo Pint sobre todo el proyecto aparece un tercer
   detalle en `bootstrap/app.php` (espacios sobrantes). No lo aplicó: no estaba en lo aprobado.
   Lo consultó, lo aprobé con el mismo criterio y se corrigió: Pint queda en verde en todo el proyecto.
+
+### #13 · 2026-11-28 · Tarea 1 lista: validación del período y comentarios
+- **Herramienta:** testLaboral (Claude Code, Claude Opus 5.5).
+- **Pedido:** volver a revisar la Tarea 1 contra el evaluador, incluyendo los comentarios del
+  código, que también se evalúan.
+- **Qué encontró la IA:** el bug del período seguía abierto (`2026-13` desbordaba en silencio);
+  un comentario **falso** en un test ("cancelado en diciembre": el test cancela en la fecha de
+  ejecución); tildes en los comentarios de los tests, cuando el proyecto escribe sin tildes; y
+  una afirmación especulativa en el comentario de `Payment::user()`.
+- **Decisión:** aceptadas las cuatro correcciones.
+- **Resultado:** test del período inválido primero (3 de 5 casos en rojo), validación estricta
+  `YYYY-MM` en `MonthlyStatementService`, 23 tests en verde (30 aserciones), Pint en verde en los
+  46 archivos. SOLUCION.md actualizada. La Tarea 1 queda lista.
+- **Error de la IA reconocido:** el comentario falso lo escribió la IA al crear el test, sin
+  contrastarlo con lo que el test hace de verdad.

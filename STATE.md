@@ -14,7 +14,7 @@ Actualizado: 2026-11-27
 | Tarea | Estado |
 |---|---|
 | Proyecto corriendo en local | HECHO en Docker (PHP 8.4.28, receta en el proyecto): suite en verde (5), bug reproducido (150000). `herramientas/lexcore.sh` |
-| Tarea 1 · SOP-114 ingresos | IMPLEMENTADA sin commit (los commits del proyecto los hace Jose): Repository + Strategy + DI, período por mes de paid_at; 18 tests en verde; endpoint → 120000 |
+| Tarea 1 · SOP-114 ingresos | LISTA (sin commit; los commits los hace Jose): Repository + Strategy + DI, período validado; 23 tests en verde, Pint en verde en todo el proyecto; SOLUCION.md §Tarea 1 completa |
 | Tarea 2 · cobertura | ambigüedades listadas, esperan decisión de Jose |
 | Tarea 3 · pregunta de criterio | pendiente |
 | SOLUCION.md | creada: intro (agente + Confluence), cómo correr, Tarea 1 completa; T2 y T3 "en curso" |
