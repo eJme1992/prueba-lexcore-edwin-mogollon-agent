@@ -1,4 +1,8 @@
-# Flujo · preparar la sesión en vivo
+---
+name: defensa
+description: Preparar la sesión técnica en vivo (decisiones, alternativas, preguntas probables, ejercicios). Usar cuando la entrega esté lista o Jose pida practicar la defensa.
+---
+# Preparar la defensa
 
 Genera `salidas/defensa.md` cuando la entrega esté lista:
 - Por tarea: la decisión, la alternativa descartada y el argumento en 2–3 frases que Jose

@@ -1,0 +1,409 @@
+<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">En tres líneas</ac:parameter><ac:rich-text-body><p>La prueba tiene <strong>3 tareas</strong>: arreglar un bug de ingresos, completar una feature de
+cobertura y responder una pregunta de criterio. Cada tarea tiene <strong>trampas a propósito</strong>. Se
+evalúa el <strong>criterio</strong> (por qué se decidió cada cosa), no solo que funcione.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="toc"><ac:parameter ac:name="maxLevel">2</ac:parameter></ac:structured-macro>
+<h2>Qué hay que entregar</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Entregable</th>
+<th>Clave</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🌿</td>
+<td>Rama propia + Pull Request contra <code>main</code></td>
+<td>el <strong>historial de commits se evalúa</strong></td>
+</tr>
+<tr>
+<td>📄</td>
+<td><code>SOLUCION.md</code></td>
+<td>causa raíz T1 · supuestos T2 · respuesta T3</td>
+</tr>
+<tr>
+<td>🤖</td>
+<td>Bitácora de IA (en <code>SOLUCION.md</code> y resumida en el PR)</td>
+<td>pesan los <strong>rechazos justificados</strong></td>
+</tr>
+<tr>
+<td>🎤</td>
+<td>Sesión en vivo de 90 min</td>
+<td>defender las decisiones, una parte sin asistentes</td>
+</tr>
+</tbody>
+</table>
+<ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Regla de entrega acordada</ac:parameter><ac:rich-text-body><p>Commits locales, uno por cambio, y <strong>un único push</strong> al terminar todo, con aprobación
+explícita de Jose.</p></ac:rich-text-body></ac:structured-macro>
+<h2>Tarea 1 · SOP-114: el dashboard dice $1.500 y contabilidad $1.200</h2>
+<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">📌 Resumen ejecutivo</ac:parameter><ac:rich-text-body><table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Resumen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Problema</strong></td>
+<td>El dashboard reporta <strong>$1.500</strong> de ingresos y contabilidad <strong>$1.200</strong>. Los números del producto no coinciden con los contables.</td>
+</tr>
+<tr>
+<td><strong>Impacto</strong></td>
+<td>Ingresos inflados un <strong>25 %</strong> en el dashboard. Se pierde la confianza en el reporte y cualquier decisión que se tome con él.</td>
+</tr>
+<tr>
+<td><strong>Causa</strong></td>
+<td>El cálculo suma un pago <strong>cancelado</strong> de $300, porque usa una consulta que no excluye cancelados.</td>
+</tr>
+<tr>
+<td><strong>Solución posible</strong></td>
+<td>Separar el cálculo en dos: <strong>neto</strong> (sin cancelados) para el dashboard y <strong>bruto</strong> (con cancelados) para el estado de cuenta de contabilidad. Primero los tests que fijan los dos números.</td>
+</tr>
+<tr>
+<td><strong>Riesgo si se hace mal</strong></td>
+<td>El arreglo rápido (filtrar cancelados en el cálculo actual) corrige el dashboard y <strong>rompe el estado de cuenta</strong> que usa contabilidad (CONT-201).</td>
+</tr>
+<tr>
+<td><strong>Decisión pendiente</strong></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro> Los nombres y la forma de los dos cálculos (Jose).</td>
+</tr>
+</tbody>
+</table></ac:rich-text-body></ac:structured-macro>
+<ac:image ac:align="center" ac:width="860" ac:alt="Cómo se produce el bug"><ri:attachment ri:filename="t1-bug.png" /></ac:image>
+<p><strong>Qué pasa:</strong> el método que suma ingresos usa el <ac:link ac:anchor="g-qb"><ac:plain-text-link-body><![CDATA[query builder]]></ac:plain-text-link-body></ac:link>, que <strong>no excluye los
+pagos cancelados</strong>. Suma el pago cancelado de Carla (30.000) y el dashboard muestra 150.000 en
+vez de 120.000. <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro> ejecutado: <code>GET /api/dashboard/revenue</code> → <code>{"total_cents":150000}</code>.</p>
+<ac:structured-macro ac:name="warning"><ac:parameter ac:name="title">⚠️ Trampa 1: el arreglo obvio rompe a contabilidad</ac:parameter><ac:rich-text-body><p>El mismo método lo usa el job del estado de cuenta, y el ticket <strong>CONT-201</strong> pide ahí el
+<strong>bruto con cancelados</strong>. Si se filtran los cancelados dentro del método, el dashboard
+queda bien y contabilidad queda mal.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="warning"><ac:parameter ac:name="title">⚠️ Trampa 2: la suite &quot;llega en verde&quot; porque el test tiene el bug</ac:parameter><ac:rich-text-body><p><code>DashboardTest</code> afirma <code>150000</code>: el test confirma el error. Hay que corregirlo.</p></ac:rich-text-body></ac:structured-macro>
+<p><strong>Cómo se arregla (propuesta):</strong> separar los dos números en dos métodos con nombres claros.</p>
+<ac:image ac:align="center" ac:width="860" ac:alt="Arreglo propuesto: neto y bruto separados"><ri:attachment ri:filename="t1-arreglo.png" /></ac:image>
+<table>
+<thead>
+<tr>
+<th>🧪 Test (se escribe <strong>antes</strong> del arreglo)</th>
+<th>Espera</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dashboard / neto excluye cancelados</td>
+<td>120.000</td>
+</tr>
+<tr>
+<td>Estado de cuenta / bruto los incluye</td>
+<td>150.000</td>
+</tr>
+<tr>
+<td>El endpoint devuelve el <strong>valor</strong>, no solo la estructura</td>
+<td>120.000</td>
+</tr>
+<tr>
+<td>Corregir <code>test_dashboard_shows_total_revenue</code></td>
+<td>de 150.000 a 120.000</td>
+</tr>
+</tbody>
+</table>
+<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">🧩 Pendiente de Jose</ac:parameter><ac:rich-text-body><p>Los nombres y la forma exacta de los dos métodos.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: despliegue y alcance</ac:parameter><ac:rich-text-body><ul>
+<li><strong>Job en cola:</strong> <code>GenerateMonthlyStatementJob</code> es <code>ShouldQueue</code>. Debe seguir recibiendo
+  <code>userId</code> con la misma firma; si se renombra lo que usa, los jobs ya serializados pueden
+  fallar al procesarse. En local no se ve (cola <code>sync</code>).</li>
+<li><strong>"El periodo":</strong> el ticket habla del periodo contable, pero el dashboard suma todo el
+  histórico. Se documenta como supuesto; no se cambia sin pedido.</li>
+<li>Solo cuenta <code>status = paid</code>: pending y failed quedan fuera, correcto.</li>
+<li>Código: <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Services/DashboardService.php">DashboardService</a> ·
+  <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Jobs/GenerateMonthlyStatementJob.php">el job</a> · <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/tests/Feature/DashboardTest.php">DashboardTest</a></li>
+</ul></ac:rich-text-body></ac:structured-macro>
+<h2>Tarea 2 · Estatus de cobertura</h2>
+<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">📌 Resumen ejecutivo</ac:parameter><ac:rich-text-body><table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Resumen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Problema</strong></td>
+<td>La feature que dice si un cliente <strong>tiene cobertura vigente</strong> está a medio construir: no hay lógica, ni endpoint, ni componente visual, ni tests.</td>
+</tr>
+<tr>
+<td><strong>Impacto</strong></td>
+<td>Sin ella, el cliente y soporte no saben si un plan está activo, por vencer o vencido. El comando de soporte hoy responde siempre "vencida".</td>
+</tr>
+<tr>
+<td><strong>Causa</strong></td>
+<td>Trabajo incompleto, y una regla de negocio con <strong>8 puntos ambiguos</strong> (qué plan cuenta, en qué zona horaria termina el día, qué pasa sin planes, entre otros).</td>
+</tr>
+<tr>
+<td><strong>Solución posible</strong></td>
+<td>Un único servicio que aplique la regla en un solo lugar, un endpoint que exponga el estado, un badge con los 5 estados y tests de cada caso límite (vence hoy, venció ayer, 7 vs 8 días, impago).</td>
+</tr>
+<tr>
+<td><strong>Riesgo si se hace mal</strong></td>
+<td>Marcar como vencido a quien vence hoy, o como activo a quien tiene el último plan impago. Además, el endpoint queda abierto a cualquiera (🔒 IDOR).</td>
+</tr>
+<tr>
+<td><strong>Decisión pendiente</strong></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro> Las 8 interpretaciones D1–D8 (Jose), antes de programar.</td>
+</tr>
+</tbody>
+</table></ac:rich-text-body></ac:structured-macro>
+<p><strong>La regla:</strong> un usuario tiene cobertura activa si su <strong>plan más reciente</strong> está <strong>pagado</strong> y
+<strong>no venció</strong>. Vence <strong>al final del día</strong> de la fecha de vencimiento.</p>
+<p><strong>Qué falta construir:</strong> <code>isCoverageActive()</code> y <code>currentExpiration()</code> en el service, el
+endpoint <code>GET /api/users/{user}/coverage</code>, el componente <code>CoverageBadge.vue</code> (active ·
+expiring_soon · expired · loading · error) y los tests de casos límite.</p>
+<ac:image ac:align="center" ac:width="860" ac:alt="La regla como diagrama de flujo, con sus puntos ambiguos"><ri:attachment ri:filename="t2-regla.png" /></ac:image>
+<p>Cada rombo o caja violeta (◆) es un punto donde <strong>la regla admite más de una lectura</strong>. La
+prueba pide decidir y justificar cada uno.</p>
+<h3>Los datos de prueba (seeder)</h3>
+<ac:image ac:align="center" ac:width="860" ac:alt="Vencimientos del seeder respecto de hoy"><ri:attachment ri:filename="seeder.png" /></ac:image>
+<table>
+<thead>
+<tr>
+<th>Usuario</th>
+<th>Planes</th>
+<th>Lectura esperada</th>
+<th>Por qué es un caso límite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ana</td>
+<td>pagado, vence en ~3 meses</td>
+<td>✅ active</td>
+<td>caso normal</td>
+</tr>
+<tr>
+<td>Luis</td>
+<td>pagado, <strong>vence hoy</strong></td>
+<td>⚠️ expiring_soon</td>
+<td>activo hasta las 23:59:59, no hasta las 00:00</td>
+</tr>
+<tr>
+<td>Carla</td>
+<td>pagado, <strong>venció ayer</strong></td>
+<td>🔴 expired</td>
+<td>el borde del otro lado</td>
+</tr>
+<tr>
+<td>Pedro</td>
+<td>nuevo <strong>impago</strong> (+5 días) y viejo pagado (venció hace 40)</td>
+<td>🔴 no activo</td>
+<td>el más reciente manda, aunque esté impago</td>
+</tr>
+</tbody>
+</table>
+<h3>Trampas encontradas</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Trampa</th>
+<th>Consecuencia si no se ve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>⚠️</td>
+<td>El seeder intenta fijar <code>created_at</code> y el modelo lo ignora</td>
+<td>los dos planes de Pedro empatan en "más reciente"</td>
+</tr>
+<tr>
+<td>⚠️</td>
+<td><code>expires_at</code> se carga a las 00:00</td>
+<td>comparar con "ahora" marca a Luis vencido todo el día</td>
+</tr>
+<tr>
+<td>⚠️</td>
+<td>Zona horaria fija en UTC</td>
+<td>"fin del día" ¿de quién?</td>
+</tr>
+<tr>
+<td>⚠️</td>
+<td><code>coverage:resend</code> imprime "vencida (vence: fecha)"</td>
+<td>con un plan impago futuro diría "vencida, vence en 5 días"</td>
+</tr>
+<tr>
+<td>🔒</td>
+<td>El endpoint no tiene autenticación (<ac:link ac:anchor="g-idor"><ac:plain-text-link-body><![CDATA[IDOR]]></ac:plain-text-link-body></ac:link>)</td>
+<td>cualquiera ve la cobertura de cualquier usuario</td>
+</tr>
+<tr>
+<td>⚠️</td>
+<td><code>User</code> no usa <code>HasFactory</code> y <code>UserFactory</code> no coincide con la tabla (ejecutado)</td>
+<td>los tests deben crear usuarios con <code>User::create</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Decisiones pendientes</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Duda</th>
+<th>Opciones</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>¿Cuál es el plan "más reciente"?</td>
+<td>por <code>created_at</code> (+ desempate por id) · por id · por <code>expires_at</code></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>D2</td>
+<td>El seeder pierde <code>created_at</code></td>
+<td>corregir modelo/seeder · desempatar por id · solo documentar</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>D3</td>
+<td>¿"Fin del día" en qué zona?</td>
+<td>la de la app (UTC) · la del usuario (no existe en el modelo)</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>D4</td>
+<td>Usuario sin planes</td>
+<td>expired · none · 404</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>D5</td>
+<td>¿Qué devuelve <code>currentExpiration()</code>?</td>
+<td>siempre la fecha del más reciente · solo si está activo · null si impago</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>D6</td>
+<td>Ventana de expiring_soon</td>
+<td>≤ 7 días, incluye el día 7 · &lt; 7</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>D7</td>
+<td>Más reciente impago pero hay otro pagado vigente</td>
+<td>no activo (regla literal) · activo</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>D8</td>
+<td>Endpoint sin autenticación</td>
+<td>documentar · agregar middleware (amplía el alcance)</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+</tr>
+</tbody>
+</table>
+<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">🧩 Las decide Jose</ac:parameter><ac:rich-text-body><p>Cada decisión va a <code>SOLUCION.md</code> con lo elegido, las alternativas y el porqué. Es parte
+de lo que se evalúa.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: implementación y tests</ac:parameter><ac:rich-text-body><ul>
+<li>Un solo punto en el service resuelve "el plan más reciente" y la comparación de fechas
+  (<code>Carbon::today()</code> / <code>endOfDay()</code> según D3), para que endpoint y comando no diverjan.</li>
+<li>Tests con <code>Carbon::setTestNow()</code>: vence hoy, venció ayer, a 7 y a 8 días, 23:59:59 contra
+  00:00 del día siguiente, impago más reciente, sin planes, varios planes, formato del
+  endpoint y 404.</li>
+<li>Componente: <code>loading</code> hasta que termine el pedido; manejar respuesta no OK y error de red;
+  una fecha <code>YYYY-MM-DD</code> con <code>new Date()</code> se interpreta en UTC y puede mostrar un día menos.</li>
+<li>Código: <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Services/CoverageService.php">CoverageService</a> ·
+  <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Models/Coverage.php">Coverage</a> · <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/database/seeders/DemoSeeder.php">DemoSeeder</a> ·
+  <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/resources/js/components/CoverageBadge.vue">CoverageBadge.vue</a></li>
+</ul></ac:rich-text-body></ac:structured-macro>
+<h2>Tarea 3 · Pregunta de criterio</h2>
+<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">📌 Resumen ejecutivo</ac:parameter><ac:rich-text-body><table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Resumen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Problema</strong></td>
+<td>Elegir cómo mandar cada noche el aviso de vencimiento a los clientes, entre 4 diseños que hoy funcionan con 50.000 usuarios.</td>
+</tr>
+<tr>
+<td><strong>Impacto</strong></td>
+<td>Con 500.000 usuarios un mal diseño agota la memoria, no termina a tiempo, choca con el límite del proveedor de correo o manda avisos duplicados.</td>
+</tr>
+<tr>
+<td><strong>Causa</strong></td>
+<td>Las 4 opciones funcionan a la escala actual; la diferencia aparece al crecer y cuando algo falla a mitad de camino.</td>
+</tr>
+<tr>
+<td><strong>Solución posible</strong></td>
+<td>Elegir la opción que escale y tolere fallas, y sumarle lo que le falte: reintentos, no duplicar envíos (idempotencia), métricas y alertas.</td>
+</tr>
+<tr>
+<td><strong>Riesgo si se hace mal</strong></td>
+<td>Clientes sin aviso o con avisos repetidos, y nadie se entera si el proceso falló.</td>
+</tr>
+<tr>
+<td><strong>Decisión pendiente</strong></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro> La opción y el argumento son de Jose; el agente prepara la comparación.</td>
+</tr>
+</tbody>
+</table></ac:rich-text-body></ac:structured-macro>
+<p><strong>El problema:</strong> un proceso nocturno revisa 50.000 usuarios y avisa por correo a quienes les
+vence la cobertura en 7 días. Hay cuatro soluciones, las cuatro funcionan hoy.</p>
+<ac:image ac:align="center" ac:width="860" ac:alt="Las cuatro opciones"><ri:attachment ri:filename="t3-opciones.png" /></ac:image>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Cómo trabaja</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>carga <strong>todos</strong> los usuarios en memoria y manda cada correo en el momento</td>
+</tr>
+<tr>
+<td>B</td>
+<td>una consulta trae solo los que vencen; manda cada correo en el mismo loop</td>
+</tr>
+<tr>
+<td>C</td>
+<td>recorre en bloques de 500 y encola <strong>un job por usuario</strong></td>
+</tr>
+<tr>
+<td>D</td>
+<td>SQL arma una tabla temporal; un comando aparte envía en lotes de 1.000 por la API del proveedor</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Qué pide responder</strong> (máximo una carilla, sin código):</p>
+<ol>
+<li>Cuál sube a producción mañana y por qué.</li>
+<li>Qué se rompe primero en las otras tres con <strong>500.000</strong> usuarios.</li>
+<li>Qué le falta a la elegida: observabilidad, reintentos, <ac:link ac:anchor="g-idem"><ac:plain-text-link-body><![CDATA[idempotencia]]></ac:plain-text-link-body></ac:link>.</li>
+</ol>
+<p>Criterios para comparar: 🧠 memoria · ⏱️ tiempo total · 📮 límite de envíos del proveedor ·
+🔁 reintentos · 📬 doble envío · 📈 métricas y alertas.</p>
+<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">🧩 Pendiente de Jose</ac:parameter><ac:rich-text-body><p>La elección y su razonamiento son de Jose. El agente prepara la comparación y redacta con
+su argumento.</p></ac:rich-text-body></ac:structured-macro>
+<h2>Setup: se respeta el versionado</h2>
+<p><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro> El <code>composer.lock</code> de la prueba exige PHP ≥ 8.4.1 aunque <code>composer.json</code>
+diga <code>^8.3</code>. Como en un sistema legacy no sabemos qué tiene el servidor ni si actualizar
+rompe algo, <strong>se adapta el entorno, no el proyecto</strong>: <code>composer install</code> sobre PHP ≥ 8.4.1,
+nunca <code>composer update</code>. <strong>Corre en Docker con PHP 8.4.28</strong> (receta dentro del proyecto, lock
+intacto, suite en verde). La inconsistencia y la receta se documentan en el PR. Detalle en
+<ac:link><ri:page ri:content-title="Análisis técnico del repo" /><ac:plain-text-link-body><![CDATA[Análisis técnico del repo]]></ac:plain-text-link-body></ac:link>.</p>
+<h2>Glosario</h2>
+<ul>
+<li><strong>Bruto / neto</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-bruto</ac:parameter></ac:structured-macro>: bruto incluye los pagos cancelados; neto los excluye.</li>
+<li><strong>CONT-201</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-cont201</ac:parameter></ac:structured-macro>: requerimiento de contabilidad: el estado de cuenta reporta el bruto para conciliar con notas de crédito.</li>
+<li><strong>Idempotencia</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-idem</ac:parameter></ac:structured-macro>: correr el proceso dos veces no produce efectos dobles (p. ej. no manda dos correos).</li>
+<li><strong>IDOR</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-idor</ac:parameter></ac:structured-macro>: falla de seguridad: se accede a datos de otro cambiando un id en la URL.</li>
+<li><strong>Query builder</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-qb</ac:parameter></ac:structured-macro>: constructor de consultas de Laravel; no aplica las reglas de los modelos, como excluir cancelados.</li>
+<li><strong>Seeder</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-seeder</ac:parameter></ac:structured-macro>: script que carga datos de ejemplo en la base.</li>
+<li><strong>SOP-114</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-sop114</ac:parameter></ac:structured-macro>: el ticket del cliente: el dashboard no cuadra con contabilidad.</li>
+</ul>

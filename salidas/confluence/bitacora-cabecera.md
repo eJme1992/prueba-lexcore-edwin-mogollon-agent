@@ -1,0 +1,36 @@
+# Bitácora de IA
+
+> [!INFO] Qué es
+> El registro de cómo trabajé con IA en la prueba técnica de LexCore: **qué le pedí, qué
+> sugirió, qué acepté, qué corregí y qué rechacé, con el porqué**. Se escribe mientras se
+> trabaja, nunca al final, y solo con intercambios reales. Fuente:
+> [`datos/bitacora-ia.md`](https://github.com/eJme1992/prueba-lexcore-edwin-mogollon-agent/blob/main/datos/bitacora-ia.md)
+> en el repo del agente.
+
+## Cómo va
+
+![Decisiones por tipo](diagramas/bitacora.png)
+
+La mayor parte del valor está en los **rechazos justificados** (en rojo): son los momentos en
+que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, por entrada.
+
+| # | Fecha | Tema | Qué pasó | Resultado |
+|---|---|---|---|---|
+| 1 | 27/11 | Construir un agente experto antes de tocar código | 2 rechazos, 1 corrección, 3 aceptadas | {{estado:DECIDIDO}} |
+| 2 | 27/11 | Primer análisis del código | T1 confirmada ejecutando en la #9; T2 sigue como hipótesis | {{estado:LIKELY}} |
+| 3 | 27/11 | Setup: el lock exige PHP 8.4.1 | la IA descartó `composer update`; se resolvió en la #7 | {{estado:DECIDIDO}} |
+| 4 | 27/11 | Publicar el agente | rechacé hacerlo privado; error de la IA detectado por las pruebas | {{estado:DECIDIDO}} |
+| 5 | 27/11 | El agente primero: es mi entorno de desarrollo | rechacé saltar directo al código | {{estado:DECIDIDO}} |
+| 6 | 27/11 | Políticas, skills y análisis del sistema | 2 aceptadas, 1 modificada, premisa corregida | {{estado:DECIDIDO}} |
+| 7 | 27/11 | PHP: se respeta el versionado del sistema | descarté tocar `composer.json`; política nueva | {{estado:DECIDIDO}} |
+| 8 | 27/11 | Herramientas y documentación: Confluence | 2 rechazos, 1 corrección, 3 errores de la IA corregidos | {{estado:DECIDIDO}} |
+| 9 | 27/11 | El proyecto corre en Docker con PHP 8.4 | Docker aceptado; corregí dónde va la receta; 2 errores de la IA | {{estado:HECHO}} |
+| 10 | 28/11 | Tarea 1: Repository + Strategy | rechacé los dos métodos; definí la arquitectura; acepté el período por mes | {{estado:HECHO}} |
+
+> [!TIP] Por qué hay tantas entradas antes del código
+> Primero quise que el agente manejara herramientas y documentara con claridad: si se puede
+> escribir el problema, se tiene más de la mitad del trabajo para resolverlo. Desde la #9 el
+> proyecto corre; la #10 es la primera tarea resuelta.
+
+## Registro completo
+

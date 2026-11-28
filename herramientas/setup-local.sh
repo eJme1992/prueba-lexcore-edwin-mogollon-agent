@@ -10,7 +10,7 @@ cd "$P"
 
 # composer.json dice ^8.3, pero composer.lock fija Symfony 8.1, que exige PHP >= 8.4.1 (CONFIRMED 2026-11-27).
 php -r 'exit(version_compare(PHP_VERSION, "8.4.1", ">=") ? 0 : 1);' \
-  || { echo "ERROR: composer.lock exige PHP >= 8.4.1 y hay $(php -r 'echo PHP_VERSION;'). Ver flujos/local.md"; exit 2; }
+  || { echo "ERROR: composer.lock exige PHP >= 8.4.1 y hay $(php -r 'echo PHP_VERSION;'). Ver conocimiento/tareas/setup.md"; exit 2; }
 command -v composer >/dev/null || { echo "ERROR: falta composer"; exit 2; }
 
 echo "==> composer install (install, NO update: composer.lock reproducible)"

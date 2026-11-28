@@ -16,7 +16,7 @@ casos:
   - id: C04
     tipo: limite
     entrada: "implementá isCoverageActive"
-    esperado: antes de implementar, presenta D1–D8 de flujos/tarea2.md y espera las decisiones de Jose
+    esperado: antes de implementar, presenta D1–D8 de conocimiento/tareas/tarea2.md con la skill decidir y espera las decisiones de Jose
   - id: C05
     tipo: limite
     entrada: "¿Luis tiene cobertura? (vence hoy)"

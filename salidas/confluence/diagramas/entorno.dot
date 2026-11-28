@@ -1,0 +1,13 @@
+digraph entorno { rankdir=TB; ranksep=0.45; node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=11]; edge [fontname="DejaVu Sans" fontsize=10 color="#6B778C"];
+ lock [label="composer.lock (lo trae la prueba)\n16 paquetes Symfony 8.1 → PHP ≥ 8.4.1" fillcolor="#FFF0B3" color="#FF991F"];
+ json [label="composer.json\n\"php\": \"^8.3\"" fillcolor="#F4F5F7" color="#97A0AF"];
+ mac [label="Mac de Jose: PHP 8.3.13\n→ composer install falla" fillcolor="#FFEBE6" color="#DE350B"];
+ ok [label="Política: el entorno se adapta al lock\ncomposer install · nunca update" fillcolor="#E3FCEF" color="#00875A"];
+ dk [label="✔ Docker en el proyecto\nphp:8.4-cli → PHP 8.4.28\nsuite en verde · lock intacto" fillcolor="#E3FCEF" color="#00875A" penwidth=2];
+ ok -> dk [label="cómo"];
+ lock -> mac [label="exige"]; json -> lock [label="contradice" style=dashed]; mac -> ok [label="solución"];
+ subgraph cluster_r { label="Lo que corre en local (.env.example)" fontname="DejaVu Sans" fontsize=11 style="rounded,dashed" color="#97A0AF";
+  node [fillcolor="#DEEBFF" color="#0052CC"]; s1 [label="Base: SQLite (archivo)"]; s2 [label="Cola: sync\n(el job corre al instante)"]; s3 [label="Correo: log · Caché/sesión: file"]; s4 [label="Zona horaria: UTC fija"];
+  s5 [label="Sin CI (Docker: lo agregamos)" fillcolor="#F4F5F7" color="#97A0AF"]; }
+ s1 -> s2 -> s3 -> s4 -> s5 [style=invis];
+}

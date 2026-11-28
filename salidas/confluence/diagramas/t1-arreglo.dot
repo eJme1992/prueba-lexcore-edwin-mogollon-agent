@@ -1,0 +1,6 @@
+digraph t1b { rankdir=LR; labelloc=b; label="◆ Nombres y forma exacta: a decidir por Jose"; fontname="DejaVu Sans"; fontsize=11; fontcolor="#6554C0"; node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=11]; edge [fontname="DejaVu Sans" fontsize=10 color="#6B778C"];
+ dc [label="DashboardController" fillcolor="#DEEBFF" color="#0052CC"]; job [label="GenerateMonthlyStatementJob\n(sigue recibiendo userId)" fillcolor="#DEEBFF" color="#0052CC"];
+ neto [label="método NETO\nEloquent: respeta SoftDeletes\n→ 120.000" fillcolor="#E3FCEF" color="#00875A"]; bruto [label="método BRUTO\nwithTrashed() explícito\n→ 150.000" fillcolor="#E3FCEF" color="#00875A"];
+ t [shape=note label="Antes de tocar: tests de neto (120.000),\nbruto (150.000) y del valor del endpoint.\nSe corrige el test que hoy afirma 150.000." fillcolor="#FFFFFF" color="#0052CC"];
+ dc -> neto; job -> bruto; t -> neto [style=dashed arrowhead=none]; t -> bruto [style=dashed arrowhead=none];
+}

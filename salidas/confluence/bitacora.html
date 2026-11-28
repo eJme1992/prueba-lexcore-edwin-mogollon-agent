@@ -1,0 +1,298 @@
+<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">Qué es</ac:parameter><ac:rich-text-body><p>El registro de cómo trabajé con IA en la prueba técnica de LexCore: <strong>qué le pedí, qué
+sugirió, qué acepté, qué corregí y qué rechacé, con el porqué</strong>. Se escribe mientras se
+trabaja, nunca al final, y solo con intercambios reales. Fuente:
+<a href="https://github.com/eJme1992/prueba-lexcore-edwin-mogollon-agent/blob/main/datos/bitacora-ia.md"><code>datos/bitacora-ia.md</code></a>
+en el repo del agente.</p></ac:rich-text-body></ac:structured-macro>
+<h2>Cómo va</h2>
+<ac:image ac:align="center" ac:width="860" ac:alt="Decisiones por tipo"><ri:attachment ri:filename="bitacora.png" /></ac:image>
+<p>La mayor parte del valor está en los <strong>rechazos justificados</strong> (en rojo): son los momentos en
+que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, por entrada.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Fecha</th>
+<th>Tema</th>
+<th>Qué pasó</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>27/11</td>
+<td>Construir un agente experto antes de tocar código</td>
+<td>2 rechazos, 1 corrección, 3 aceptadas</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>2</td>
+<td>27/11</td>
+<td>Primer análisis del código</td>
+<td>T1 confirmada ejecutando en la #9; T2 sigue como hipótesis</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Yellow</ac:parameter><ac:parameter ac:name="title">LIKELY</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>3</td>
+<td>27/11</td>
+<td>Setup: el lock exige PHP 8.4.1</td>
+<td>la IA descartó <code>composer update</code>; se resolvió en la #7</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>4</td>
+<td>27/11</td>
+<td>Publicar el agente</td>
+<td>rechacé hacerlo privado; error de la IA detectado por las pruebas</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>5</td>
+<td>27/11</td>
+<td>El agente primero: es mi entorno de desarrollo</td>
+<td>rechacé saltar directo al código</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>6</td>
+<td>27/11</td>
+<td>Políticas, skills y análisis del sistema</td>
+<td>2 aceptadas, 1 modificada, premisa corregida</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>7</td>
+<td>27/11</td>
+<td>PHP: se respeta el versionado del sistema</td>
+<td>descarté tocar <code>composer.json</code>; política nueva</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>8</td>
+<td>27/11</td>
+<td>Herramientas y documentación: Confluence</td>
+<td>2 rechazos, 1 corrección, 3 errores de la IA corregidos</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>9</td>
+<td>27/11</td>
+<td>El proyecto corre en Docker con PHP 8.4</td>
+<td>Docker aceptado; corregí dónde va la receta; 2 errores de la IA</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>10</td>
+<td>28/11</td>
+<td>Tarea 1: Repository + Strategy</td>
+<td>rechacé los dos métodos; definí la arquitectura; acepté el período por mes</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+</tr>
+</tbody>
+</table>
+<ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Por qué hay tantas entradas antes del código</ac:parameter><ac:rich-text-body><p>Primero quise que el agente manejara herramientas y documentara con claridad: si se puede
+escribir el problema, se tiene más de la mitad del trabajo para resolverlo. Desde la #9 el
+proyecto corre; la #10 es la primera tarea resuelta.</p></ac:rich-text-body></ac:structured-macro>
+<h2>Registro completo</h2>
+<p>Registro vivo, append-only. Se consolida en <code>SOLUCION.md</code> y se resume en el PR. Formato y
+reglas: <code>flujos/bitacora.md</code>. Solo intercambios reales.</p>
+<h3>#1 · 2026-11-27 · Marco base: construir un agente experto con mi Constructor</h3>
+<ul>
+<li><strong>Herramienta:</strong> Constructor, mi taller personal de ingeniería de agentes (corre sobre Claude
+  Code con Claude Opus 5.5). Tiene un ciclo fijo: especificación → construcción → entrenamiento
+  → evaluación → retro.</li>
+<li><strong>Pedido:</strong> antes de tocar el código, armar un agente dedicado a esta prueba (<code>testLaboral</code>)
+  que la resuelva, documente la solución, corra el proyecto en local y lleve esta bitácora.</li>
+<li><strong>Qué hizo:</strong> leyó el enunciado y el código completo, escribió la especificación del agente
+  (objetivo verificable, qué NO hace, métricas con umbral numérico, riesgos) y armó la
+  estructura: instrucciones, procedimientos por tarea, casos de evaluación y scripts de setup y
+  de git, con sus pruebas.</li>
+<li><strong>Decisiones mías sobre lo que propuso la IA:</strong></li>
+<li><em>Rechazada:</em> quiso traer el repo a su entorno en la nube antes de leerlo. Le pedí que
+    primero leyera el proyecto: entender el problema va antes que armar herramientas.</li>
+<li><em>Rechazada:</em> propuso extender mi agente de búsqueda laboral (AsistenteLaboral) en lugar de
+    crear uno nuevo. Elegí uno nuevo y acotado: la prueba es un problema técnico con entrega
+    propia, y mezclarlo con el seguimiento de postulaciones ensucia los dos.</li>
+<li><em>Corregida:</em> lo clonó en la raíz de <code>Developer/</code>; lo moví a <code>Developer/Personal</code>, donde
+    viven mis proyectos personales, y le indiqué usar mi cuenta personal de GitHub.</li>
+<li><em>Aceptada:</em> clonar con git en vez de bajar el zip, para tener historial, rama y PR.</li>
+<li><em>Aceptada:</em> regla de que el agente <strong>no decide</strong> los supuestos ambiguos de negocio: me los
+    presenta con opciones y elijo yo, porque la prueba evalúa mi criterio y los voy a defender.</li>
+<li><em>Aceptada:</em> que esta bitácora se escriba durante el trabajo y no al final.</li>
+<li><strong>Por qué este enfoque:</strong> con un plazo de 5 días y una entrega que se evalúa por criterio, me
+  conviene que la IA trabaje con reglas explícitas (qué puede decidir sola, qué me pregunta,
+  qué nunca hace) en vez de pedirle "resolvé la prueba". El costo fue unos minutos de
+  especificación; a cambio, cada paso queda trazable.</li>
+</ul>
+<h3>#2 · 2026-11-27 · Primer análisis del código (pendiente de verificar ejecutando)</h3>
+<ul>
+<li><strong>Herramienta:</strong> testLaboral (Claude Code).</li>
+<li><strong>Pedido:</strong> leer el repo e identificar causas y trampas antes de proponer cambios.</li>
+<li><strong>Sugerencia:</strong> T1: <code>DB::table()</code> se saltea SoftDeletes y suma el pago cancelado; el job de
+  estado de cuenta usa el mismo método y necesita el bruto (CONT-201); el test existente
+  codifica el bug. T2: el seeder descarta <code>created_at</code>, el cast <code>date</code> deja las fechas a las
+  00:00 y la regla tiene al menos ocho puntos ambiguos.</li>
+<li><strong>Decisión:</strong> pendiente. Lo tomo como hipótesis hasta reproducirlo en local.</li>
+<li><strong>Por qué:</strong> una lectura de código no es evidencia de comportamiento; primero lo corro.</li>
+</ul>
+<h3>#3 · 2026-11-27 · Setup local: el lock exige PHP 8.4.1</h3>
+<ul>
+<li><strong>Herramienta:</strong> testLaboral (Claude Code).</li>
+<li><strong>Pedido:</strong> levantar el proyecto siguiendo el README.</li>
+<li><strong>Hallazgo:</strong> <code>composer install</code> falla con PHP 8.3.13: <code>composer.lock</code> fija Symfony 8.1, que
+  requiere PHP &gt;= 8.4.1, aunque <code>composer.json</code> declara <code>^8.3</code>.</li>
+<li><strong>Sugerencias descartadas por el propio agente:</strong> <code>composer update</code> (el README pide <code>install</code>
+  para una instalación reproducible) e <code>--ignore-platform-reqs</code> (instalaría paquetes que no
+  corren en esa versión de PHP).</li>
+<li><strong>Decisión:</strong> pendiente de Jose: PHP 8.4 de Homebrew solo para el proyecto, o Docker.</li>
+<li><strong>Por qué:</strong> se arregla el entorno, no el lock; la inconsistencia se documenta en el PR.</li>
+</ul>
+<h3>#4 · 2026-11-27 · Publicar el agente para que se pueda revisar</h3>
+<ul>
+<li><strong>Herramienta:</strong> Constructor / Claude Code.</li>
+<li><strong>Pedido:</strong> subir el agente a un repo propio (<code>eJme1992/prueba-lexcore-edwin-mogollon-agent</code>),
+  separado del de la prueba, para que se pueda ver cómo trabajé con IA.</li>
+<li><strong>Sugerencia:</strong> la IA propuso hacerlo privado e invitar solo a los evaluadores, porque
+  <code>conocimiento/prueba.md</code> resume el enunciado de una prueba privada.</li>
+<li><strong>Decisión:</strong> rechazada. Lo dejé público en el repo que ya había creado: la idea es que se
+  pueda mirar sin pedir acceso.</li>
+<li><strong>Aceptada:</strong> antes del push la IA revisó qué quedaba expuesto y quitó de los archivos y de la
+  historia (todavía sin publicar) las menciones a mi empleador actual.</li>
+<li><strong>Error de la IA, detectado por las pruebas:</strong> al hacer esa limpieza perdió el bit de
+  ejecución de <code>herramientas/git-personal.sh</code> y el commit salió igual, porque encadenó las
+  pruebas con un <code>tail</code> que siempre devuelve 0. Lo corrigió en el commit siguiente y ahora las
+  corre con <code>pipefail</code>. Lección: una prueba que no puede frenar el commit no protege nada.</li>
+</ul>
+<h3>#5 · 2026-11-27 · El agente primero: es mi entorno de desarrollo</h3>
+<ul>
+<li><strong>Herramienta:</strong> testLaboral (Claude Code, Claude Opus 5.5).</li>
+<li><strong>Pedido:</strong> un diagnóstico del estado del proyecto, mirado como experto.</li>
+<li><strong>Sugerencia:</strong> la IA dijo que el riesgo principal era el tiempo invertido en el agente
+  sin una línea de solución, y propuso destrabar PHP con Docker y pasar directo a las tareas.</li>
+<li><strong>Decisión:</strong> rechazada. Dividí el trabajo en tres objetivos: (1) resolver las tareas 1, 2
+  y 3; (2) SOLUCION.md y una buena bitácora; (3) el agente como entregable en sí, con una
+  estructura prolija para que la empresa lo analice. Su rol, como en un proyecto real: dar
+  soporte a este código, resolver bugs complejos y encarar desarrollos nuevos sobre la
+  estructura existente con buenas prácticas de código y arquitectura. Primero se definen sus
+  políticas, restricciones y skills, y no se pasa al paso siguiente hasta que yo lo pida.</li>
+<li><strong>Por qué:</strong> no se puede programar sin el entorno bien configurado, y el agente es parte de
+  mi entorno de desarrollo.</li>
+</ul>
+<h3>#6 · 2026-11-27 · Políticas, skills y análisis del sistema</h3>
+<ul>
+<li><strong>Herramienta:</strong> testLaboral (Claude Code, Claude Opus 5.5).</li>
+<li><strong>Pedido:</strong> definir la estructura del agente como entregable: políticas, restricciones y skills.</li>
+<li><strong>Sugerencia:</strong> pasar <code>flujos/</code> a skills, separar procedimientos (skills) de datos del
+  proyecto (<code>conocimiento/</code>), 8 skills, políticas de código derivadas del código existente,
+  endurecer permisos (<code>composer update</code> prohibido, <code>git checkout</code>/<code>stash</code> a preguntar), un hook
+  que corra la suite antes de cada commit y que cambiar las reglas del agente requiera mi OK.</li>
+<li><strong>Decisión:</strong> aceptadas la migración a skills y la aprobación obligatoria para cambiar las
+  reglas del agente. <strong>Modificada</strong> la lista de skills: agregué <code>analisis</code>, y que
+  <code>conocimiento/</code> empiece con un análisis de todo el sistema (código Laravel, infraestructura,
+  front y demás componentes). Pedí una explicación más a fondo del hook y de <code>composer update</code>
+  antes de decidir.</li>
+<li><strong>Corrección de premisa:</strong> pedí analizar "la infra que propone el docker". El análisis
+  mostró que el repo <strong>no trae Docker</strong> (ni Sail ni CI); Docker había sido una sugerencia de
+  la IA para destrabar PHP 8.4. Quedó registrado así en <code>conocimiento/arquitectura.md</code>.</li>
+<li><strong>Hallazgos nuevos del análisis:</strong> Vue no está instalado (<code>package.json</code> sin <code>vue</code>,
+  <code>app.js</code> vacío); la <code>UserFactory</code> usa columnas que la migración no tiene; la cola es <code>sync</code>
+  en local, así que la compatibilidad del job encolado no se ve sin una cola real.</li>
+<li><strong>Por qué:</strong> primero el entorno, después el código; y el agente es parte del entorno.</li>
+</ul>
+<h3>#7 · 2026-11-27 · PHP 8.4: se respeta el versionado del sistema</h3>
+<ul>
+<li><strong>Herramienta:</strong> testLaboral (Claude Code, Claude Opus 5.5).</li>
+<li><strong>Pedido:</strong> de dónde sale la exigencia de PHP 8.4.1: ¿de la prueba, de la versión de
+  Laravel, de un Docker o de lo que tengo instalado?</li>
+<li><strong>Respuesta de la IA:</strong> sale del <code>composer.lock</code> que commiteó el autor de la prueba: 16
+  paquetes de Symfony 8.1 exigen PHP ≥ 8.4.1, aunque Laravel 13.24 acepta <code>^8.3</code> y
+  <code>composer.json</code> también. Mi Mac tiene 8.3.13, por eso falla. El repo no trae Docker: era
+  una propuesta de la IA para conseguir PHP 8.4. Antes, la IA había dejado como opción
+  "corregir" <code>composer.json</code> a <code>^8.4.1</code> o fijar <code>config.platform</code>.</li>
+<li><strong>Decisión:</strong> probablemente es una trampa. En un sistema legacy se mantiene la estructura:
+  no sabemos qué recursos tiene el servidor ni si actualizar es factible sin romper nada. Si
+  el lock fija una versión de PHP, se respeta, y el entorno se adapta al proyecto. Respetar el
+  versionado es una política, igual que no hacer <code>composer update</code>. Quedó en
+  <code>politicas/codigo.md</code> §Versionado y <code>composer update</code> pasó de "preguntar" a prohibido.</li>
+<li><strong>Por qué:</strong> no romper lo que funciona en producción pesa más que la comodidad de mi entorno
+  local; la inconsistencia se documenta en el PR, no se corrige a ciegas.</li>
+</ul>
+<h3>#8 · 2026-11-27 · Herramientas y documentación antes del código: Confluence</h3>
+<ul>
+<li><strong>Herramienta:</strong> testLaboral (Claude Code, Claude Opus 5.5), Confluence (API REST v2/v1),
+  Desktop Commander, Graphviz.</li>
+<li><strong>Pedido:</strong> sumar mi Confluence personal como herramienta del agente y publicar el análisis
+  en dos partes (técnico del repo y de la tarea). Después: informes visuales (tablas, íconos,
+  diagramas de flujo, links y glosario) que entienda un junior y le sirvan a un senior, y un
+  resumen ejecutivo de problema y solución posible en cada tarea.</li>
+<li><strong>Qué hizo la IA:</strong> guardó la credencial en un archivo local ignorado por git y bloqueado por
+  el control de secretos; armó <code>herramientas/confluence.py</code> (publica y adjunta imágenes) y
+  <code>render-confluence.py</code> (paneles, estados, desplegables, anclas); creó la skill <code>informe</code>
+  con las reglas; dibujó 9 diagramas con fuente editable y republicó las 3 páginas.</li>
+<li><strong>Decisiones mías sobre lo que propuso la IA:</strong></li>
+<li><em>Rechazada:</em> usar el conector de Atlassian ya conectado. Apuntaba a otro sitio; le pedí
+    trabajar con la API y los datos que le di.</li>
+<li><em>Rechazada:</em> publicar tomando el control del navegador (fue su forma de esquivar el proxy
+    que bloquea <code>atlassian.net</code> en su entorno). Le pedí publicar sin el explorador; terminó
+    corriendo el script en mi Mac con Desktop Commander.</li>
+<li><em>Corregida:</em> el primer formato era texto plano convertido; le pedí informes visuales y,
+    luego, un resumen ejecutivo por tarea.</li>
+<li><em>Aceptada:</em> asumo el riesgo de que las credenciales se impriman en el chat cuando lo pido:
+    en mi trabajo es necesario pasarlas en curl y mensajes, y se valora la velocidad. La
+    seguridad del equipo es mi responsabilidad.</li>
+<li><strong>Errores detectados al verificar:</strong> los emojis salían como cuadrados en Graphviz (se pasó a
+  símbolos de la fuente y quedó como regla); dos paneles seguidos se fusionaban en el
+  conversor (corregido con prueba); Confluence devolvía 500 al resubir una imagen sin cambios
+  (ahora no se resuben adjuntos idénticos).</li>
+<li><strong>Por qué este enfoque:</strong> antes de un escenario real, el agente tiene que manejar
+  herramientas: leer logs y analizar en varias herramientas. Y la documentación del problema
+  es importante: si se puede escribir el problema, se tiene más de la mitad del trabajo para
+  resolverlo. Por eso que documente con claridad es una capacidad central, no un extra.</li>
+</ul>
+<h3>#9 · 2026-11-27 · El proyecto corre en Docker con PHP 8.4</h3>
+<ul>
+<li><strong>Herramienta:</strong> testLaboral (Claude Code, Claude Opus 5.5), Docker en mi Mac vía Desktop Commander.</li>
+<li><strong>Pedido:</strong> correr el proyecto en Docker con una versión de PHP que permita trabajar sin
+  caer en la trampa de la versión.</li>
+<li><strong>Sugerencia:</strong> la IA ya había propuesto Docker en la #3; armó la receta (<code>php:8.4-cli</code> +
+  composer 2) dentro de las herramientas del agente.</li>
+<li><strong>Decisión:</strong> aceptada con una corrección: frené el build y pedí que la receta (<code>Dockerfile</code>,
+  <code>docker-compose.yml</code>) esté <strong>dentro del proyecto</strong>. Queda como cambio de setup a documentar
+  en el PR. El agente agregó un <code>.dockerignore</code> sin que lo pidiera; lo informó.</li>
+<li><strong>Resultado (ejecutado):</strong> PHP 8.4.28, <code>composer install</code> sin tocar el lock, migraciones y
+  seeder OK, suite en verde (5 tests) y el bug reproducido: <code>GET /api/dashboard/revenue</code> →
+  <code>{"total_cents":150000}</code>. La hipótesis de la #2 para la Tarea 1 pasa a confirmada ejecutando.</li>
+<li><strong>Errores de la IA, detectados al ejecutar:</strong> el atajo <code>lexcore.sh shell</code> ignoraba los
+  argumentos y dejó una sesión abierta (se cerró y corrigió); y un <code>sed -i</code> le quitó el bit de
+  ejecución al script, el mismo error de la #4. Esta vez quedó una prueba que verifica el bit de
+  ejecución de todas las herramientas.</li>
+<li><strong>Por qué:</strong> el lock manda; el entorno se adapta. Docker deja el entorno reproducible para
+  cualquiera que revise la entrega.</li>
+</ul>
+<h3>#10 · 2026-11-28 · Tarea 1 (SOP-114): Repository + Strategy en lugar de dos métodos</h3>
+<ul>
+<li><strong>Herramienta:</strong> testLaboral (Claude Code, Claude Opus 5.5), suite en Docker.</li>
+<li><strong>Pedido:</strong> resolver la Tarea 1.</li>
+<li><strong>Sugerencia previa de la IA:</strong> separar neto y bruto en dos métodos del servicio
+  (<code>conocimiento/tareas/tarea1.md</code>).</li>
+<li><strong>Decisión:</strong> <strong>rechazada</strong>. Es eficaz, pero poco elegante, poco escalable y no alineada con la
+  separación de responsabilidades. Definí la arquitectura: <code>sumPayments</code> es una operación de
+  pagos, no del dashboard → <code>IPaymentRepository</code>/<code>PaymentRepository</code> con inyección de
+  dependencias; Strategy para la variante (<code>ExcludeCancelledStrategy</code> para <code>DashboardService</code>,
+  <code>IncludeCancelledStrategy</code> para un <code>MonthlyStatementService</code> nuevo, que reemplaza la
+  dependencia del job en <code>DashboardService</code>); <strong>sin estrategia por defecto</strong>, porque es
+  información contable; el modelo <code>Payment</code> tiene scopes y relaciones. Pedí revisar antes cómo
+  se representan los cancelados y si el estado de cuenta respeta el período contable.</li>
+<li><strong>Lo que encontró la revisión (ejecutando):</strong> los cancelados son solo soft delete y conservan
+  <code>status = paid</code> (no existe un estado "cancelled"); el job <strong>no filtraba por período</strong> (sumaba
+  todo el histórico) y nadie lo despacha en el código. La IA propuso período por mes de
+  <code>paid_at</code>, opcional para no romper jobs ya encolados. <strong>Aceptado.</strong></li>
+<li><strong>También decidí:</strong> el agente no commitea en el repo de la prueba; los commits los hago yo.</li>
+<li><strong>Resultado:</strong> tests primero (14 en rojo), implementación, 18 tests en verde (25 aserciones),
+  Pint en verde, endpoint con el seeder → <code>{"total_cents":120000}</code>. Verificaciones extra: un job
+  serializado con el formato viejo (sin período) se procesa bien; una mutación que cambia la
+  estrategia del dashboard hace fallar 3 tests.</li>
+<li><strong>Detalle de la IA que vale registrar:</strong> la propiedad <code>period</code> del job se declaró con valor por
+  defecto y no promovida en el constructor; promovida, un job viejo deserializado la dejaría sin
+  inicializar y fallaría al leerla.</li>
+</ul>

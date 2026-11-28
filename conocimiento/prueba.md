@@ -15,7 +15,7 @@ todavía. Al ejecutarlo, actualizá la etiqueta.
 ## Setup (README)
 `composer install` (nunca update) · `.env` desde `.env.example` · `key:generate` ·
 `touch database/database.sqlite` · `migrate --seed` · `php artisan test` "llega en verde".
-Entorno: PHP 8.3.13 local (composer.json pide ^8.3, Laravel ^13.8).
+Entorno: `composer.json` pide PHP ^8.3, pero `composer.lock` exige ≥ 8.4.1 (Symfony 8.1); local hay 8.3.13. Se respeta el lock: corre en Docker con PHP 8.4.28 (ver `conocimiento/tareas/setup.md`).
 
 ## Tarea 1 — SOP-114: dashboard $1,500 vs contabilidad $1,200
 
@@ -56,7 +56,7 @@ Trampas encontradas (CONFIRMED por lectura):
   del usuario.
 - `currentExpiration()` dice "fecha de vencimiento **vigente**, o null": ¿devuelve la fecha
   del plan más reciente aunque esté impago o vencido? El comando `coverage:resend` imprime
-  "vencida (vence: <fecha>)": con un plan impago futuro diría "vencida (vence: en 5 días)".
+  `vencida (vence: <fecha>)`: con un plan impago futuro diría "vencida (vence: en 5 días)".
 - Usuario **sin ningún plan**: ¿`expired`, `none` o 404?
 - `expiring_soon`: ¿≤ 7 días inclusive del día 7? ¿un plan que vence hoy es expiring_soon?
 - El endpoint **no tiene autenticación**: cualquiera puede consultar la cobertura de cualquier

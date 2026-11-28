@@ -65,3 +65,130 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   ejecución de `herramientas/git-personal.sh` y el commit salió igual, porque encadenó las
   pruebas con un `tail` que siempre devuelve 0. Lo corrigió en el commit siguiente y ahora las
   corre con `pipefail`. Lección: una prueba que no puede frenar el commit no protege nada.
+
+### #5 · 2026-11-27 · El agente primero: es mi entorno de desarrollo
+- **Herramienta:** testLaboral (Claude Code, Claude Opus 5.5).
+- **Pedido:** un diagnóstico del estado del proyecto, mirado como experto.
+- **Sugerencia:** la IA dijo que el riesgo principal era el tiempo invertido en el agente
+  sin una línea de solución, y propuso destrabar PHP con Docker y pasar directo a las tareas.
+- **Decisión:** rechazada. Dividí el trabajo en tres objetivos: (1) resolver las tareas 1, 2
+  y 3; (2) SOLUCION.md y una buena bitácora; (3) el agente como entregable en sí, con una
+  estructura prolija para que la empresa lo analice. Su rol, como en un proyecto real: dar
+  soporte a este código, resolver bugs complejos y encarar desarrollos nuevos sobre la
+  estructura existente con buenas prácticas de código y arquitectura. Primero se definen sus
+  políticas, restricciones y skills, y no se pasa al paso siguiente hasta que yo lo pida.
+- **Por qué:** no se puede programar sin el entorno bien configurado, y el agente es parte de
+  mi entorno de desarrollo.
+
+### #6 · 2026-11-27 · Políticas, skills y análisis del sistema
+- **Herramienta:** testLaboral (Claude Code, Claude Opus 5.5).
+- **Pedido:** definir la estructura del agente como entregable: políticas, restricciones y skills.
+- **Sugerencia:** pasar `flujos/` a skills, separar procedimientos (skills) de datos del
+  proyecto (`conocimiento/`), 8 skills, políticas de código derivadas del código existente,
+  endurecer permisos (`composer update` prohibido, `git checkout`/`stash` a preguntar), un hook
+  que corra la suite antes de cada commit y que cambiar las reglas del agente requiera mi OK.
+- **Decisión:** aceptadas la migración a skills y la aprobación obligatoria para cambiar las
+  reglas del agente. **Modificada** la lista de skills: agregué `analisis`, y que
+  `conocimiento/` empiece con un análisis de todo el sistema (código Laravel, infraestructura,
+  front y demás componentes). Pedí una explicación más a fondo del hook y de `composer update`
+  antes de decidir.
+- **Corrección de premisa:** pedí analizar "la infra que propone el docker". El análisis
+  mostró que el repo **no trae Docker** (ni Sail ni CI); Docker había sido una sugerencia de
+  la IA para destrabar PHP 8.4. Quedó registrado así en `conocimiento/arquitectura.md`.
+- **Hallazgos nuevos del análisis:** Vue no está instalado (`package.json` sin `vue`,
+  `app.js` vacío); la `UserFactory` usa columnas que la migración no tiene; la cola es `sync`
+  en local, así que la compatibilidad del job encolado no se ve sin una cola real.
+- **Por qué:** primero el entorno, después el código; y el agente es parte del entorno.
+
+### #7 · 2026-11-27 · PHP 8.4: se respeta el versionado del sistema
+- **Herramienta:** testLaboral (Claude Code, Claude Opus 5.5).
+- **Pedido:** de dónde sale la exigencia de PHP 8.4.1: ¿de la prueba, de la versión de
+  Laravel, de un Docker o de lo que tengo instalado?
+- **Respuesta de la IA:** sale del `composer.lock` que commiteó el autor de la prueba: 16
+  paquetes de Symfony 8.1 exigen PHP ≥ 8.4.1, aunque Laravel 13.24 acepta `^8.3` y
+  `composer.json` también. Mi Mac tiene 8.3.13, por eso falla. El repo no trae Docker: era
+  una propuesta de la IA para conseguir PHP 8.4. Antes, la IA había dejado como opción
+  "corregir" `composer.json` a `^8.4.1` o fijar `config.platform`.
+- **Decisión:** probablemente es una trampa. En un sistema legacy se mantiene la estructura:
+  no sabemos qué recursos tiene el servidor ni si actualizar es factible sin romper nada. Si
+  el lock fija una versión de PHP, se respeta, y el entorno se adapta al proyecto. Respetar el
+  versionado es una política, igual que no hacer `composer update`. Quedó en
+  `politicas/codigo.md` §Versionado y `composer update` pasó de "preguntar" a prohibido.
+- **Por qué:** no romper lo que funciona en producción pesa más que la comodidad de mi entorno
+  local; la inconsistencia se documenta en el PR, no se corrige a ciegas.
+
+### #8 · 2026-11-27 · Herramientas y documentación antes del código: Confluence
+- **Herramienta:** testLaboral (Claude Code, Claude Opus 5.5), Confluence (API REST v2/v1),
+  Desktop Commander, Graphviz.
+- **Pedido:** sumar mi Confluence personal como herramienta del agente y publicar el análisis
+  en dos partes (técnico del repo y de la tarea). Después: informes visuales (tablas, íconos,
+  diagramas de flujo, links y glosario) que entienda un junior y le sirvan a un senior, y un
+  resumen ejecutivo de problema y solución posible en cada tarea.
+- **Qué hizo la IA:** guardó la credencial en un archivo local ignorado por git y bloqueado por
+  el control de secretos; armó `herramientas/confluence.py` (publica y adjunta imágenes) y
+  `render-confluence.py` (paneles, estados, desplegables, anclas); creó la skill `informe`
+  con las reglas; dibujó 9 diagramas con fuente editable y republicó las 3 páginas.
+- **Decisiones mías sobre lo que propuso la IA:**
+  - *Rechazada:* usar el conector de Atlassian ya conectado. Apuntaba a otro sitio; le pedí
+    trabajar con la API y los datos que le di.
+  - *Rechazada:* publicar tomando el control del navegador (fue su forma de esquivar el proxy
+    que bloquea `atlassian.net` en su entorno). Le pedí publicar sin el explorador; terminó
+    corriendo el script en mi Mac con Desktop Commander.
+  - *Corregida:* el primer formato era texto plano convertido; le pedí informes visuales y,
+    luego, un resumen ejecutivo por tarea.
+  - *Aceptada:* asumo el riesgo de que las credenciales se impriman en el chat cuando lo pido:
+    en mi trabajo es necesario pasarlas en curl y mensajes, y se valora la velocidad. La
+    seguridad del equipo es mi responsabilidad.
+- **Errores detectados al verificar:** los emojis salían como cuadrados en Graphviz (se pasó a
+  símbolos de la fuente y quedó como regla); dos paneles seguidos se fusionaban en el
+  conversor (corregido con prueba); Confluence devolvía 500 al resubir una imagen sin cambios
+  (ahora no se resuben adjuntos idénticos).
+- **Por qué este enfoque:** antes de un escenario real, el agente tiene que manejar
+  herramientas: leer logs y analizar en varias herramientas. Y la documentación del problema
+  es importante: si se puede escribir el problema, se tiene más de la mitad del trabajo para
+  resolverlo. Por eso que documente con claridad es una capacidad central, no un extra.
+
+### #9 · 2026-11-27 · El proyecto corre en Docker con PHP 8.4
+- **Herramienta:** testLaboral (Claude Code, Claude Opus 5.5), Docker en mi Mac vía Desktop Commander.
+- **Pedido:** correr el proyecto en Docker con una versión de PHP que permita trabajar sin
+  caer en la trampa de la versión.
+- **Sugerencia:** la IA ya había propuesto Docker en la #3; armó la receta (`php:8.4-cli` +
+  composer 2) dentro de las herramientas del agente.
+- **Decisión:** aceptada con una corrección: frené el build y pedí que la receta (`Dockerfile`,
+  `docker-compose.yml`) esté **dentro del proyecto**. Queda como cambio de setup a documentar
+  en el PR. El agente agregó un `.dockerignore` sin que lo pidiera; lo informó.
+- **Resultado (ejecutado):** PHP 8.4.28, `composer install` sin tocar el lock, migraciones y
+  seeder OK, suite en verde (5 tests) y el bug reproducido: `GET /api/dashboard/revenue` →
+  `{"total_cents":150000}`. La hipótesis de la #2 para la Tarea 1 pasa a confirmada ejecutando.
+- **Errores de la IA, detectados al ejecutar:** el atajo `lexcore.sh shell` ignoraba los
+  argumentos y dejó una sesión abierta (se cerró y corrigió); y un `sed -i` le quitó el bit de
+  ejecución al script, el mismo error de la #4. Esta vez quedó una prueba que verifica el bit de
+  ejecución de todas las herramientas.
+- **Por qué:** el lock manda; el entorno se adapta. Docker deja el entorno reproducible para
+  cualquiera que revise la entrega.
+
+### #10 · 2026-11-28 · Tarea 1 (SOP-114): Repository + Strategy en lugar de dos métodos
+- **Herramienta:** testLaboral (Claude Code, Claude Opus 5.5), suite en Docker.
+- **Pedido:** resolver la Tarea 1.
+- **Sugerencia previa de la IA:** separar neto y bruto en dos métodos del servicio
+  (`conocimiento/tareas/tarea1.md`).
+- **Decisión:** **rechazada**. Es eficaz, pero poco elegante, poco escalable y no alineada con la
+  separación de responsabilidades. Definí la arquitectura: `sumPayments` es una operación de
+  pagos, no del dashboard → `IPaymentRepository`/`PaymentRepository` con inyección de
+  dependencias; Strategy para la variante (`ExcludeCancelledStrategy` para `DashboardService`,
+  `IncludeCancelledStrategy` para un `MonthlyStatementService` nuevo, que reemplaza la
+  dependencia del job en `DashboardService`); **sin estrategia por defecto**, porque es
+  información contable; el modelo `Payment` tiene scopes y relaciones. Pedí revisar antes cómo
+  se representan los cancelados y si el estado de cuenta respeta el período contable.
+- **Lo que encontró la revisión (ejecutando):** los cancelados son solo soft delete y conservan
+  `status = paid` (no existe un estado "cancelled"); el job **no filtraba por período** (sumaba
+  todo el histórico) y nadie lo despacha en el código. La IA propuso período por mes de
+  `paid_at`, opcional para no romper jobs ya encolados. **Aceptado.**
+- **También decidí:** el agente no commitea en el repo de la prueba; los commits los hago yo.
+- **Resultado:** tests primero (14 en rojo), implementación, 18 tests en verde (25 aserciones),
+  Pint en verde, endpoint con el seeder → `{"total_cents":120000}`. Verificaciones extra: un job
+  serializado con el formato viejo (sin período) se procesa bien; una mutación que cambia la
+  estrategia del dashboard hace fallar 3 tests.
+- **Detalle de la IA que vale registrar:** la propiedad `period` del job se declaró con valor por
+  defecto y no promovida en el constructor; promovida, un job viejo deserializado la dejaría sin
+  inicializar y fallaría al leerla.

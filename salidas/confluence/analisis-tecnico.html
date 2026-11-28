@@ -1,0 +1,337 @@
+<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">En tres líneas</ac:parameter><ac:rich-text-body><p>LexCore es un SaaS legal en miniatura: usuarios que <strong>pagan</strong> por <strong>planes de cobertura</strong>
+para monitorear expedientes. Es una API en Laravel 13 con un componente Vue suelto. El código
+está ordenado y es chico, pero tiene <strong>un bug real en ingresos</strong> (confirmado ejecutando), una
+<strong>feature a medio hacer</strong> y un <strong>entorno que exige PHP 8.4</strong> (resuelto con Docker).</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="toc"><ac:parameter ac:name="maxLevel">2</ac:parameter></ac:structured-macro>
+<p>Fuente: repo de la prueba, commit <code>e3df609</code> (26/11/2026), leído completo el 27/11/2026.
+Desde el 27/11 el proyecto <strong>corre en Docker</strong> (PHP 8.4.28). Las etiquetas <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro>
+indican si se verificó <strong>ejecutando</strong> o <strong>leyendo</strong> el código.</p>
+<h2>1. Con qué está hecho</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Pieza</th>
+<th>Versión</th>
+<th>Evidencia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🐘</td>
+<td>PHP</td>
+<td>el <ac:link ac:anchor="g-lock"><ac:plain-text-link-body><![CDATA[lock]]></ac:plain-text-link-body></ac:link> exige <strong>≥ 8.4.1</strong> (<code>composer.json</code> dice <code>^8.3</code>) → corre con <strong>8.4.28</strong> en Docker</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro> ejecutado</td>
+</tr>
+<tr>
+<td>🧱</td>
+<td>Laravel</td>
+<td>13.24.0</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>🧪</td>
+<td>PHPUnit</td>
+<td>12.5 (no Pest)</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>🎨</td>
+<td><ac:link ac:anchor="g-pint"><ac:plain-text-link-body><![CDATA[Pint]]></ac:plain-text-link-body></ac:link> (estilo de código)</td>
+<td>1.30, sin configuración propia</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>🖼️</td>
+<td>Front</td>
+<td>Vite 8 + Tailwind 4 · <strong>Vue no está instalado</strong></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>🗄️</td>
+<td>Base de datos</td>
+<td>SQLite (un archivo)</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro></td>
+</tr>
+</tbody>
+</table>
+<h2>2. Entorno e infraestructura</h2>
+<ac:image ac:align="center" ac:width="860" ac:alt="Entorno: versiones de PHP y lo que corre en local"><ri:attachment ri:filename="entorno.png" /></ac:image>
+<p>El proyecto pide una versión de PHP más nueva que la de la máquina de desarrollo. <strong>No se
+"arregla" el proyecto: se adapta el entorno</strong> (<ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro> por Jose) con un contenedor
+Docker de PHP 8.4. Todo lo demás es
+local y simple: SQLite, correo a un log, cola que ejecuta los jobs al instante.</p>
+<ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">✅ Cómo se corre ahora</ac:parameter><ac:rich-text-body><p>El repo original no traía Docker ni CI. Agregamos la receta <strong>dentro del proyecto</strong>
+(<code>Dockerfile</code> con <code>php:8.4-cli</code> + composer 2, <code>docker-compose.yml</code>, <code>.dockerignore</code>). Es un
+cambio de setup y va en la descripción del PR. Verificado: <code>composer install</code> con el lock
+intacto, migraciones y seeder OK, suite en verde (5 tests).</p>
+<pre><code>docker compose build
+docker compose run --rm app composer install
+docker compose run --rm app php artisan test
+docker compose up        # http://localhost:8000
+</code></pre></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: por qué importa la cola y la zona horaria</ac:parameter><ac:rich-text-body><ul>
+<li><strong>Cola <code>sync</code></strong> en <code>.env.example</code>: en local el <ac:link ac:anchor="g-job"><ac:plain-text-link-body><![CDATA[job]]></ac:plain-text-link-body></ac:link> corre dentro del request, así
+  que nunca se ve un job serializado. En producción, con cola <code>database</code> o Redis, sí: cambiar
+  la firma o el nombre de algo que usa un job ya encolado puede romperlo al procesarse.</li>
+<li><strong>Zona horaria fija en UTC</strong> en <code>config/app.php</code> (no lee del .env). "Vence al final del
+  día" depende de en qué zona es ese día: para un cliente en UTC-3 el día termina 3 horas
+  después que en UTC.</li>
+<li>Un usuario inexistente en <code>/api/users/{user}/coverage</code> devuelve <strong>404 en JSON</strong> sin código
+  extra, por el <ac:link ac:anchor="g-binding"><ac:plain-text-link-body><![CDATA[route model binding]]></ac:plain-text-link-body></ac:link> y <code>shouldRenderJsonWhen</code> en <code>bootstrap/app.php</code>.</li>
+<li><code>.npmrc</code> con <code>ignore-scripts=true</code>: endurecido contra scripts maliciosos al instalar.</li>
+</ul></ac:rich-text-body></ac:structured-macro>
+<h2>3. Arquitectura en capas</h2>
+<ac:image ac:align="center" ac:width="860" ac:alt="Capas del backend y quién llama a quién"><ri:attachment ri:filename="capas.png" /></ac:image>
+<p>Un pedido entra por una ruta, el <strong>controller</strong> (fino) llama a un <strong>service</strong> (donde vive la
+lógica) y el service lee la base. El rojo marca el problema: <code>DashboardService::sumPayments()</code>
+lo usan <strong>dos</strong> consumidores que necesitan números distintos.</p>
+<table>
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Qué hace</th>
+<th>Estado</th>
+<th>Código</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DashboardController::revenue</code></td>
+<td>devuelve el total de ingresos</td>
+<td>🔴 bug SOP-114 (ejecutado: 150.000)</td>
+<td><a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Http/Controllers/DashboardController.php">ver</a></td>
+</tr>
+<tr>
+<td><code>DashboardService::sumPayments()</code></td>
+<td>suma pagos <code>paid</code></td>
+<td>🔴 usa <ac:link ac:anchor="g-qb"><ac:plain-text-link-body><![CDATA[query builder]]></ac:plain-text-link-body></ac:link> y no excluye cancelados</td>
+<td><a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Services/DashboardService.php">ver</a></td>
+</tr>
+<tr>
+<td><code>GenerateMonthlyStatementJob</code></td>
+<td>estado de cuenta para contabilidad</td>
+<td>✅ necesita el <strong>bruto</strong> (CONT-201)</td>
+<td><a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Jobs/GenerateMonthlyStatementJob.php">ver</a></td>
+</tr>
+<tr>
+<td><code>CoverageController::status</code></td>
+<td>estatus de cobertura</td>
+<td>🧩 TODO (Tarea 2)</td>
+<td><a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Http/Controllers/CoverageController.php">ver</a></td>
+</tr>
+<tr>
+<td><code>CoverageService</code></td>
+<td>regla de cobertura</td>
+<td>🧩 TODO (Tarea 2)</td>
+<td><a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Services/CoverageService.php">ver</a></td>
+</tr>
+<tr>
+<td><code>coverage:resend</code></td>
+<td>soporte: reenvía la constancia</td>
+<td>depende de la Tarea 2</td>
+<td><a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Console/Commands/ResendCoverageNotice.php">ver</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Convenciones que el código ya sigue</strong> (y que respetamos):</p>
+<ul>
+<li>✅ Controllers finos; el service llega por inyección en el método.</li>
+<li>✅ La lógica vive en <code>app/Services</code>, sin interfaces ni repositorios: no se agregan capas sin motivo.</li>
+<li>✅ Dinero en <strong>centavos enteros</strong> (<code>amount_cents</code>), nunca decimales.</li>
+<li>✅ Pago cancelado = <ac:link ac:anchor="g-softdeletes"><ac:plain-text-link-body><![CDATA[SoftDeletes]]></ac:plain-text-link-body></ac:link> (borrado lógico).</li>
+<li>✅ Respuestas JSON planas, claves en <code>snake_case</code>; tests de tipo <ac:link ac:anchor="g-feature"><ac:plain-text-link-body><![CDATA[Feature]]></ac:plain-text-link-body></ac:link>.</li>
+</ul>
+<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: el punto de acoplamiento</ac:parameter><ac:rich-text-body><p><code>sumPayments()</code> es un método compartido con dos contratos implícitos distintos: el dashboard
+espera <strong>neto</strong> y el job espera <strong>bruto</strong>. Hoy coinciden por accidente (ambos reciben el
+bruto). Cualquier cambio dentro del método altera a los dos consumidores. Antes de tocar una
+función compartida: <code>grep -rn sumPayments</code> (dos usos) y <code>grep -rn CoverageService</code> (dos usos).</p></ac:rich-text-body></ac:structured-macro>
+<h2>4. Datos</h2>
+<ac:image ac:align="center" ac:width="860" ac:alt="Tablas y relaciones"><ri:attachment ri:filename="datos.png" /></ac:image>
+<p>Tres tablas: un usuario tiene muchos pagos y muchos planes de cobertura. En amarillo, lo que
+hay que tener en cuenta; en rojo, lo que origina el bug.</p>
+<table>
+<thead>
+<tr>
+<th>Dato del seeder</th>
+<th>Valor</th>
+<th>Por qué importa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pagos de Ana + Luis</td>
+<td>50.000 + 70.000</td>
+<td>✅ cuentan como ingreso</td>
+</tr>
+<tr>
+<td>Pago de Carla</td>
+<td>30.000, <strong>cancelado</strong></td>
+<td>🔴 se suma igual en el dashboard</td>
+</tr>
+<tr>
+<td>Neto / bruto</td>
+<td>120.000 / 150.000</td>
+<td>📌 contabilidad reporta 120.000</td>
+</tr>
+<tr>
+<td>Planes de cobertura</td>
+<td>4 usuarios con fechas límite</td>
+<td>ver <ac:link><ri:page ri:content-title="Análisis de la tarea" /><ac:plain-text-link-body><![CDATA[Análisis de la tarea]]></ac:plain-text-link-body></ac:link></td>
+</tr>
+</tbody>
+</table>
+<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: detalles del esquema</ac:parameter><ac:rich-text-body><ul>
+<li><code>expires_at</code> es <strong>date</strong> (sin hora) y el <ac:link ac:anchor="g-cast"><ac:plain-text-link-body><![CDATA[cast]]></ac:plain-text-link-body></ac:link> lo carga a las 00:00.</li>
+<li><code>Coverage::$fillable</code> no incluye <code>created_at</code>: el seeder intenta fijarlo y Laravel lo
+  ignora en silencio. "Más reciente por <code>created_at</code>" queda empatado.</li>
+<li><code>User</code> no usa el trait <code>HasFactory</code>: <code>User::factory()</code> no existe. Y <code>UserFactory</code> usa
+  <code>password</code>, <code>remember_token</code> y <code>email_verified_at</code>, que la tabla no tiene
+  <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro> ejecutado.</li>
+<li>Ni <code>Payment</code> ni <code>Coverage</code> tienen la relación inversa <code>user()</code>. Sin índice en <code>deleted_at</code>.</li>
+</ul></ac:rich-text-body></ac:structured-macro>
+<h2>5. Frontend</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Hallazgo</th>
+<th>Consecuencia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>⚠️</td>
+<td><code>package.json</code> <strong>no tiene <code>vue</code></strong> ni su plugin; <code>app.js</code> está vacío</td>
+<td>el componente no se puede compilar ni montar</td>
+</tr>
+<tr>
+<td>✅</td>
+<td>El README dice que el componente se evalúa <strong>por lectura de código</strong></td>
+<td>se escribe bien, no se integra al build</td>
+</tr>
+<tr>
+<td>🔴</td>
+<td><code>CoverageBadge.vue</code> pone <code>loading = false</code> sin pedir nada</td>
+<td>bug del esqueleto, se corrige en la Tarea 2</td>
+</tr>
+<tr>
+<td>📌</td>
+<td>Usa Options API (<code>data</code>, <code>mounted</code>)</td>
+<td>se mantiene ese estilo</td>
+</tr>
+</tbody>
+</table>
+<h2>6. Riesgos y deuda</h2>
+<p>No todo se arregla; <strong>todo se documenta</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Hallazgo</th>
+<th>Impacto</th>
+<th>Tarea</th>
+<th>Evidencia</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>PHP: <code>composer.json</code> <code>^8.3</code> vs lock ≥ 8.4.1</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro> resuelto con Docker PHP 8.4</td>
+<td>setup</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro> ejecutado</td>
+</tr>
+<tr>
+<td>R2</td>
+<td><code>sumPayments</code> ignora cancelados y el job lo comparte</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Red</ac:parameter><ac:parameter ac:name="title">ALTO</ac:parameter></ac:structured-macro> ingresos inflados</td>
+<td>T1</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro> ejecutado</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>El test afirma el valor con bug (150.000)</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Red</ac:parameter><ac:parameter ac:name="title">ALTO</ac:parameter></ac:structured-macro> la suite verde oculta el bug</td>
+<td>T1</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro> ejecutado</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>Job encolado depende de un método compartido</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Yellow</ac:parameter><ac:parameter ac:name="title">MEDIO</ac:parameter></ac:structured-macro> romper jobs en cola</td>
+<td>T1</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Yellow</ac:parameter><ac:parameter ac:name="title">LIKELY</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>R5</td>
+<td>El dashboard no filtra por periodo</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Yellow</ac:parameter><ac:parameter ac:name="title">MEDIO</ac:parameter></ac:structured-macro> total histórico vs corte contable</td>
+<td>T1</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>R6</td>
+<td><code>created_at</code> ignorado, fecha a las 00:00, UTC fijo</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Red</ac:parameter><ac:parameter ac:name="title">ALTO</ac:parameter></ac:structured-macro> "vence hoy" se lee vencido</td>
+<td>T2</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>R7</td>
+<td>🔒 API sin autenticación (<ac:link ac:anchor="g-idor"><ac:plain-text-link-body><![CDATA[IDOR]]></ac:plain-text-link-body></ac:link>)</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Red</ac:parameter><ac:parameter ac:name="title">ALTO</ac:parameter></ac:structured-macro> cualquiera ve la cobertura de otro</td>
+<td>T2</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>R8</td>
+<td><code>User</code> sin <code>HasFactory</code> y <code>UserFactory</code> no coincide con la tabla</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Yellow</ac:parameter><ac:parameter ac:name="title">MEDIO</ac:parameter></ac:structured-macro> tests que fallan al crear usuarios</td>
+<td>T2</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro> ejecutado</td>
+</tr>
+<tr>
+<td>R9</td>
+<td><code>coverage:resend</code> y mayúsculas en el email</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">BAJO</ac:parameter></ac:structured-macro> no encuentra al usuario</td>
+<td>T2</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>R10</td>
+<td>Vue no instalado</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">BAJO</ac:parameter></ac:structured-macro> se evalúa por lectura</td>
+<td>T2</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>R11</td>
+<td>Sin CI ni Pint configurado</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Yellow</ac:parameter><ac:parameter ac:name="title">MEDIO</ac:parameter></ac:structured-macro> calidad depende de disciplina</td>
+<td>todas</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro></td>
+</tr>
+<tr>
+<td>R12</td>
+<td>Sin <code>user()</code> inversa ni índice en <code>deleted_at</code></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">BAJO</ac:parameter></ac:structured-macro> relevante a escala (<ac:link ac:anchor="g-n1"><ac:plain-text-link-body><![CDATA[N+1]]></ac:plain-text-link-body></ac:link>)</td>
+<td>T3</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro></td>
+</tr>
+</tbody>
+</table>
+<h2>Glosario</h2>
+<ul>
+<li><strong>Binding de rutas (route model binding)</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-binding</ac:parameter></ac:structured-macro>: Laravel convierte el <code>{user}</code> de la URL en el usuario de la base; si no existe, responde 404.</li>
+<li><strong>Cast</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-cast</ac:parameter></ac:structured-macro>: regla que convierte una columna al leerla (p. ej. <code>date</code> → objeto fecha a las 00:00).</li>
+<li><strong>Eloquent</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-eloquent</ac:parameter></ac:structured-macro>: la capa de modelos de Laravel. Aplica reglas del modelo, como excluir los borrados lógicos.</li>
+<li><strong>Feature test</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-feature</ac:parameter></ac:structured-macro>: test que prueba un flujo completo (ruta → base), no una función aislada.</li>
+<li><strong>IDOR</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-idor</ac:parameter></ac:structured-macro>: falla de seguridad: se accede a datos de otro cambiando un id en la URL.</li>
+<li><strong>Job encolado</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-job</ac:parameter></ac:structured-macro>: tarea que se guarda en una cola y se ejecuta después, en otro proceso.</li>
+<li><strong>Lock (<code>composer.lock</code>)</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-lock</ac:parameter></ac:structured-macro>: archivo que fija la versión exacta de cada dependencia para que todos instalen lo mismo.</li>
+<li><strong>N+1</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-n1</ac:parameter></ac:structured-macro>: hacer una consulta por cada fila en vez de una sola; con miles de filas, se vuelve lento.</li>
+<li><strong>Pint</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-pint</ac:parameter></ac:structured-macro>: herramienta que formatea el código PHP con el estilo estándar de Laravel.</li>
+<li><strong>Query builder</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-qb</ac:parameter></ac:structured-macro>: constructor de consultas SQL de Laravel. <strong>No</strong> aplica las reglas de los modelos.</li>
+<li><strong>SoftDeletes</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-softdeletes</ac:parameter></ac:structured-macro>: borrado lógico: la fila queda en la base con fecha en <code>deleted_at</code> y Eloquent la oculta.</li>
+</ul>

@@ -1,0 +1,6 @@
+digraph t3 { rankdir=LR; nodesep=0.25; ranksep=0.4; node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=10 fillcolor="#DEEBFF" color="#0052CC"]; edge [color="#6B778C"];
+ subgraph cluster_d { label="D" fontname="DejaVu Sans" fontsize=12 style="rounded" color="#97A0AF"; d1 [label="SQL crudo →\ntabla temporal"]; d2 [label="comando aparte\nlee la tabla"]; d3 [label="lotes de 1.000\nvía API del proveedor"]; d1->d2->d3; }
+ subgraph cluster_c { label="C" fontname="DejaVu Sans" fontsize=12 style="rounded" color="#97A0AF"; c1 [label="chunkById(500)"]; c2 [label="1 job por usuario\nen la cola"]; c3 [label="workers\nenvían"]; c1->c2->c3; }
+ subgraph cluster_b { label="B" fontname="DejaVu Sans" fontsize=12 style="rounded" color="#97A0AF"; b1 [label="1 query con join\nsolo la ventana"]; b2 [label="Mail inline\nen el mismo loop"]; b1->b2; }
+ subgraph cluster_a { label="A" fontname="DejaVu Sans" fontsize=12 style="rounded" color="#97A0AF"; a1 [label="User::all()\ntodos en memoria"]; a2 [label="CoverageService\nusuario por usuario"]; a3 [label="Mail::send()\ninline"]; a1->a2->a3; }
+}

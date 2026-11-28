@@ -29,14 +29,19 @@ entrada #1 de la bitácora.
 
 | Ruta | Qué es |
 |---|---|
-| `AGENT.md` | Instrucciones del agente: lo único que carga siempre (~800 tokens). `CLAUDE.md`, `AGENTS.md` y `GEMINI.md` apuntan a este archivo, así funciona igual con Claude Code, Codex o Gemini |
-| `conocimiento/prueba.md` | Lectura del enunciado y las trampas encontradas en el código, con su evidencia |
-| `flujos/` | Un procedimiento por momento: levantar en local, cada tarea, bitácora, entrega, defensa |
+| `AGENT.md` | Instrucciones del agente: rol, tres reglas y mapa. Lo único que carga siempre. `CLAUDE.md`, `AGENTS.md` y `GEMINI.md` apuntan a este archivo, así funciona igual con Claude Code, Codex o Gemini |
+| `politicas/` | `autonomia.md` (qué decide solo, qué me pregunta, qué nunca) y `codigo.md` (cómo se escribe código en este proyecto, derivado del código existente) |
+| `.claude/skills/` | Procedimientos reutilizables, uno por tipo de trabajo: `entorno`, `analisis`, `depurar`, `desarrollar`, `revisar`, `decidir`, `informe` (informes visuales para Confluence), `bitacora`, `entregar`, `defensa`. Codex los lee por `.agents/skills` |
+| `conocimiento/` | Lo que sabe del proyecto: `arquitectura.md` (análisis completo del sistema: stack, infra, capas, datos, front, riesgos), `prueba.md` (enunciado y trampas) y `tareas/` (datos de cada tarea y del setup) |
 | `datos/bitacora-ia.md` | **Bitácora de IA viva** (se consolida en `SOLUCION.md` del repo de la prueba) |
 | `datos/decisiones.md` | Las decisiones que tomé yo, con su motivo |
 | `eval/casos.yaml` | Casos con los que se evalúa al agente, escritos antes de que trabaje |
-| `herramientas/` | `setup-local.sh` (levanta el proyecto según el README) y `git-personal.sh` (git/PR con mi cuenta personal), con sus pruebas en `eval/pruebas/` |
+| `herramientas/` | `setup-local.sh` (levanta el proyecto según el README), `git-personal.sh` (git/PR con mi cuenta personal), `confluence.py` + `render-confluence.py` (publican documentación en mi Confluence personal), con sus pruebas en `eval/pruebas/` |
+| `salidas/` | Lo que produce el agente para publicar, p. ej. `salidas/confluence/` (análisis en Markdown y su HTML para Confluence) |
 | `STATE.md` | En qué estado está el trabajo y qué sigue |
+
+La separación es deliberada: las **skills** dicen cómo se trabaja y servirían en cualquier
+proyecto Laravel; **conocimiento** dice qué es este proyecto; **políticas** fijan los límites.
 
 El repo de la prueba se clona dentro de esta carpeta (`prueba-lexcore-edwin-mogollon/`) y no
 se versiona acá.

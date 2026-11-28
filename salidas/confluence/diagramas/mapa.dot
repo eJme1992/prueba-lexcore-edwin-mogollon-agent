@@ -1,0 +1,11 @@
+digraph mapa { rankdir=TB; nodesep=0.5; ranksep=0.55; bgcolor=white; node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=12 margin="0.2,0.12"]; edge [fontname="DejaVu Sans" fontsize=10 color="#6B778C"];
+ a [label="1. Análisis\n(técnico + tarea)\n✔ hecho" fillcolor="#E3FCEF" color="#00875A"];
+ d [label="2. Decisiones de Jose\n✔ PHP · ◆ D1–D8 · ◆ Tarea 3\nestamos acá" fillcolor="#EAE6FF" color="#6554C0" penwidth=2.5];
+ e [label="3. Entorno\nDocker PHP 8.4 · suite en verde\n✔ hecho" fillcolor="#E3FCEF" color="#00875A"];
+ t [label="4. Tareas 1 · 2 · 3\ntest primero" fillcolor="#DEEBFF" color="#0052CC"];
+ s [label="5. SOLUCION.md\n+ bitácora de IA" fillcolor="#DEEBFF" color="#0052CC"];
+ p [label="6. Un único push\n+ PR (con OK de Jose)" fillcolor="#DEEBFF" color="#0052CC"];
+ v [label="7. Defensa en vivo\n90 min" fillcolor="#DEEBFF" color="#0052CC"];
+ {rank=same; a; d; e} {rank=same; t; s} {rank=same; p; v}
+ a -> d -> e; e -> t; t -> s; s -> p; p -> v;
+}

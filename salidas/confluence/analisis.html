@@ -1,0 +1,135 @@
+<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">Qué es esta documentación</ac:parameter><ac:rich-text-body><p>El análisis que se hizo <strong>antes de escribir una línea de código</strong> de la prueba técnica de
+LexCore (Laravel 13 + Vue). Lo preparó el agente <strong>testLaboral</strong> (Claude Code) y lo revisó
+y decidió Jose. Sirve para entender el sistema recibido y qué pide la prueba, y deja a la
+vista las decisiones que faltan.</p></ac:rich-text-body></ac:structured-macro>
+<h2>Cómo leer estas páginas</h2>
+<table>
+<thead>
+<tr>
+<th>Ícono</th>
+<th>Significa</th>
+<th></th>
+<th>Etiqueta</th>
+<th>Significa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>✅</td>
+<td>funciona / hecho</td>
+<td></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro></td>
+<td>leído en el código o ejecutado</td>
+</tr>
+<tr>
+<td>⚠️</td>
+<td>riesgo o trampa</td>
+<td></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Yellow</ac:parameter><ac:parameter ac:name="title">LIKELY</ac:parameter></ac:structured-macro></td>
+<td>muy probable, sin verificar</td>
+</tr>
+<tr>
+<td>🔴</td>
+<td>bug</td>
+<td></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Blue</ac:parameter><ac:parameter ac:name="title">ASSUMPTION</ac:parameter></ac:structured-macro></td>
+<td>supuesto nuestro</td>
+</tr>
+<tr>
+<td>🧩</td>
+<td>decisión pendiente</td>
+<td></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+<td>lo decide Jose</td>
+</tr>
+<tr>
+<td>🧪</td>
+<td>test</td>
+<td></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro></td>
+<td>ya decidido</td>
+</tr>
+<tr>
+<td>🔒</td>
+<td>seguridad</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Cada sección abre con un dibujo o una tabla y un resumen corto. El detalle técnico para
+seniors está en los bloques desplegables <strong>"Para seniors"</strong>. Los términos técnicos enlazan al
+glosario al pie de cada página.</p>
+<h2>El camino completo</h2>
+<ac:image ac:align="center" ac:width="860" ac:alt="Mapa del proceso, de análisis a defensa"><ri:attachment ri:filename="mapa.png" /></ac:image>
+<p>La prueba se resuelve en siete pasos. <strong>El análisis (1) y el entorno (3) están hechos</strong>; ahora
+faltan las decisiones de negocio (2), que se toman antes de programar porque cambian qué se
+construye y cómo se prueba.</p>
+<h2>Las dos partes del análisis</h2>
+<table>
+<thead>
+<tr>
+<th>Página</th>
+<th>Responde</th>
+<th>Para quién</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🛠️ <ac:link><ri:page ri:content-title="Análisis técnico del repo" /><ac:plain-text-link-body><![CDATA[Análisis técnico del repo]]></ac:plain-text-link-body></ac:link></td>
+<td>¿Qué sistema nos dieron? Stack, entorno, capas, datos, frontend y 12 riesgos</td>
+<td>quien vaya a tocar el código</td>
+</tr>
+<tr>
+<td>📋 <ac:link><ri:page ri:content-title="Análisis de la tarea" /><ac:plain-text-link-body><![CDATA[Análisis de la tarea]]></ac:plain-text-link-body></ac:link></td>
+<td>¿Qué pide la prueba? Las 3 tareas, sus trampas y las decisiones pendientes</td>
+<td>quien vaya a resolver o evaluar la prueba</td>
+</tr>
+</tbody>
+</table>
+<h2>Estado al 27/11/2026 (actualizado)</h2>
+<table>
+<thead>
+<tr>
+<th>Frente</th>
+<th>Estado</th>
+<th>Nota</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Análisis técnico y de la tarea</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+<td>estas páginas</td>
+</tr>
+<tr>
+<td>Proyecto corriendo en local</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+<td>en Docker con PHP 8.4.28, sin tocar el lock</td>
+</tr>
+<tr>
+<td>Tarea 1 · bug de ingresos</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Grey</ac:parameter><ac:parameter ac:name="title">TODO</ac:parameter></ac:structured-macro></td>
+<td>causa confirmada ejecutando (150.000), sin corregir</td>
+</tr>
+<tr>
+<td>Tarea 2 · cobertura</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+<td>8 decisiones de negocio (D1–D8)</td>
+</tr>
+<tr>
+<td>Tarea 3 · pregunta de criterio</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+<td>la opción la elige Jose</td>
+</tr>
+</tbody>
+</table>
+<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">Lo que falta decidir</ac:parameter><ac:rich-text-body><p>Las decisiones D1–D8 de la Tarea 2 y la opción de la Tarea 3 son de Jose: el análisis las
+prepara con opciones y consecuencias, pero no las toma. Detalle en
+<ac:link><ri:page ri:content-title="Análisis de la tarea" /><ac:plain-text-link-body><![CDATA[Análisis de la tarea]]></ac:plain-text-link-body></ac:link>.</p></ac:rich-text-body></ac:structured-macro>
+<h2>Links</h2>
+<ul>
+<li>Repo de la prueba: https://github.com/pjvgit/prueba-lexcore-edwin-mogollon</li>
+<li>Repo del agente (reglas, skills, bitácora de IA): https://github.com/eJme1992/prueba-lexcore-edwin-mogollon-agent</li>
+</ul>

@@ -1,4 +1,6 @@
 {
- "credenciales": [],
- "fuente": "sin credenciales propias: el token de GitHub personal vive en el keyring de gh (SPEC E1)"
+  "credenciales": [
+    "credenciales.local.md"
+  ],
+  "fuente": "credenciales.local.md (local, ignorado por git): credenciales de herramientas de Jose. El token de GitHub personal sigue en el keyring de gh (SPEC E1)."
 }

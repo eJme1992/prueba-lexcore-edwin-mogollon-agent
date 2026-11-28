@@ -1,0 +1,15 @@
+digraph t2 { rankdir=TB; nodesep=0.4; node [fontname="DejaVu Sans" fontsize=11 style=filled]; edge [fontname="DejaVu Sans" fontsize=10 color="#6B778C"];
+ inicio [shape=box style="rounded,filled" label="Usuario" fillcolor="#DEEBFF" color="#0052CC"];
+ tiene [shape=diamond label="¿Tiene planes?" fillcolor="#F4F5F7" color="#97A0AF"];
+ reciente [shape=box style="rounded,filled" label="Tomar el plan MÁS RECIENTE\n◆ D1: ¿por created_at, id o expires_at?\n◆ D2: el seeder pierde created_at" fillcolor="#EAE6FF" color="#6554C0"];
+ pagado [shape=diamond label="¿Pagado?\n◆ D7" fillcolor="#EAE6FF" color="#6554C0"];
+ vigente [shape=diamond label="¿Hoy ≤ fin del día\nde expires_at?\n◆ D3: ¿en qué zona horaria?" fillcolor="#EAE6FF" color="#6554C0"];
+ pronto [shape=diamond label="¿Vence en\n7 días o menos?\n◆ D6: ¿incluye el día 7?" fillcolor="#EAE6FF" color="#6554C0"];
+ sin [shape=box style="rounded,filled" label="◆ D4: ¿expired, none o 404?" fillcolor="#EAE6FF" color="#6554C0"];
+ act [shape=box style="rounded,filled" label="active ✔" fillcolor="#E3FCEF" color="#00875A"];
+ soon [shape=box style="rounded,filled" label="expiring_soon ⚠" fillcolor="#FFF0B3" color="#FF991F"];
+ exp [shape=box style="rounded,filled" label="expired ✘" fillcolor="#FFEBE6" color="#DE350B"];
+ inicio -> tiene; tiene -> sin [label="no"]; tiene -> reciente [label="sí"]; reciente -> pagado;
+ pagado -> exp [label="no"]; pagado -> vigente [label="sí"]; vigente -> exp [label="no"]; vigente -> pronto [label="sí"];
+ pronto -> soon [label="sí"]; pronto -> act [label="no"];
+}

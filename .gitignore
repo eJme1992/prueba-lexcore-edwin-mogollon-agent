@@ -2,3 +2,6 @@
 /prueba-lexcore-edwin-mogollon/
 .DS_Store
 .permisos-respaldo/
+# Credenciales de herramientas en texto plano: solo locales, nunca al repo público.
+/credenciales.local.md
+__pycache__/

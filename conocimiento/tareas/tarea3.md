@@ -1,4 +1,7 @@
-# Flujo · Tarea 3 (pregunta de criterio)
+# Tarea 3 · pregunta de criterio
+
+Método: skill `decidir`. Enunciado: `PREGUNTA_CRITERIO.md` del repo de la prueba y
+`conocimiento/prueba.md` §Tarea 3. Límite: una cuartilla, sin código.
 
 1. Prepará para Jose una tabla A/B/C/D: qué hace bien, qué se rompe primero con 500.000
    usuarios (memoria, tiempo de ejecución, rate limit del proveedor, reintentos, doble envío,

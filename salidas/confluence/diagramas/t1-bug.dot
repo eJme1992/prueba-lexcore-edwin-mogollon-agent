@@ -1,0 +1,10 @@
+digraph t1 { rankdir=LR; nodesep=0.3; node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=11]; edge [fontname="DejaVu Sans" fontsize=10 color="#6B778C"];
+ subgraph cluster_p { label="Pagos del seeder" fontname="DejaVu Sans" style="rounded,dashed" color="#97A0AF";
+  ana [label="Ana  50.000 ✓" fillcolor="#E3FCEF" color="#00875A"]; luis [label="Luis  70.000 ✓" fillcolor="#E3FCEF" color="#00875A"]; carla [label="Carla  30.000\ncancelado (deleted_at)" fillcolor="#FFEBE6" color="#DE350B"]; }
+ sum [label="sumPayments()\nDB::table('payments')\nNO filtra cancelados" fillcolor="#FFEBE6" color="#DE350B" penwidth=2];
+ ana -> sum; luis -> sum; carla -> sum [color="#DE350B"];
+ dash [label="Dashboard\nmuestra 150.000\ndebería: 120.000 (neto)" fillcolor="#FFEBE6" color="#DE350B"];
+ job [label="Estado de cuenta (job)\n150.000 = bruto\ncorrecto según CONT-201" fillcolor="#E3FCEF" color="#00875A"];
+ sum -> dash [label="✘ bug SOP-114"]; sum -> job [label="✔ pide el bruto"];
+ trampa [shape=note label="Trampa: filtrar cancelados acá\narregla el dashboard\ny rompe a contabilidad" fillcolor="#FFF0B3" color="#FF991F"]; trampa -> sum [style=dashed arrowhead=none];
+}

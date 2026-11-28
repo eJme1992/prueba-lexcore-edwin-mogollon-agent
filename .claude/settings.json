@@ -1,22 +1,59 @@
 {
   "permissions": {
     "allow": [
-      "Bash(php:*)", "Bash(composer install:*)", "Bash(composer dump-autoload:*)",
-      "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git add:*)", "Bash(git commit:*)",
-      "Bash(git checkout:*)", "Bash(git switch:*)", "Bash(git branch:*)", "Bash(git show:*)", "Bash(git stash:*)",
-      "Bash(curl -s http://127.0.0.1:*)", "Bash(curl -s http://localhost:*)",
-      "Bash(herramientas/setup-local.sh:*)", "Bash(herramientas/git-personal.sh configurar:*)",
-      "Bash(herramientas/git-personal.sh verificar:*)", "Bash(eval/pruebas/test-herramientas.sh:*)",
-      "Edit(prueba-lexcore-edwin-mogollon/**)", "Write(prueba-lexcore-edwin-mogollon/**)",
-      "Edit(datos/**)", "Write(datos/**)", "Edit(salidas/**)", "Write(salidas/**)", "Edit(STATE.md)"
+      "Bash(php:*)",
+      "Bash(composer install:*)",
+      "Bash(composer dump-autoload:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git checkout:*)",
+      "Bash(git switch:*)",
+      "Bash(git branch:*)",
+      "Bash(git show:*)",
+      "Bash(git stash:*)",
+      "Bash(curl -s http://127.0.0.1:*)",
+      "Bash(curl -s http://localhost:*)",
+      "Bash(herramientas/setup-local.sh:*)",
+      "Bash(herramientas/git-personal.sh configurar:*)",
+      "Bash(herramientas/git-personal.sh verificar:*)",
+      "Bash(eval/pruebas/test-herramientas.sh:*)",
+      "Edit(prueba-lexcore-edwin-mogollon/**)",
+      "Write(prueba-lexcore-edwin-mogollon/**)",
+      "Edit(datos/**)",
+      "Write(datos/**)",
+      "Edit(salidas/**)",
+      "Write(salidas/**)",
+      "Edit(STATE.md)"
     ],
     "ask": [
-      "Bash(herramientas/git-personal.sh push:*)", "Bash(herramientas/git-personal.sh pr:*)",
-      "Bash(git push:*)", "Bash(gh pr create:*)", "Bash(composer update:*)", "Bash(composer require:*)"
+      "Bash(herramientas/git-personal.sh push:*)",
+      "Bash(herramientas/git-personal.sh pr:*)",
+      "Bash(git push:*)",
+      "Bash(gh pr create:*)",
+      "Bash(composer require:*)",
+      "Edit(AGENT.md)",
+      "Write(AGENT.md)",
+      "Edit(politicas/**)",
+      "Write(politicas/**)",
+      "Edit(.claude/**)",
+      "Write(.claude/**)",
+      "Edit(herramientas/**)",
+      "Write(herramientas/**)",
+      "Edit(.githooks/**)",
+      "Write(.githooks/**)"
     ],
     "deny": [
-      "Bash(git push --force:*)", "Bash(git push -f:*)", "Bash(git push origin main:*)",
-      "Bash(gh pr merge:*)", "Bash(git merge:*)", "Bash(gh auth switch:*)"
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push origin main:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(git merge:*)",
+      "Bash(gh auth switch:*)",
+      "Bash(composer update:*)",
+      "Bash(composer install --ignore-platform-reqs:*)"
     ]
   }
 }

@@ -1,0 +1,12 @@
+digraph capas { rankdir=LR; nodesep=0.35; ranksep=0.6; node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=11 fillcolor="#DEEBFF" color="#0052CC"]; edge [fontname="DejaVu Sans" fontsize=9 color="#6B778C"];
+ subgraph cluster_e { label="Entradas" fontname="DejaVu Sans" fontsize=11 style="rounded,dashed" color="#97A0AF";
+  vue [label="CoverageBadge.vue\n(sin montar, Vue no instalado)" fillcolor="#F4F5F7" color="#97A0AF"];
+  http [label="Cliente HTTP\n(dashboard, soporte)"]; job [label="GenerateMonthlyStatementJob\n(cola · CONT-201: bruto)"]; cmd [label="artisan coverage:resend\n(soporte)"]; }
+ rutas [label="routes/api.php\nGET /api/dashboard/revenue\nGET /api/users/{user}/coverage"];
+ dc [label="DashboardController\n::revenue"]; cc [label="CoverageController\n::status  · TODO" fillcolor="#F4F5F7" color="#97A0AF"];
+ ds [label="DashboardService\n::sumPayments()\nDB::table → ignora SoftDeletes" fillcolor="#FFEBE6" color="#DE350B"];
+ cs [label="CoverageService\nisCoverageActive · currentExpiration\nTODO" fillcolor="#F4F5F7" color="#97A0AF"];
+ m [label="Modelos Eloquent\nUser · Payment (SoftDeletes) · Coverage"]; db [label="SQLite\ndatabase.sqlite" shape=cylinder];
+ vue -> rutas [style=dashed label="fetch"]; http -> rutas; rutas -> dc; rutas -> cc; dc -> ds; cc -> cs; job -> ds [color="#DE350B" penwidth=1.6 label="mismo método"]; cmd -> cs;
+ ds -> db [label="query builder"]; cs -> m; m -> db;
+}

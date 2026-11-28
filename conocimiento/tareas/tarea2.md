@@ -1,8 +1,10 @@
-# Flujo · Tarea 2 (cobertura)
+# Tarea 2 · cobertura — decisiones y casos
+
+Método: skills `decidir` y `desarrollar`. Trampas: `conocimiento/prueba.md` §Tarea 2 y
+`conocimiento/arquitectura.md` R6–R10.
 
 ## 1. Decisiones (las toma Jose, antes de implementar)
-Presentá cada una con las opciones, la consecuencia y tu recomendación. Registrá la respuesta
-en `datos/decisiones.md`.
+Se presentan con la skill `decidir`; la respuesta va a `datos/decisiones.md`.
 | # | Ambigüedad | Opciones |
 |---|---|---|
 | D1 | "plan más reciente" | por `created_at` (+ desempate por `id`) · por `id` · por `expires_at` |
@@ -26,7 +28,8 @@ en `datos/decisiones.md`.
   parseada con `new Date()` se interpreta en UTC y puede mostrarse un día antes).
 - `CoverageTest.php`: con `Carbon::setTestNow()`: vence hoy (activo), venció ayer, a 7 y a 8
   días, 23:59:59 vs 00:00 del día siguiente, impago más reciente, sin planes, varios planes,
-  endpoint (formato y 404 de usuario inexistente).
+  endpoint (formato y 404 de usuario inexistente). Crear usuarios con `User::create`:
+  `User` no usa `HasFactory` y la factory usa columnas que no existen (R8, ejecutado).
 
 ## 3. SOLUCION.md §Tarea 2
 Cada decisión D1–D8 con: qué se eligió, alternativas y por qué. Es parte de la evaluación.
