@@ -1,0 +1,444 @@
+<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">📌 Resumen ejecutivo</ac:parameter><ac:rich-text-body><table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Resumen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Qué se construye</strong></td>
+<td>El estatus de cobertura de un cliente: la regla en el back, el endpoint que la expone y el badge que la muestra.</td>
+</tr>
+<tr>
+<td><strong>Cómo</strong></td>
+<td>Con la misma arquitectura de la Tarea 1: un <strong><ac:link ac:anchor="g-repo"><ac:plain-text-link-body><![CDATA[repositorio]]></ac:plain-text-link-body></ac:link></strong> detrás de una interfaz e <strong><ac:link ac:anchor="g-di"><ac:plain-text-link-body><![CDATA[inyección de dependencias]]></ac:plain-text-link-body></ac:link></strong>. La regla vive en un solo lugar: <code>CoverageService</code>.</td>
+</tr>
+<tr>
+<td><strong>Qué no se hace</strong></td>
+<td>No se usa Strategy: hay <strong>una sola regla</strong> de cobertura, y una estrategia sería una abstracción innecesaria.</td>
+</tr>
+<tr>
+<td><strong>Base</strong></td>
+<td>Las ocho decisiones de negocio (D1–D8) ya tomadas: <ac:link><ri:page ri:content-title="Tarea 2 · Investigación de decisiones de negocio" /><ac:plain-text-link-body><![CDATA[investigación]]></ac:plain-text-link-body></ac:link> y <ac:link><ri:page ri:content-title="Análisis de la tarea" /><ac:plain-text-link-body><![CDATA[regla decidida]]></ac:plain-text-link-body></ac:link>.</td>
+</tr>
+<tr>
+<td><strong>Estado</strong></td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro> <strong>Diseño aprobado por Jose; la implementación espera su indicación.</strong></td>
+</tr>
+</tbody>
+</table></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="toc"><ac:parameter ac:name="maxLevel">2</ac:parameter></ac:structured-macro>
+<p><strong>Cómo leer los diagramas:</strong> verde = archivo <strong>nuevo</strong> · azul = se <strong>implementa o modifica</strong> ·
+gris = <strong>sin cambios</strong>. ◆ y "D1…D8" remiten a las decisiones de negocio.</p>
+<h2>1. Por qué esta arquitectura</h2>
+<table>
+<thead>
+<tr>
+<th>Criterio</th>
+<th>Cómo lo cumple el diseño</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Coherente con la Tarea 1</td>
+<td><code>ICoverageRepository</code> + <code>CoverageRepository</code>, registrados en <code>AppServiceProvider</code>, igual que <code>IPaymentRepository</code></td>
+</tr>
+<tr>
+<td>Convenciones del proyecto</td>
+<td>controller fino; la lógica en un service; respuesta JSON plana en <code>snake_case</code>; tests Feature con PHPUnit</td>
+</tr>
+<tr>
+<td>Una regla, un lugar</td>
+<td><code>CoverageService::summarize()</code> calcula todo; los otros métodos y el comando de soporte la reutilizan</td>
+</tr>
+<tr>
+<td>Sin abstracciones de más</td>
+<td><strong>sin Strategy</strong>: no hay dos consumidores con reglas distintas, como sí pasaba en la Tarea 1 con neto y bruto</td>
+</tr>
+<tr>
+<td>Sin literales repetidos</td>
+<td>los estados existen en <strong>un solo archivo</strong> en el back (el enum) y en <strong>un solo archivo</strong> en el front</td>
+</tr>
+<tr>
+<td>Una consulta por pedido</td>
+<td><code>summarize()</code> trae el plan más reciente una vez y de ahí salen el estado, <code>expires_at</code> y <code>contracted_at</code></td>
+</tr>
+</tbody>
+</table>
+<h2>2. Árbol de componentes</h2>
+<ac:image ac:align="center" ac:width="860" ac:alt="Árbol de componentes de la Tarea 2"><ri:attachment ri:filename="t2-arbol-componentes.png" /></ac:image>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Archivo</th>
+<th>Tipo</th>
+<th>Responsabilidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🟢</td>
+<td><code>app/Enums/CoverageStatus.php</code></td>
+<td>nuevo</td>
+<td><ac:link ac:anchor="g-enum"><ac:plain-text-link-body><![CDATA[enum]]></ac:plain-text-link-body></ac:link> con los tres estados (<code>active</code>, <code>expiring_soon</code>, <code>expired</code>); <strong>único lugar</strong> donde se escriben en el back</td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>app/Services/CoverageSummary.php</code></td>
+<td>nuevo</td>
+<td><ac:link ac:anchor="g-dto"><ac:plain-text-link-body><![CDATA[objeto de solo lectura]]></ac:plain-text-link-body></ac:link>: <code>status</code>, <code>expiresAt</code>, <code>contractedAt</code></td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>app/Repositories/ICoverageRepository.php</code></td>
+<td>nuevo</td>
+<td>contrato: "dame el plan más reciente de este usuario" (D1)</td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>app/Repositories/CoverageRepository.php</code></td>
+<td>nuevo</td>
+<td>la consulta, con los scopes del modelo</td>
+</tr>
+<tr>
+<td>🔵</td>
+<td><code>app/Models/Coverage.php</code></td>
+<td>modificado</td>
+<td><ac:link ac:anchor="g-scope"><ac:plain-text-link-body><![CDATA[scopes]]></ac:plain-text-link-body></ac:link> <code>forUser()</code> y <code>latestFirst()</code> y relación <code>user()</code></td>
+</tr>
+<tr>
+<td>🔵</td>
+<td><code>app/Services/CoverageService.php</code></td>
+<td>se implementa</td>
+<td>la regla de cobertura (D3, D5, D6, D7)</td>
+</tr>
+<tr>
+<td>🔵</td>
+<td><code>app/Http/Controllers/CoverageController.php</code></td>
+<td>se implementa</td>
+<td>responde <code>{status, expires_at, contracted_at}</code></td>
+</tr>
+<tr>
+<td>🔵</td>
+<td><code>config/app.php</code></td>
+<td>modificado</td>
+<td><code>business_timezone</code> = <code>America/Mexico_City</code> (D3); <code>app.timezone</code> sigue en UTC</td>
+</tr>
+<tr>
+<td>🔵</td>
+<td><code>app/Providers/AppServiceProvider.php</code></td>
+<td>modificado</td>
+<td>binding <code>ICoverageRepository</code> → <code>CoverageRepository</code></td>
+</tr>
+<tr>
+<td>🟢</td>
+<td><code>resources/js/constants/coverage.js</code></td>
+<td>nuevo</td>
+<td>estados, eventos y URL del endpoint para el front</td>
+</tr>
+<tr>
+<td>🔵</td>
+<td><code>resources/js/components/CoverageBadge.vue</code></td>
+<td>se completa</td>
+<td>los 5 estados y el botón Contratar / Renovar (D4)</td>
+</tr>
+<tr>
+<td>⚪</td>
+<td><code>routes/api.php</code> · <code>ResendCoverageNotice</code></td>
+<td>sin cambios</td>
+<td>la ruta ya existe; el comando toma la regla nueva por medio del service</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Árbol de métodos</h2>
+<ac:image ac:align="center" ac:width="860" ac:alt="Árbol de métodos: quién llama a quién"><ri:attachment ri:filename="t2-arbol-metodos.png" /></ac:image>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Qué hace</th>
+<th>Decisión</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CoverageController::status(User, CoverageService)</code></td>
+<td>llama a <code>summarize()</code> y arma el JSON; si el usuario no existe, Laravel responde <code>404</code> antes de llegar acá (<ac:link ac:anchor="g-binding"><ac:plain-text-link-body><![CDATA[route model binding]]></ac:plain-text-link-body></ac:link>)</td>
+<td>D4</td>
+</tr>
+<tr>
+<td><code>CoverageService::summarize(User): CoverageSummary</code></td>
+<td><strong>el corazón</strong>: busca el plan más reciente y calcula estado y fechas</td>
+<td>D3 · D5 · D6 · D7</td>
+</tr>
+<tr>
+<td><code>CoverageService::isCoverageActive(User): bool</code></td>
+<td><code>true</code> si el estado no es <code>Expired</code>; firma original intacta</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>CoverageService::currentExpiration(User): ?string</code></td>
+<td>la fecha vigente o <code>null</code>; firma original intacta</td>
+<td>D5</td>
+</tr>
+<tr>
+<td><code>CoverageService::today()</code> (privado)</td>
+<td>"hoy" en la zona del negocio, leída de la configuración</td>
+<td>D3</td>
+</tr>
+<tr>
+<td><code>CoverageService::EXPIRING_SOON_DAYS = 7</code></td>
+<td>la ventana de aviso, con nombre y en un solo lugar</td>
+<td>D6</td>
+</tr>
+<tr>
+<td><code>ICoverageRepository::latestForUser(int): ?Coverage</code></td>
+<td>el plan más reciente o <code>null</code> si no tiene</td>
+<td>D1</td>
+</tr>
+<tr>
+<td><code>Coverage::scopeForUser</code> · <code>scopeLatestFirst</code></td>
+<td>filtros reutilizables: por usuario; <code>created_at</code> desc y desempate por <code>id</code></td>
+<td>D1</td>
+</tr>
+</tbody>
+</table>
+<h3>Cómo calcula <code>summarize()</code></h3>
+<ac:image ac:align="center" ac:width="860" ac:alt="Regla de cobertura con las decisiones tomadas"><ri:attachment ri:filename="t2-regla-decidida.png" /></ac:image>
+<ol>
+<li>Pide al repositorio el plan más reciente. <strong>Sin planes</strong> → <code>Expired</code>, <code>expiresAt: null</code>,
+   <code>contractedAt: null</code> (el front mostrará <strong>Contratar</strong>).</li>
+<li><code>contractedAt</code> = <code>created_at</code> de ese plan, convertido a la Hora del Centro (D4).</li>
+<li><strong>Impago</strong> → <code>Expired</code> (D7, regla literal).</li>
+<li>Compara <strong>fechas, no horas</strong>: "hoy" en <code>America/Mexico_City</code> contra <code>expires_at</code>. Un plan que
+   vence hoy sigue vigente hasta las 23:59:59 (D3).</li>
+<li>Faltan de <strong>0 a 7</strong> <ac:link ac:anchor="g-naturales"><ac:plain-text-link-body><![CDATA[días naturales]]></ac:plain-text-link-body></ac:link> → <code>ExpiringSoon</code>; <strong>8 o más</strong> → <code>Active</code>. En ambos casos
+   <code>expiresAt</code> lleva la fecha; vencido, <code>null</code> (D5, D6).</li>
+</ol>
+<h2>4. Contrato del endpoint</h2>
+<p><code>GET /api/users/{user}/coverage</code> → <code>200</code></p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>status</code></td>
+<td><code>active</code> · <code>expiring_soon</code> · <code>expired</code></td>
+<td>el estado de la cobertura</td>
+</tr>
+<tr>
+<td><code>expires_at</code></td>
+<td><code>YYYY-MM-DD</code> o <code>null</code></td>
+<td>fecha de vencimiento <strong>vigente</strong> (D5)</td>
+</tr>
+<tr>
+<td><code>contracted_at</code></td>
+<td><code>YYYY-MM-DD</code> o <code>null</code></td>
+<td>fecha de contratación del plan más reciente; <code>null</code> = nunca contrató (D4)</td>
+</tr>
+</tbody>
+</table>
+<p>Usuario inexistente → <code>404</code>, generado por Laravel. El formato sugerido por el enunciado se amplía
+con <code>contracted_at</code>; la justificación va en <code>SOLUCION.md</code>.</p>
+<h2>5. Constantes: sin literales repetidos</h2>
+<ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Decisión de Jose</ac:parameter><ac:rich-text-body><p>"En el código no debe haber literales innecesarios." Los estados se escriben <strong>una sola vez</strong> en
+el back y <strong>una sola vez</strong> en el front.</p></ac:rich-text-body></ac:structured-macro>
+<table>
+<thead>
+<tr>
+<th>Lado</th>
+<th>Archivo</th>
+<th>Contenido</th>
+<th>Cómo se usa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Back</td>
+<td><code>app/Enums/CoverageStatus.php</code></td>
+<td><code>Active = 'active'</code>, <code>ExpiringSoon = 'expiring_soon'</code>, <code>Expired = 'expired'</code></td>
+<td><code>CoverageStatus::Expired</code> en el código; <code>-&gt;value</code> solo al armar el JSON</td>
+</tr>
+<tr>
+<td>Front</td>
+<td><code>resources/js/constants/coverage.js</code></td>
+<td><code>COVERAGE_STATUS</code>, <code>COVERAGE_EVENTS</code> (<code>contract</code>, <code>renew</code>), <code>coverageUrl(userId)</code></td>
+<td>el badge importa las constantes; no compara contra textos sueltos</td>
+</tr>
+</tbody>
+</table>
+<p>Los tests también usan <code>CoverageStatus::X</code> para armar lo esperado, así que si un valor cambia, cambia
+en un solo lugar.</p>
+<h2>6. Front: el badge</h2>
+<ac:image ac:align="center" ac:width="860" ac:alt="Front: constantes y CoverageBadge.vue"><ri:attachment ri:filename="t2-arbol-front.png" /></ac:image>
+<table>
+<thead>
+<tr>
+<th>Estado</th>
+<th>Lo que se ve</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cargando</td>
+<td>«Cargando...»</td>
+<td>—</td>
+</tr>
+<tr>
+<td>error (red o respuesta no OK)</td>
+<td>mensaje de error</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>active</code></td>
+<td>badge verde «Cobertura activa hasta {fecha}»</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>expiring_soon</code></td>
+<td>badge ámbar «Tu cobertura vence el {fecha}»</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>expired</code> sin <code>contracted_at</code></td>
+<td>badge rojo «Cobertura vencida»</td>
+<td>botón <strong>Contratar</strong> → evento <code>contract</code></td>
+</tr>
+<tr>
+<td><code>expired</code> con <code>contracted_at</code></td>
+<td>badge rojo «Cobertura vencida»</td>
+<td>botón <strong>Renovar</strong> → evento <code>renew</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><ac:link ac:anchor="g-options"><ac:plain-text-link-body><![CDATA[Options API]]></ac:plain-text-link-body></ac:link></strong>, como el esqueleto existente.</li>
+<li><code>loading</code> empieza en <code>true</code> y cambia recién cuando termina el pedido (el esqueleto lo apagaba sin pedir nada).</li>
+<li><strong>Fechas:</strong> <code>YYYY-MM-DD</code> se formatea <strong>sin</strong> <code>new Date(texto)</code>, que lo interpreta en UTC y en México mostraría un día menos.</li>
+<li><strong>El botón emite un <ac:link ac:anchor="g-emit"><ac:plain-text-link-body><![CDATA[evento]]></ac:plain-text-link-body></ac:link>:</strong> la pantalla que use el badge decide adónde llevar al cliente.</li>
+</ul>
+<h2>7. Pruebas</h2>
+<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">Primero en rojo</ac:parameter><ac:rich-text-body><p>Los tests se escriben <strong>antes</strong> de implementar y deben fallar; después se implementa hasta
+ponerlos en verde. Reloj controlado con <code>Carbon::setTestNow</code> y usuarios con <code>User::create</code>.</p></ac:rich-text-body></ac:structured-macro>
+<table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Tipo</th>
+<th>Casos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CoverageRepositoryTest</code></td>
+<td>🟢 nuevo</td>
+<td>el más reciente por <code>created_at</code> aunque se haya insertado antes · empate de <code>created_at</code> → <code>id</code> mayor · sin planes → <code>null</code></td>
+</tr>
+<tr>
+<td><code>CoverageTest</code> · regla</td>
+<td>🔵 reemplaza el placeholder</td>
+<td>vence hoy a las 23:59:59 CDMX → <code>expiring_soon</code> · 00:00 del día siguiente → <code>expired</code> · <strong>23:30 CDMX (ya es el día siguiente en UTC) → sigue vigente</strong> · venció ayer → <code>expired</code> · faltan 7 → <code>expiring_soon</code> · faltan 8 → <code>active</code> · último impago con uno anterior pagado vigente → <code>expired</code> · sin planes → <code>expired</code></td>
+</tr>
+<tr>
+<td><code>CoverageTest</code> · métodos</td>
+<td>🔵</td>
+<td><code>currentExpiration()</code> con fecha si está vigente o por vencer y <code>null</code> si vencida, impaga o sin planes · <code>isCoverageActive()</code> coherente con el estado</td>
+</tr>
+<tr>
+<td><code>CoverageTest</code> · endpoint</td>
+<td>🔵</td>
+<td>JSON exacto de cada estado · <code>contracted_at</code> con fecha o <code>null</code> · <code>404</code> para usuario inexistente</td>
+</tr>
+<tr>
+<td><code>CoverageTest</code> · seeder</td>
+<td>🔵</td>
+<td>Ana <code>active</code> · Luis <code>expiring_soon</code> · Carla <code>expired</code> · Pedro <code>expired</code></td>
+</tr>
+<tr>
+<td><code>CoverageTest</code> · comando</td>
+<td>🔵</td>
+<td><code>coverage:resend</code> imprime "vigente (vence: X)" o "vencida (vence: sin registro)"</td>
+</tr>
+</tbody>
+</table>
+<p>Sin cambios: los tests de la Tarea 1 (deben seguir en verde). Sin tests de JavaScript: Vue no está
+instalado y el enunciado evalúa el componente por lectura de código.</p>
+<h2>8. Orden de trabajo</h2>
+<ol>
+<li>Tests en rojo.</li>
+<li>Enum, objeto de resumen, repositorio y scopes.</li>
+<li><code>CoverageService</code>, configuración y binding.</li>
+<li><code>CoverageController</code>.</li>
+<li>Constantes del front y <code>CoverageBadge.vue</code>.</li>
+<li>Pint, autorevisión (comentarios y literales) y <code>SOLUCION.md</code> §Tarea 2 con las decisiones y los
+   riesgos documentados (D7, D8 y la búsqueda de email del comando).</li>
+</ol>
+<h2>9. Decisiones de diseño tomadas</h2>
+<table>
+<thead>
+<tr>
+<th>Decisión</th>
+<th>Elegido</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qué devuelve <code>summarize()</code></td>
+<td>objeto de solo lectura <code>CoverageSummary</code></td>
+<td>una consulta, tipos claros</td>
+</tr>
+<tr>
+<td>Estados</td>
+<td>enum <code>CoverageStatus</code>, que además es el archivo de constantes del back</td>
+<td>lista cerrada; un estado mal escrito falla antes de ejecutar</td>
+</tr>
+<tr>
+<td>Zona horaria</td>
+<td>clave de configuración <code>business_timezone</code></td>
+<td>es un dato de negocio y puede cambiar</td>
+</tr>
+<tr>
+<td>Acción del botón</td>
+<td>emite un evento (<code>contract</code> / <code>renew</code>)</td>
+<td>el enunciado no dice adónde lleva; decide la pantalla que lo usa</td>
+</tr>
+<tr>
+<td>Constantes del front</td>
+<td>archivo <code>resources/js/constants/coverage.js</code></td>
+<td>"en el código no debe haber literales innecesarios"</td>
+</tr>
+</tbody>
+</table>
+<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: detalles finos</ac:parameter><ac:rich-text-body><ul>
+<li><strong>Fechas:</strong> <code>expires_at</code> es <code>date</code> y el cast lo carga a las 00:00 en UTC. Se compara por fecha
+  (<code>toDateString()</code>) contra "hoy" en <code>America/Mexico_City</code>, sin pasar por horas, para no correr el
+  día al convertir zonas. <code>contracted_at</code> sí es un instante: se convierte a la zona del negocio y
+  se toma su fecha.</li>
+<li><strong>Días que faltan:</strong> diferencia en días entre dos fechas a medianoche en la misma zona; la Zona
+  Centro no tiene horario de verano desde 2022, así que no hay días de 23 o 25 horas.</li>
+<li><strong>Compatibilidad:</strong> <code>isCoverageActive()</code> y <code>currentExpiration()</code> mantienen su firma; el comando
+  de soporte no se toca.</li>
+<li><strong>Fuera de alcance, documentado:</strong> autenticación del endpoint (D8) y la búsqueda de email con
+  mayúsculas del comando (riesgo R9 del análisis técnico).</li>
+</ul></ac:rich-text-body></ac:structured-macro>
+<h2>Glosario</h2>
+<ul>
+<li><strong>Enum</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-enum</ac:parameter></ac:structured-macro>: tipo de PHP con una lista cerrada de valores posibles; acá, los tres estados.</li>
+<li><strong>Objeto de solo lectura</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-dto</ac:parameter></ac:structured-macro>: objeto cuyos datos no cambian después de crearse; viaja entre capas sin riesgo de que alguien lo modifique.</li>
+<li><strong>Repositorio</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-repo</ac:parameter></ac:structured-macro>: clase que concentra el acceso a los datos de una entidad detrás de una interfaz.</li>
+<li><strong>Inyección de dependencias</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-di</ac:parameter></ac:structured-macro>: la clase recibe lo que necesita en lugar de crearlo; Laravel lo resuelve con su contenedor.</li>
+<li><strong>Scope</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-scope</ac:parameter></ac:structured-macro>: filtro reutilizable definido en el modelo (por ejemplo, "del usuario X").</li>
+<li><strong>Route model binding</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-binding</ac:parameter></ac:structured-macro>: Laravel convierte el <code>{user}</code> de la URL en el usuario; si no existe, responde 404.</li>
+<li><strong>Options API</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-options</ac:parameter></ac:structured-macro>: forma clásica de escribir componentes Vue con <code>data</code>, <code>computed</code>, <code>methods</code>.</li>
+<li><strong>Evento (emit)</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-emit</ac:parameter></ac:structured-macro>: aviso que un componente Vue le manda a la pantalla que lo contiene.</li>
+<li><strong>Días naturales</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-naturales</ac:parameter></ac:structured-macro>: todos los días del calendario, incluidos fines de semana y feriados.</li>
+</ul>

@@ -294,6 +294,10 @@ México 2026). La matriz completa, el detalle y las fuentes están en una págin
 | usuario sin planes | `{"status":"expired","expires_at":null,"contracted_at":null}` | rojo · Contratar |
 | usuario inexistente | `404` | error |
 
+> [!TIP] 🧩 Diseño de la solución
+> Componentes, métodos, contrato del endpoint, constantes, badge y pruebas:
+> [Tarea 2 · Diseño de la solución](confluence:Tarea 2 · Diseño de la solución).
+
 > [!EXPAND] Para seniors: implementación y tests
 > - Un solo punto en el service resuelve "el plan más reciente" y la comparación de fechas
 >   (`Carbon::today()` / `endOfDay()` según D3), para que endpoint y comando no diverjan.

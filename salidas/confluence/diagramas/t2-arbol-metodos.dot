@@ -1,0 +1,19 @@
+// Tarea 2: arbol de metodos propuesto y quien llama a quien (diseno, aun sin implementar).
+digraph met { rankdir=LR; nodesep=0.3; ranksep=0.7; node [shape=plain fontname="DejaVu Sans" fontsize=10]; edge [fontname="DejaVu Sans" fontsize=9 color="#6B778C"];
+ labelloc=t; label="Tarea 2 · Árbol de métodos: quién llama a quién"; fontname="DejaVu Sans"; fontsize=12;
+ ctl [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#0052CC"><tr><td bgcolor="#0052CC"><font color="white"><b>CoverageController</b></font></td></tr><tr><td align="left" port="status">status(User, CoverageService): JsonResponse</td></tr></table>>];
+ cmd [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#97A0AF"><tr><td bgcolor="#97A0AF"><font color="white"><b>ResendCoverageNotice</b> (sin cambios)</font></td></tr><tr><td align="left" port="h">handle(CoverageService): int</td></tr></table>>];
+ svc [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#0052CC"><tr><td bgcolor="#0052CC"><font color="white"><b>CoverageService</b></font></td></tr><tr><td align="left" port="sum"><b>summarize(User): CoverageSummary</b></td></tr><tr><td align="left" port="act">isCoverageActive(User): bool  → usa summarize(): status ≠ Expired</td></tr><tr><td align="left" port="exp">currentExpiration(User): ?string  → usa summarize(): expiresAt</td></tr><tr><td align="left" port="today">- today(): CarbonImmutable  (D3)</td></tr><tr><td align="left">- const EXPIRING_SOON_DAYS = 7  (D6)</td></tr></table>>];
+ irepo [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#6554C0"><tr><td bgcolor="#6554C0"><font color="white"><b>«interfaz» ICoverageRepository</b></font></td></tr><tr><td align="left" port="l">latestForUser(int): ?Coverage  (D1)</td></tr></table>>];
+ repo [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#00875A"><tr><td bgcolor="#00875A"><font color="white"><b>CoverageRepository</b></font></td></tr><tr><td align="left" port="l">latestForUser(int): ?Coverage</td></tr></table>>];
+ mod [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#0052CC"><tr><td bgcolor="#0052CC"><font color="white"><b>Coverage</b> (modelo)</font></td></tr><tr><td align="left" port="f">scopeForUser(Builder, int)</td></tr><tr><td align="left" port="lf">scopeLatestFirst(Builder)  created_at desc, id desc</td></tr><tr><td align="left">user(): BelongsTo</td></tr></table>>];
+ sumv [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#00875A"><tr><td bgcolor="#00875A"><font color="white"><b>CoverageSummary</b> (solo lectura)</font></td></tr><tr><td align="left">status: CoverageStatus</td></tr><tr><td align="left">expiresAt: ?string  (D5)</td></tr><tr><td align="left">contractedAt: ?string  (D4)</td></tr></table>>];
+ enm [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#00875A"><tr><td bgcolor="#00875A"><font color="white"><b>CoverageStatus</b> (enum)</font></td></tr><tr><td align="left">Active = 'active'</td></tr><tr><td align="left">ExpiringSoon = 'expiring_soon'</td></tr><tr><td align="left">Expired = 'expired'</td></tr></table>>];
+ cfg [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#97A0AF"><tr><td bgcolor="#97A0AF"><font color="white"><b>config/app.php</b></font></td></tr><tr><td align="left">business_timezone</td></tr></table>>];
+ ctl:status -> svc:sum [label="1 consulta"];
+ cmd:h -> svc:act; cmd:h -> svc:exp;
+ svc:sum -> irepo:l; irepo:l -> repo:l [style=dashed arrowhead=empty label="implementa"];
+ repo:l -> mod:f; repo:l -> mod:lf;
+ svc:sum -> sumv [label="crea"]; sumv -> enm [label="usa"];
+ svc:today -> cfg [label="lee"];
+}

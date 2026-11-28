@@ -316,3 +316,18 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   inicial queda intacto como evidencia, con una nota que remite al nuevo.
 - **Resultado:** 23 tests en verde y Pint en verde (el seeder solo sumó un comentario); páginas
   publicadas sin errores.
+
+### #17 · 2026-11-28 · Tarea 2: diseño antes de implementar
+- **Herramienta:** testLaboral (Claude Code, Claude Opus 5.5).
+- **Pedido:** una propuesta de solución para la Tarea 2 coherente con la arquitectura de la Tarea 1,
+  la existente, las decisiones D1–D8 y los criterios del evaluador: componentes, funcionamiento y
+  pruebas.
+- **Sugerencia de la IA:** repositorio con interfaz (como en la Tarea 1) y la regla en un solo
+  service; **sin Strategy**, porque hay una sola regla; un objeto de resumen, un enum de estados,
+  la zona horaria en configuración y un evento en el botón del badge.
+- **Decisiones mías:** aceptados el objeto, la configuración y el evento. Pedí que me explicara el
+  enum; lo acepté con una condición: **sin literales innecesarios** en el código, con un archivo de
+  constantes también en el front. Pedí documentar el plan con árbol de componentes y de métodos
+  antes de tocar código, e interrumpí la implementación: "no implementes hasta que no te indique".
+- **Resultado:** página "Tarea 2 · Diseño de la solución" con tres diagramas nuevos; enlazada desde
+  "Análisis", "Análisis de la tarea" y SOLUCION.md. Sin cambios en el código del proyecto.

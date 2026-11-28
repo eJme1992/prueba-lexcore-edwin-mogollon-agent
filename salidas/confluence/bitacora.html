@@ -130,6 +130,13 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 <td>1 aceptada, 1 error de la IA (había tocado el diagrama viejo)</td>
 <td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
 </tr>
+<tr>
+<td>17</td>
+<td>28/11</td>
+<td>Tarea 2: diseño antes de implementar</td>
+<td>3 aceptadas, enum con condición (sin literales), implementación frenada hasta su indicación</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+</tr>
 </tbody>
 </table>
 <ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Por qué hay tantas entradas antes del código</ac:parameter><ac:rich-text-body><p>Primero quise que el agente manejara herramientas y documentara con claridad: si se puede
@@ -468,4 +475,20 @@ reglas: <code>flujos/bitacora.md</code>. Solo intercambios reales.</p>
   inicial queda intacto como evidencia, con una nota que remite al nuevo.</li>
 <li><strong>Resultado:</strong> 23 tests en verde y Pint en verde (el seeder solo sumó un comentario); páginas
   publicadas sin errores.</li>
+</ul>
+<h3>#17 · 2026-11-28 · Tarea 2: diseño antes de implementar</h3>
+<ul>
+<li><strong>Herramienta:</strong> testLaboral (Claude Code, Claude Opus 5.5).</li>
+<li><strong>Pedido:</strong> una propuesta de solución para la Tarea 2 coherente con la arquitectura de la Tarea 1,
+  la existente, las decisiones D1–D8 y los criterios del evaluador: componentes, funcionamiento y
+  pruebas.</li>
+<li><strong>Sugerencia de la IA:</strong> repositorio con interfaz (como en la Tarea 1) y la regla en un solo
+  service; <strong>sin Strategy</strong>, porque hay una sola regla; un objeto de resumen, un enum de estados,
+  la zona horaria en configuración y un evento en el botón del badge.</li>
+<li><strong>Decisiones mías:</strong> aceptados el objeto, la configuración y el evento. Pedí que me explicara el
+  enum; lo acepté con una condición: <strong>sin literales innecesarios</strong> en el código, con un archivo de
+  constantes también en el front. Pedí documentar el plan con árbol de componentes y de métodos
+  antes de tocar código, e interrumpí la implementación: "no implementes hasta que no te indique".</li>
+<li><strong>Resultado:</strong> página "Tarea 2 · Diseño de la solución" con tres diagramas nuevos; enlazada desde
+  "Análisis", "Análisis de la tarea" y SOLUCION.md. Sin cambios en el código del proyecto.</li>
 </ul>

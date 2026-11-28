@@ -36,6 +36,7 @@ construye y cómo se prueba.
 | 🛠️ [Análisis técnico del repo](confluence:Análisis técnico del repo) | ¿Qué sistema nos dieron? Stack, entorno, capas, datos, frontend y 12 riesgos | quien vaya a tocar el código |
 | 📋 [Análisis de la tarea](confluence:Análisis de la tarea) | ¿Qué pide la prueba? Las 3 tareas, sus trampas y las decisiones pendientes | quien vaya a resolver o evaluar la prueba |
 | 🔎 [Tarea 2 · Investigación de decisiones de negocio](confluence:Tarea 2 · Investigación de decisiones de negocio) | ¿Por qué se decidió cada ambigüedad de la Tarea 2? Otros sistemas, Laravel y marco de México 2026 | quien quiera revisar o cambiar una decisión de negocio |
+| 🧩 [Tarea 2 · Diseño de la solución](confluence:Tarea 2 · Diseño de la solución) | ¿Cómo se construye la Tarea 2? Árbol de componentes, árbol de métodos, contrato, front y pruebas | quien vaya a implementar o revisar el código |
 
 ## Estado al 27/11/2026 (actualizado)
 

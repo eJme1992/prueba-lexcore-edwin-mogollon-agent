@@ -1,0 +1,30 @@
+// Tarea 2: arbol de componentes propuesto (diseno, aun sin implementar).
+digraph comp { rankdir=LR; nodesep=0.18; ranksep=0.5; node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=10]; edge [color="#97A0AF" arrowhead=none];
+ labelloc=t; label="Tarea 2 · Árbol de componentes (verde: nuevo · azul: se implementa o modifica · gris: sin cambios)"; fontname="DejaVu Sans"; fontsize=12;
+ raiz [label="Estatus de cobertura" fillcolor="#FFFFFF" color="#172B4D" penwidth=2];
+ back [label="Back (Laravel)" fillcolor="#F4F5F7" color="#97A0AF"]; front [label="Front (Vue)" fillcolor="#F4F5F7" color="#97A0AF"]; tests [label="Tests (PHPUnit)" fillcolor="#F4F5F7" color="#97A0AF"];
+ raiz -> back; raiz -> front; raiz -> tests;
+ ent [label="Entradas" fillcolor="#F4F5F7" color="#97A0AF"]; dom [label="Dominio" fillcolor="#F4F5F7" color="#97A0AF"]; dat [label="Datos" fillcolor="#F4F5F7" color="#97A0AF"]; conf [label="Configuración" fillcolor="#F4F5F7" color="#97A0AF"];
+ back -> ent; back -> dom; back -> dat; back -> conf;
+ rutas [label="routes/api.php\nGET /api/users/{user}/coverage" fillcolor="#F4F5F7" color="#97A0AF"];
+ ctl [label="CoverageController::status" fillcolor="#DEEBFF" color="#0052CC"];
+ cmd [label="coverage:resend\n(ResendCoverageNotice)" fillcolor="#F4F5F7" color="#97A0AF"];
+ ent -> rutas; ent -> ctl; ent -> cmd;
+ svc [label="CoverageService\n(la regla: D3 · D5 · D6 · D7)" fillcolor="#DEEBFF" color="#0052CC"];
+ sum [label="CoverageSummary\nobjeto de solo lectura" fillcolor="#E3FCEF" color="#00875A"];
+ enm [label="CoverageStatus (enum)\núnico lugar de los estados" fillcolor="#E3FCEF" color="#00875A"];
+ dom -> svc; dom -> sum; dom -> enm;
+ irepo [label="ICoverageRepository\n(D1: el plan más reciente)" fillcolor="#E3FCEF" color="#00875A"];
+ repo [label="CoverageRepository" fillcolor="#E3FCEF" color="#00875A"];
+ mod [label="Coverage (modelo)\n+ scopes forUser · latestFirst\n+ relación user()" fillcolor="#DEEBFF" color="#0052CC"];
+ dat -> irepo; dat -> repo; dat -> mod;
+ cfg [label="config/app.php\nbusiness_timezone = America/Mexico_City (D3)" fillcolor="#DEEBFF" color="#0052CC"];
+ prov [label="AppServiceProvider\nbinding ICoverageRepository → CoverageRepository" fillcolor="#DEEBFF" color="#0052CC"];
+ conf -> cfg; conf -> prov;
+ cst [label="resources/js/constants/coverage.js\nestados · eventos · URL del endpoint" fillcolor="#E3FCEF" color="#00875A"];
+ badge [label="CoverageBadge.vue\n5 estados · Contratar / Renovar (D4)" fillcolor="#DEEBFF" color="#0052CC"];
+ front -> cst; front -> badge;
+ tr [label="CoverageRepositoryTest\n(D1)" fillcolor="#E3FCEF" color="#00875A"];
+ tc [label="CoverageTest\nregla · métodos · endpoint · seeder · comando" fillcolor="#DEEBFF" color="#0052CC"];
+ tests -> tr; tests -> tc;
+}
