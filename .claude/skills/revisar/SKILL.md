@@ -19,5 +19,6 @@ Mirá el diff entero (`git diff --staged`) y respondé cada punto. Si uno falla,
 - [ ] **Seguridad:** entradas validadas; acceso a datos de otro usuario (IDOR) considerado.
 - [ ] **Despliegue:** firmas usadas por jobs en cola intactas o con compatibilidad; migraciones
       reversibles.
+- [ ] **Comentarios y docblocks:** releídos en cada archivo tocado; ninguno describe el comportamiento anterior.
 - [ ] **Commit:** mensaje en imperativo, el porqué en el cuerpo, ticket si aplica.
 - [ ] **Bitácora:** si la IA propuso algo relevante en este cambio, ya está registrado.

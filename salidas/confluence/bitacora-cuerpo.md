@@ -213,3 +213,23 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
 - **Detalle de la IA que vale registrar:** la propiedad `period` del job se declaró con valor por
   defecto y no promovida en el constructor; promovida, un job viejo deserializado la dejaría sin
   inicializar y fallaría al leerla.
+
+### #11 · 2026-11-28 · Revisión de la Tarea 1 contra el evaluador
+- **Herramienta:** testLaboral (Claude Code, Claude Opus 5.5).
+- **Pedido:** analizar si la Tarea 1 cumple todo lo que pide el evaluador.
+- **Qué encontró la IA:** el código cumple, pero faltaban `SOLUCION.md`, rama, PR y bitácora en
+  el repo de la prueba; un bug propio (un período `2026-13` se aceptaba en silencio y desbordaba
+  al mes siguiente); un comentario desactualizado en el job; `Payment::user()` sin uso; el
+  prefijo `I` fuera de la convención de Laravel; el `queue:restart` sin documentar; y 2 archivos
+  originales que no pasan Pint.
+- **Decisiones mías:**
+  - *Aceptada:* corregir el comentario del job y documentar `queue:restart` en "seguro de desplegar".
+  - *Rechazada la opción de quitar `Payment::user()`:* la dejo y se explica en el código, porque se
+    simula un proyecto real.
+  - *Rechazada la opción de renombrar a `PaymentRepositoryInterface`:* mantengo el prefijo `I`;
+    es una forma de trabajo que aprendí en un equipo anterior, donde era política.
+  - *Pedí* crear `SOLUCION.md` empezando por el link al agente y a Confluence, y dejar la
+    bitácora en SOLUCION.md, la rama y el PR como paso final.
+- **Error de la IA reconocido:** el comentario del job quedó desactualizado porque al agregar el
+  período actualizó el docblock de la propiedad pero no releyó el comentario de `handle()`; la
+  autorevisión miró el código y los tests, no los comentarios.

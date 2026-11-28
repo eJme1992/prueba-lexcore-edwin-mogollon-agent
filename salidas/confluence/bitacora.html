@@ -88,6 +88,13 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 <td>rechacé los dos métodos; definí la arquitectura; acepté el período por mes</td>
 <td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
 </tr>
+<tr>
+<td>11</td>
+<td>28/11</td>
+<td>Revisión de la Tarea 1 contra el evaluador</td>
+<td>2 rechazos (mantener <code>user()</code> y el prefijo <code>I</code>), 1 aceptada, 1 error de la IA</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+</tr>
 </tbody>
 </table>
 <ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Por qué hay tantas entradas antes del código</ac:parameter><ac:rich-text-body><p>Primero quise que el agente manejara herramientas y documentara con claridad: si se puede
@@ -317,4 +324,25 @@ reglas: <code>flujos/bitacora.md</code>. Solo intercambios reales.</p>
 <li><strong>Detalle de la IA que vale registrar:</strong> la propiedad <code>period</code> del job se declaró con valor por
   defecto y no promovida en el constructor; promovida, un job viejo deserializado la dejaría sin
   inicializar y fallaría al leerla.</li>
+</ul>
+<h3>#11 · 2026-11-28 · Revisión de la Tarea 1 contra el evaluador</h3>
+<ul>
+<li><strong>Herramienta:</strong> testLaboral (Claude Code, Claude Opus 5.5).</li>
+<li><strong>Pedido:</strong> analizar si la Tarea 1 cumple todo lo que pide el evaluador.</li>
+<li><strong>Qué encontró la IA:</strong> el código cumple, pero faltaban <code>SOLUCION.md</code>, rama, PR y bitácora en
+  el repo de la prueba; un bug propio (un período <code>2026-13</code> se aceptaba en silencio y desbordaba
+  al mes siguiente); un comentario desactualizado en el job; <code>Payment::user()</code> sin uso; el
+  prefijo <code>I</code> fuera de la convención de Laravel; el <code>queue:restart</code> sin documentar; y 2 archivos
+  originales que no pasan Pint.</li>
+<li><strong>Decisiones mías:</strong></li>
+<li><em>Aceptada:</em> corregir el comentario del job y documentar <code>queue:restart</code> en "seguro de desplegar".</li>
+<li><em>Rechazada la opción de quitar <code>Payment::user()</code>:</em> la dejo y se explica en el código, porque se
+    simula un proyecto real.</li>
+<li><em>Rechazada la opción de renombrar a <code>PaymentRepositoryInterface</code>:</em> mantengo el prefijo <code>I</code>;
+    es una forma de trabajo que aprendí en un equipo anterior, donde era política.</li>
+<li><em>Pedí</em> crear <code>SOLUCION.md</code> empezando por el link al agente y a Confluence, y dejar la
+    bitácora en SOLUCION.md, la rama y el PR como paso final.</li>
+<li><strong>Error de la IA reconocido:</strong> el comentario del job quedó desactualizado porque al agregar el
+  período actualizó el docblock de la propiedad pero no releyó el comentario de <code>handle()</code>; la
+  autorevisión miró el código y los tests, no los comentarios.</li>
 </ul>

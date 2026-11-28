@@ -15,3 +15,6 @@ la sección de supuestos de SOLUCION.md.
 - 2026-11-28 · T1: arquitectura Repository + Strategy + DI. `IPaymentRepository`/`PaymentRepository` hace la consulta y la agregación; `ExcludeCancelledStrategy` (DashboardService) e `IncludeCancelledStrategy` (MonthlyStatementService, CONT-201); sin estrategia por defecto; el job deja de depender de DashboardService. Rechazada la propuesta de la IA de dos métodos en el servicio: "eficaz, pero poco elegante, poco escalable y no alineada con la separación de responsabilidades".
 - 2026-11-28 · T1: período del estado de cuenta = mes por `paid_at` (YYYY-MM, UTC), opcional; sin período, el job conserva el cálculo histórico para no romper jobs ya encolados.
 - 2026-11-28 · El agente solo commitea su propio repo, nunca el del proyecto de la prueba.
+- 2026-11-28 · Prefijo `I` en interfaces (`IPaymentRepository`): se mantiene aunque no es convención de Laravel; "es una forma de trabajo que aprendí en Wayni y era una política de la empresa".
+- 2026-11-28 · `Payment::user()` se deja aunque no se use: el proyecto simula uno real; se explica en el código.
+- 2026-11-28 · SOLUCION.md empieza con el link al repo del agente (que lo vean) y a Confluence. La bitácora en SOLUCION.md, la rama y los commits del proyecto son el **paso final**: no se listan a Jose hasta que las tres tareas estén listas.

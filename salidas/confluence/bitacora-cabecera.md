@@ -26,6 +26,7 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 | 8 | 27/11 | Herramientas y documentación: Confluence | 2 rechazos, 1 corrección, 3 errores de la IA corregidos | {{estado:DECIDIDO}} |
 | 9 | 27/11 | El proyecto corre en Docker con PHP 8.4 | Docker aceptado; corregí dónde va la receta; 2 errores de la IA | {{estado:HECHO}} |
 | 10 | 28/11 | Tarea 1: Repository + Strategy | rechacé los dos métodos; definí la arquitectura; acepté el período por mes | {{estado:HECHO}} |
+| 11 | 28/11 | Revisión de la Tarea 1 contra el evaluador | 2 rechazos (mantener `user()` y el prefijo `I`), 1 aceptada, 1 error de la IA | {{estado:HECHO}} |
 
 > [!TIP] Por qué hay tantas entradas antes del código
 > Primero quise que el agente manejara herramientas y documentara con claridad: si se puede

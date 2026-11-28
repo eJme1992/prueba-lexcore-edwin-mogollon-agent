@@ -17,7 +17,8 @@ Actualizado: 2026-11-27
 | Tarea 1 · SOP-114 ingresos | IMPLEMENTADA sin commit (los commits del proyecto los hace Jose): Repository + Strategy + DI, período por mes de paid_at; 18 tests en verde; endpoint → 120000 |
 | Tarea 2 · cobertura | ambigüedades listadas, esperan decisión de Jose |
 | Tarea 3 · pregunta de criterio | pendiente |
-| SOLUCION.md + PR | pendiente |
+| SOLUCION.md | creada: intro (agente + Confluence), cómo correr, Tarea 1 completa; T2 y T3 "en curso" |
+| PR | pendiente (paso final) |
 | Defensa | pendiente |
 
 ## Abierto (lo decide Jose)
@@ -28,6 +29,10 @@ Actualizado: 2026-11-27
 - Supuestos de la Tarea 2 → `conocimiento/tareas/tarea2.md` §Decisiones.
 - Opción de la Tarea 3.
 - Trailer `Co-Authored-By` en commits asistidos (propuesta: sí, coherente con la bitácora).
+
+## Paso final (no listarlo a Jose hasta que T1–T3 estén listas)
+- Bitácora consolidada en SOLUCION.md y resumida en el PR.
+- Rama propia, commits del proyecto (los hace Jose) y PR con los cambios de setup (Docker, PHP del lock).
 
 ## Próxima acción
 Entorno listo. Pendiente: hook de suite antes de commit (Jose dijo sí, sin aplicar), commit del repo del agente, decisiones D1–D8 y opción de la Tarea 3. Después, Tarea 1 con la skill `depurar`.
