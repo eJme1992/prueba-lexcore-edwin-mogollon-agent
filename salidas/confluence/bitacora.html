@@ -216,6 +216,13 @@
 <td>9 commits sin push; suite, Pint y endpoints en verde</td>
 <td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
 </tr>
+<tr>
+<td>30</td>
+<td>28/11</td>
+<td>Push único y Pull Request</td>
+<td>PR #1 abierto contra main con 9 commits</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+</tr>
 </tbody>
 </table>
 <ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Por qué hay tantas entradas antes del código</ac:parameter><ac:rich-text-body><p>Primero quise que el agente manejara herramientas y documentara con claridad: si se puede escribir el problema, se tiene más de la mitad del trabajo para resolverlo. Desde la #9 el proyecto corre; la #10 es la primera tarea resuelta.</p></ac:rich-text-body></ac:structured-macro>
@@ -476,4 +483,10 @@
 <li><strong>Decisión de Jose:</strong> "los commits los indico yo, más los corres vos"; dejar la coautoría de la IA en los mensajes.</li>
 <li><strong>Qué hizo la IA:</strong> corrió <code>commits.sh</code> en el repo real: rama <code>solucion/edwin-mogollon</code>, 9 commits, árbol limpio, sin push. Verificación final sobre la rama: 50 tests en verde (80 aserciones), Pint en verde en 51 archivos, dashboard 120.000 y cobertura de los 4 usuarios del seeder como se esperaba.</li>
 <li><strong>Pendiente:</strong> push único y PR, solo con la aprobación explícita de Jose.</li>
+</ul>
+<h3>#30 · 2026-11-28 · Push único y Pull Request</h3>
+<ul>
+<li><strong>Aprobación de Jose:</strong> "sí, te doy mi ok".</li>
+<li><strong>Qué hizo la IA:</strong> push de la rama <code>solucion/edwin-mogollon</code> a <code>pjvgit/prueba-lexcore-edwin-mogollon</code> con <code>git-personal.sh</code> (cuenta <code>eJme1992</code>) y PR #1 contra <code>main</code>: abierto, 9 commits, sin conflictos.</li>
+<li><strong>Tropiezo:</strong> <code>git-personal.sh pr</code> corre <code>gh</code> dentro del repo de la prueba, así que la ruta relativa del cuerpo del PR no existía; se reintentó con la ruta absoluta. Queda propuesto (cambio de herramienta, requiere OK de Jose) resolver la ruta en el script.</li>
 </ul>

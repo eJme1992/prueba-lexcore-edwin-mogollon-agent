@@ -26,8 +26,7 @@ glosario al pie de cada página.
 ![Mapa del proceso, de análisis a defensa](diagramas/mapa.png)
 
 La prueba se resuelve en siete pasos. **Al 28/11 las tres tareas están resueltas**: análisis,
-decisiones de negocio, entorno e implementación hechos. Falta el paso final: rama, commits y Pull
-Request, que hace Jose. El estado al 27/11 se conserva más abajo como registro.
+decisiones de negocio, entorno e implementación hechos. La entrega está hecha: rama, commits y Pull Request. El estado al 27/11 se conserva más abajo como registro.
 
 ## Las partes del análisis
 
@@ -49,7 +48,7 @@ Request, que hace Jose. El estado al 27/11 se conserva más abajo como registro.
 | Tarea 2 · cobertura | {{estado:HECHO}} | decisiones D1–D10 de Jose; back, endpoint, badge y 28 tests |
 | Tarea 3 · pregunta de criterio | {{estado:HECHO}} | Jose eligió C con el filtro de B; respuesta en una cuartilla y plan de implementación |
 | Suite completa | {{estado:HECHO}} | 50 tests en verde (80 aserciones), Pint en verde |
-| Paso final | {{estado:PENDIENTE}} | rama, commits, bitácora en SOLUCION.md y Pull Request: los hace Jose |
+| Entrega | {{estado:HECHO}} | rama `solucion/edwin-mogollon`, 9 commits y [Pull Request #1](https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/pull/1) |
 
 ## Estado al 27/11/2026 (registro)
 

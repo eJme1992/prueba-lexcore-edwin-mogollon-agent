@@ -478,3 +478,11 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   árbol limpio, sin push. Verificación final sobre la rama: 50 tests en verde (80 aserciones), Pint en
   verde en 51 archivos, dashboard 120.000 y cobertura de los 4 usuarios del seeder como se esperaba.
 - **Pendiente:** push único y PR, solo con la aprobación explícita de Jose.
+
+### #30 · 2026-11-28 · Push único y Pull Request
+- **Aprobación de Jose:** "sí, te doy mi ok".
+- **Qué hizo la IA:** push de la rama `solucion/edwin-mogollon` a `pjvgit/prueba-lexcore-edwin-mogollon`
+  con `git-personal.sh` (cuenta `eJme1992`) y PR #1 contra `main`: abierto, 9 commits, sin conflictos.
+- **Tropiezo:** `git-personal.sh pr` corre `gh` dentro del repo de la prueba, así que la ruta relativa
+  del cuerpo del PR no existía; se reintentó con la ruta absoluta. Queda propuesto (cambio de
+  herramienta, requiere OK de Jose) resolver la ruta en el script.
