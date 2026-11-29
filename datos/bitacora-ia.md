@@ -449,3 +449,12 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   publicaron las 8 páginas; 0 párrafos con saltos internos, y se verificaron dos páginas en Chrome.
 - **Error de la IA, atrapado por los tests de las herramientas:** la primera versión usaba `\` dentro
   de una f-string, que no compila en Python anterior a 3.12; se reescribió con una función auxiliar.
+
+### #27 · 2026-11-28 · Bitácora dentro de SOLUCION.md y push del agente
+- **Pedido de Jose:** completar los entregables. Primero, OK para subir el repo del agente (21 commits
+  sin subir: GitHub mostraba el agente del 27/11). Después, la bitácora en SOLUCION.md: "una tabla
+  con las entradas más importantes más un link al inicio a la bitácora completa" en Confluence.
+- **Qué hizo la IA:** antes del push revisó contenido e historial (sin datos del empleador actual ni
+  credenciales) y que la cuenta fuera `eJme1992`. En SOLUCION.md, sección "Bitácora de IA" con el link
+  y 14 filas: rechazos, correcciones, aceptaciones con condición y los errores de la IA.
+- **Pendiente:** verificar permisos en el repo de la prueba, rama, commits (Jose), PR y push final.

@@ -42,6 +42,7 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 | 24 | 28/11 | Jobs con una cola y un worker reales | todo DONE, incluido un job del código anterior; 2 errores del banco de la IA | {{estado:HECHO}} |
 | 25 | 28/11 | Página "Cómo funciona el agente testLaboral" | 4 diagramas; corte de línea en Confluence detectado al verificar | {{estado:HECHO}} |
 | 26 | 28/11 | Cortes de línea en todas las páginas | render corregido con OK de Jose; 1 error de la IA atrapado por los tests | {{estado:HECHO}} |
+| 27 | 28/11 | Bitácora dentro de SOLUCION.md y push del agente | tabla de 14 entradas con link a la completa; agente al día en GitHub | {{estado:HECHO}} |
 
 > [!TIP] Por qué hay tantas entradas antes del código
 > Primero quise que el agente manejara herramientas y documentara con claridad: si se puede
