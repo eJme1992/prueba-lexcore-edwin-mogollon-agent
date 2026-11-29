@@ -8,6 +8,7 @@ Se presentan con la skill `decidir`; la respuesta va a `datos/decisiones.md`.
 | # | Ambigüedad | Opciones |
 |---|---|---|
 | D1 | "plan más reciente" | por `created_at` (+ desempate por `id`) · por `id` · por `expires_at` |
+| D10 | Constancia de `coverage:resend` sin fecha vigente | **"vencida" sin fecha; "sin registro" solo si nunca contrató** (Jose: ajustar el comando y justificarlo en un comentario) |
 | D9 | Zona del "hoy" del seeder | **zona del negocio** (Jose: "las horas deben coincidir"); antes usaba UTC y desde las 18:00 de CDMX corría las fechas un día |
 | D2 | ~~`created_at` descartado por el seeder~~ | **no aplica (falso positivo):** `db:seed` corre sin protección de asignación masiva y guarda el dato. Decisión de Jose: no tocar la lógica del seeder; comentario explicativo |
 | D3 | zona horaria del "final del día" | `config('app.timezone')` · zona del usuario (no existe en el modelo) |
@@ -42,3 +43,4 @@ Cada decisión D1–D8 con: qué se eligió, alternativas y por qué. Es parte d
 4. `CoverageService`, `CoverageController` — la regla y el endpoint.
 5. `resources/js/constants/coverage.js`, `CoverageBadge.vue` — el front.
 6. `DemoSeeder` (comentario de D2 y fechas en la zona del negocio, D9), el test del seeder por hora y `SOLUCION.md` §Tarea 2.
+7. `ResendCoverageNotice` (D10) con sus 3 tests.

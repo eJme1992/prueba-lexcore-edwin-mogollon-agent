@@ -7,7 +7,7 @@
 > | **Cómo** | Con la misma arquitectura de la Tarea 1: un **[repositorio](#g-repo)** detrás de una interfaz e **[inyección de dependencias](#g-di)**. La regla vive en un solo lugar: `CoverageService`. |
 > | **Qué no se hace** | No se usa Strategy: hay **una sola regla** de cobertura, y una estrategia sería una abstracción innecesaria. |
 > | **Base** | Las ocho decisiones de negocio (D1–D8) ya tomadas: [investigación](confluence:Tarea 2 · Investigación de decisiones de negocio) y [regla decidida](confluence:Análisis de la tarea). |
-> | **Estado** | {{estado:HECHO}} **Implementado el 28/11** según este diseño: 48 tests en verde (26 de la Tarea 2, uno reemplaza al placeholder original), Pint en verde, endpoint verificado con el seeder. En la revisión se corrigió la zona horaria del seeder (D9). Pendiente el commit, que hace Jose. |
+> | **Estado** | {{estado:HECHO}} **Implementado el 28/11** según este diseño: 50 tests en verde (28 de la Tarea 2, uno reemplaza al placeholder original), Pint en verde, endpoint verificado con el seeder. En la revisión se corrigieron la zona horaria del seeder (D9) y el mensaje de `coverage:resend` (D10). Pendiente el commit, que hace Jose. |
 
 {{toc}}
 
@@ -149,9 +149,10 @@ instalado y el enunciado evalúa el componente por lectura de código.
 
 | Verificación | Resultado |
 |---|---|
-| Tests | escritos antes (17 en rojo); la Tarea 2 tiene **26 tests, 45 aserciones** (uno reemplaza al placeholder original); suite completa **48 en verde, 74 aserciones** |
+| Tests | escritos antes (17 en rojo); la Tarea 2 tiene **28 tests, 51 aserciones** (uno reemplaza al placeholder original); suite completa **50 en verde, 80 aserciones** |
 | Endpoint real con el seeder | Ana `active` · Luis `expiring_soon` · Carla y Pedro `expired` · id inexistente `404` |
 | Revisión contra el enunciado (D9) | ✘ → ✔ el seeder calculaba "hoy" en UTC: cargado desde las 18:00 de CDMX, Carla salía `expiring_soon`. Test nuevo a las 12:00, 18:00 y 23:59 (rojo), seeder en la zona del negocio (verde) |
+| Revisión de entregables (D10) | ✘ → ✔ `coverage:resend` decía "vencida (vence: sin registro)" a Pedro, que sí tiene planes. Ahora: "vencida" sin fecha, y "sin registro" solo si nunca contrató. Tests en rojo primero, comentario en el comando |
 | Mutación: ventana de 6 días | falla el caso "faltan 7 días" ✔ |
 | Mutación: zona UTC | fallan los 3 tests de la Hora del Centro ✔ |
 | Literales de estado | ninguno fuera del enum y del archivo de constantes del front |

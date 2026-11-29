@@ -165,6 +165,13 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 <td>1 error de la IA (medida de cuartilla); versión de 214 palabras aprobada</td>
 <td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
 </tr>
+<tr>
+<td>22</td>
+<td>28/11</td>
+<td>Revisión final de las tres tareas</td>
+<td>4 hallazgos de la IA; Jose decide D10 y confirma el aviso diario</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+</tr>
 </tbody>
 </table>
 <ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Por qué hay tantas entradas antes del código</ac:parameter><ac:rich-text-body><p>Primero quise que el agente manejara herramientas y documentara con claridad: si se puede
@@ -585,4 +592,18 @@ reglas: <code>flujos/bitacora.md</code>. Solo intercambios reales.</p>
   aprobó y pidió agregar en el punto 3 el link a la Tarea 3 de "Análisis de la tarea". Resultado:
   214 palabras. El link al plan sale de la sección de arriba para no pasar el límite; el plan queda
   enlazado desde esa página.</li>
+</ul>
+<h3>#22 · 2026-11-28 · Revisión final de las tres tareas contra el README</h3>
+<ul>
+<li><strong>Pedido de Jose:</strong> revisar si las tareas 1, 2 y 3 cumplen todos los criterios para darlas por resueltas.</li>
+<li><strong>Qué hizo la IA:</strong> suite (48 en verde), Pint, endpoints reales con el seeder y <code>coverage:resend</code>
+  con los 4 usuarios; cruce de cada pedido del README y de los comentarios del código.</li>
+<li><strong>Hallazgos de la IA (4):</strong> la página "Análisis" seguía con el estado del 27/11; faltaban en
+  SOLUCION.md los links al plan de la Tarea 3 y a la bitácora; un "Hoy, 23 tests" viejo en la Tarea 1;
+  y la constancia de <code>coverage:resend</code> le decía a Pedro "vence: sin registro" aunque tiene planes
+  (efecto de D5 sobre un texto original).</li>
+<li><strong>Decisiones de Jose:</strong> D10, "ajustar el comando y justificarlo en un comentario"; frecuencia de la
+  Tarea 3, "se avisa todos los días"; corregir los otros tres; <strong>no</strong> empezar todavía el paso final.</li>
+<li><strong>Verificación:</strong> 3 tests del comando en rojo primero; después 50 tests en verde (80 aserciones),
+  Pint en verde. Constancias con el seeder: Ana y Luis vigentes con fecha, Carla y Pedro "vencida".</li>
 </ul>

@@ -19,4 +19,4 @@ Método: skill `decidir`. Enunciado: `PREGUNTA_CRITERIO.md` del repo de la prueb
 - Verificado en vendor (Laravel 13.24): attributes `MaxExceptions`, `Backoff`, `Timeout`, `UniqueFor`; **no existe `RetryFor`**
   (se usa `retryUntil()`); middlewares `RateLimitedWithRedis` y `ThrottlesExceptionsWithRedis`;
   `Symfony\Component\Mailer\Exception\UnexpectedResponseException` con el código SMTP en `getCode()`.
-- Pendiente de Jose: confirmar la lectura de frecuencia (un aviso por noche dentro de la ventana).
+- Frecuencia confirmada por Jose: se avisa todos los días dentro de la ventana.

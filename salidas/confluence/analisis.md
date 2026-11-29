@@ -25,9 +25,9 @@ glosario al pie de cada página.
 
 ![Mapa del proceso, de análisis a defensa](diagramas/mapa.png)
 
-La prueba se resuelve en siete pasos. **El análisis (1) y el entorno (3) están hechos**; ahora
-faltan las decisiones de negocio (2), que se toman antes de programar porque cambian qué se
-construye y cómo se prueba.
+La prueba se resuelve en siete pasos. **Al 28/11 las tres tareas están resueltas**: análisis,
+decisiones de negocio, entorno e implementación hechos. Falta el paso final: rama, commits y Pull
+Request, que hace Jose. El estado al 27/11 se conserva más abajo como registro.
 
 ## Las partes del análisis
 
@@ -37,8 +37,20 @@ construye y cómo se prueba.
 | 📋 [Análisis de la tarea](confluence:Análisis de la tarea) | ¿Qué pide la prueba? Las 3 tareas, sus trampas y las decisiones pendientes | quien vaya a resolver o evaluar la prueba |
 | 🔎 [Tarea 2 · Investigación de decisiones de negocio](confluence:Tarea 2 · Investigación de decisiones de negocio) | ¿Por qué se decidió cada ambigüedad de la Tarea 2? Otros sistemas, Laravel y marco de México 2026 | quien quiera revisar o cambiar una decisión de negocio |
 | 🧩 [Tarea 2 · Diseño de la solución](confluence:Tarea 2 · Diseño de la solución) | ¿Cómo se construye la Tarea 2? Árbol de componentes, árbol de métodos, contrato, front y pruebas | quien vaya a implementar o revisar el código |
+| 📐 [Tarea 3 · Plan de implementación](confluence:Tarea 3 · Plan de implementación) | ¿Cómo se implementaría la opción elegida? Archivos, infraestructura, colas, concurrencia, pruebas de carga y criterios de aceptación | quien vaya a implementar el aviso nocturno |
+| 🤖 [Bitácora de IA](confluence:Bitácora de IA) | ¿Qué se le pidió a la IA y qué se aceptó, corrigió o rechazó? | quien evalúe el criterio con el que se usó la IA |
 
-## Estado al 27/11/2026 (actualizado)
+## Estado al 28/11/2026
+
+| Frente | Estado | Nota |
+|---|---|---|
+| Tarea 1 · bug de ingresos | {{estado:HECHO}} | el dashboard devuelve 120.000 (neto); el estado de cuenta conserva el bruto (CONT-201); 23 tests |
+| Tarea 2 · cobertura | {{estado:HECHO}} | decisiones D1–D10 de Jose; back, endpoint, badge y 28 tests |
+| Tarea 3 · pregunta de criterio | {{estado:HECHO}} | Jose eligió C con el filtro de B; respuesta en una cuartilla y plan de implementación |
+| Suite completa | {{estado:HECHO}} | 50 tests en verde (80 aserciones), Pint en verde |
+| Paso final | {{estado:PENDIENTE}} | rama, commits, bitácora en SOLUCION.md y Pull Request: los hace Jose |
+
+## Estado al 27/11/2026 (registro)
 
 | Frente | Estado | Nota |
 |---|---|---|
@@ -48,10 +60,9 @@ construye y cómo se prueba.
 | Tarea 2 · cobertura | {{estado:PENDIENTE}} | 8 decisiones de negocio (D1–D8) |
 | Tarea 3 · pregunta de criterio | {{estado:PENDIENTE}} | la opción la elige Jose |
 
-> [!NOTE] Lo que falta decidir
-> Las decisiones D1–D8 de la Tarea 2 y la opción de la Tarea 3 son de Jose: el análisis las
-> prepara con opciones y consecuencias, pero no las toma. Detalle en
-> [Análisis de la tarea](confluence:Análisis de la tarea).
+> [!NOTE] Decisiones
+> Las decisiones de la Tarea 2 (D1–D10) y la opción de la Tarea 3 las tomó Jose: el análisis las
+> preparó con opciones y consecuencias. Detalle en [Análisis de la tarea](confluence:Análisis de la tarea).
 
 ## Links
 

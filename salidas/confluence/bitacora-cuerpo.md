@@ -393,3 +393,16 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   aprobó y pidió agregar en el punto 3 el link a la Tarea 3 de "Análisis de la tarea". Resultado:
   214 palabras. El link al plan sale de la sección de arriba para no pasar el límite; el plan queda
   enlazado desde esa página.
+
+### #22 · 2026-11-28 · Revisión final de las tres tareas contra el README
+- **Pedido de Jose:** revisar si las tareas 1, 2 y 3 cumplen todos los criterios para darlas por resueltas.
+- **Qué hizo la IA:** suite (48 en verde), Pint, endpoints reales con el seeder y `coverage:resend`
+  con los 4 usuarios; cruce de cada pedido del README y de los comentarios del código.
+- **Hallazgos de la IA (4):** la página "Análisis" seguía con el estado del 27/11; faltaban en
+  SOLUCION.md los links al plan de la Tarea 3 y a la bitácora; un "Hoy, 23 tests" viejo en la Tarea 1;
+  y la constancia de `coverage:resend` le decía a Pedro "vence: sin registro" aunque tiene planes
+  (efecto de D5 sobre un texto original).
+- **Decisiones de Jose:** D10, "ajustar el comando y justificarlo en un comentario"; frecuencia de la
+  Tarea 3, "se avisa todos los días"; corregir los otros tres; **no** empezar todavía el paso final.
+- **Verificación:** 3 tests del comando en rojo primero; después 50 tests en verde (80 aserciones),
+  Pint en verde. Constancias con el seeder: Ana y Luis vigentes con fecha, Carla y Pedro "vencida".

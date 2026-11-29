@@ -377,7 +377,7 @@ de 5 casos en rojo antes de la validación del período.</p>
 </tr>
 <tr>
 <td><strong>Estado</strong></td>
-<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro> Implementada según el <ac:link><ri:page ri:content-title="Tarea 2 · Diseño de la solución" /><ac:plain-text-link-body><![CDATA[diseño]]></ac:plain-text-link-body></ac:link>: 48 tests en verde. En la revisión, Jose decidió D9: el seeder calcula las fechas en la zona del negocio. Pendiente el commit, que hace Jose.</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro> Implementada según el <ac:link><ri:page ri:content-title="Tarea 2 · Diseño de la solución" /><ac:plain-text-link-body><![CDATA[diseño]]></ac:plain-text-link-body></ac:link>: 50 tests en verde. En la revisión, Jose decidió D9 (el seeder calcula las fechas en la zona del negocio) y D10 (la constancia de <code>coverage:resend</code> no dice "sin registro" a quien sí tiene planes). Pendiente el commit, que hace Jose.</td>
 </tr>
 </tbody>
 </table></ac:rich-text-body></ac:structured-macro>
@@ -820,8 +820,8 @@ si falla un correo se reintenta solo ese job, sin reprocesar el bloque ni afecta
 </table>
 <p><strong>Aportes del agente que Jose aceptó:</strong> la consulta como superconjunto barato y la regla exacta en el
 job (no se copia a SQL); idempotencia por usuario, vencimiento y noche; <code>onOneServer()</code>; rate limit
-global; distinguir errores temporales de permanentes. <strong>Respuesta de Jose sobre la frecuencia:</strong> el
-proceso corre cada noche, tal como lo establece el enunciado.</p>
+global; distinguir errores temporales de permanentes. <strong>Frecuencia, confirmada por Jose:</strong> el proceso
+corre cada noche y avisa todos los días a quienes están en la ventana de 7 días, como dice el enunciado.</p>
 <ac:structured-macro ac:name="info"><ac:parameter ac:name="title">📐 Plan de implementación</ac:parameter><ac:rich-text-body><p>Archivos, infraestructura, Docker, Redis, colas, consultas e índices, concurrencia, reintentos,
 observabilidad, pruebas con 50.000 y 500.000 usuarios, comandos y criterios de aceptación:
 <ac:link><ri:page ri:content-title="Tarea 3 · Plan de implementación" /><ac:plain-text-link-body><![CDATA[Tarea 3 · Plan de implementación]]></ac:plain-text-link-body></ac:link>. <strong>Alcance acordado:

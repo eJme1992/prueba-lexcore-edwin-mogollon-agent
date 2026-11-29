@@ -63,9 +63,9 @@ seniors está en los bloques desplegables <strong>"Para seniors"</strong>. Los t
 glosario al pie de cada página.</p>
 <h2>El camino completo</h2>
 <ac:image ac:align="center" ac:width="860" ac:alt="Mapa del proceso, de análisis a defensa"><ri:attachment ri:filename="mapa.png" /></ac:image>
-<p>La prueba se resuelve en siete pasos. <strong>El análisis (1) y el entorno (3) están hechos</strong>; ahora
-faltan las decisiones de negocio (2), que se toman antes de programar porque cambian qué se
-construye y cómo se prueba.</p>
+<p>La prueba se resuelve en siete pasos. <strong>Al 28/11 las tres tareas están resueltas</strong>: análisis,
+decisiones de negocio, entorno e implementación hechos. Falta el paso final: rama, commits y Pull
+Request, que hace Jose. El estado al 27/11 se conserva más abajo como registro.</p>
 <h2>Las partes del análisis</h2>
 <table>
 <thead>
@@ -96,9 +96,56 @@ construye y cómo se prueba.</p>
 <td>¿Cómo se construye la Tarea 2? Árbol de componentes, árbol de métodos, contrato, front y pruebas</td>
 <td>quien vaya a implementar o revisar el código</td>
 </tr>
+<tr>
+<td>📐 <ac:link><ri:page ri:content-title="Tarea 3 · Plan de implementación" /><ac:plain-text-link-body><![CDATA[Tarea 3 · Plan de implementación]]></ac:plain-text-link-body></ac:link></td>
+<td>¿Cómo se implementaría la opción elegida? Archivos, infraestructura, colas, concurrencia, pruebas de carga y criterios de aceptación</td>
+<td>quien vaya a implementar el aviso nocturno</td>
+</tr>
+<tr>
+<td>🤖 <ac:link><ri:page ri:content-title="Bitácora de IA" /><ac:plain-text-link-body><![CDATA[Bitácora de IA]]></ac:plain-text-link-body></ac:link></td>
+<td>¿Qué se le pidió a la IA y qué se aceptó, corrigió o rechazó?</td>
+<td>quien evalúe el criterio con el que se usó la IA</td>
+</tr>
 </tbody>
 </table>
-<h2>Estado al 27/11/2026 (actualizado)</h2>
+<h2>Estado al 28/11/2026</h2>
+<table>
+<thead>
+<tr>
+<th>Frente</th>
+<th>Estado</th>
+<th>Nota</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tarea 1 · bug de ingresos</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+<td>el dashboard devuelve 120.000 (neto); el estado de cuenta conserva el bruto (CONT-201); 23 tests</td>
+</tr>
+<tr>
+<td>Tarea 2 · cobertura</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+<td>decisiones D1–D10 de Jose; back, endpoint, badge y 28 tests</td>
+</tr>
+<tr>
+<td>Tarea 3 · pregunta de criterio</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+<td>Jose eligió C con el filtro de B; respuesta en una cuartilla y plan de implementación</td>
+</tr>
+<tr>
+<td>Suite completa</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+<td>50 tests en verde (80 aserciones), Pint en verde</td>
+</tr>
+<tr>
+<td>Paso final</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Purple</ac:parameter><ac:parameter ac:name="title">PENDIENTE</ac:parameter></ac:structured-macro></td>
+<td>rama, commits, bitácora en SOLUCION.md y Pull Request: los hace Jose</td>
+</tr>
+</tbody>
+</table>
+<h2>Estado al 27/11/2026 (registro)</h2>
 <table>
 <thead>
 <tr>
@@ -135,9 +182,8 @@ construye y cómo se prueba.</p>
 </tr>
 </tbody>
 </table>
-<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">Lo que falta decidir</ac:parameter><ac:rich-text-body><p>Las decisiones D1–D8 de la Tarea 2 y la opción de la Tarea 3 son de Jose: el análisis las
-prepara con opciones y consecuencias, pero no las toma. Detalle en
-<ac:link><ri:page ri:content-title="Análisis de la tarea" /><ac:plain-text-link-body><![CDATA[Análisis de la tarea]]></ac:plain-text-link-body></ac:link>.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">Decisiones</ac:parameter><ac:rich-text-body><p>Las decisiones de la Tarea 2 (D1–D10) y la opción de la Tarea 3 las tomó Jose: el análisis las
+preparó con opciones y consecuencias. Detalle en <ac:link><ri:page ri:content-title="Análisis de la tarea" /><ac:plain-text-link-body><![CDATA[Análisis de la tarea]]></ac:plain-text-link-body></ac:link>.</p></ac:rich-text-body></ac:structured-macro>
 <h2>Links</h2>
 <ul>
 <li>Repo de la prueba: https://github.com/pjvgit/prueba-lexcore-edwin-mogollon</li>

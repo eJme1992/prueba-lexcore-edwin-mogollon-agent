@@ -30,7 +30,7 @@
 | T3-2 | La consulta trae **solo IDs**, en bloques de 500 con `chunkById`, sin hidratar modelos | Jose | traer el usuario completo es memoria y transferencia que no se usan |
 | T3-3 | **Un job por usuario** que recibe **solo el ID**; el job busca sus datos, revalida y envía | Jose | cada fallo se reintenta solo; el job decide con datos frescos |
 | T3-4 | Cola **compartida** consumida por workers de cualquier servidor | Jose | escalar = sumar servidores o workers, sin tocar la lógica |
-| T3-5 | El proceso **corre cada noche** y avisa a todos los que están en la ventana de 7 días | Jose ("tal como lo establece el enunciado") | lectura literal del enunciado: un cliente en la ventana recibe un aviso por noche, como máximo **uno por noche** |
+| T3-5 | El proceso **corre cada noche** y **avisa todos los días** a quienes están en la ventana de 7 días | Jose ("tal como lo establece el enunciado"; confirmado: "se avisa todos los días") | lectura literal del enunciado: un cliente en la ventana recibe un aviso por noche, como máximo **uno por noche** |
 | T3-6 | La consulta es un **superconjunto barato** (algún plan pagado que vence en la ventana); la regla exacta la confirma `CoverageService::summarize()` en el job | IA, aceptada | la regla vive en un solo lugar; B y D la copiaban en SQL |
 | T3-7 | Idempotencia con tabla `coverage_notices`, clave única `(user_id, expires_at, notice_date)` + lock atómico por usuario y noche + `ShouldBeUnique` | IA, sobre T3-5 | un reintento o una segunda corrida en la misma noche no duplican el correo |
 | T3-8 | Redis para cola, caché, locks, rate limit y métricas; **MySQL 8.4** como base compartida | IA (técnica) | varios servidores necesitan estado compartido; SQLite es un archivo local y no se comparte |
@@ -599,7 +599,7 @@ docker compose --profile colas run --rm app-colas php artisan test --group=integ
 
 ## 14. Criterios de aceptación {#aceptacion}
 
-- [ ] Suite completa en verde (incluidos los 26 tests de la Tarea 2 sin modificarlos) y `pint --test` en verde.
+- [ ] Suite completa en verde (incluidos los 28 tests de la Tarea 2 sin modificarlos) y `pint --test` en verde.
 - [ ] Ningún archivo de la sección 3 queda sin hacer; ninguno fuera de esa lista fue modificado.
 - [ ] `composer.lock` sin cambios.
 - [ ] Sin literales repetidos: cola, métricas y estados salen de configuración o enums.
@@ -617,7 +617,7 @@ docker compose --profile colas run --rm app-colas php artisan test --group=integ
 ## 15. Riesgos y fuera de alcance
 
 - **Al menos una vez (T3-10):** si el proceso muere entre el envío y el registro, ese usuario puede recibir dos correos. Si el proveedor acepta una clave de idempotencia por mensaje, usar `"{user_id}:{expires_at}:{notice_date}"` y el riesgo desaparece.
-- **Ocho avisos por vencimiento (T3-5):** es la lectura literal del enunciado. Si negocio prefiere uno solo, ver la nota de la sección 1.
+- **Hasta ocho avisos por vencimiento (T3-5):** decisión confirmada por Jose (aviso diario, como el enunciado). Si negocio cambiara de criterio, ver la nota de la sección 1.
 - **Horizon** daría panel y métricas de colas, pero exige `composer require`: queda como propuesta que necesita aprobar el cambio del lock.
 - **Opción D** queda como optimización futura (envío por lotes con la API del proveedor) si el volumen supera lo que permite el límite por mensaje.
 - El endpoint sin autenticación (D8 de la Tarea 2) no tiene relación con este proceso.

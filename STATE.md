@@ -15,8 +15,8 @@ Actualizado: 2026-11-27
 |---|---|
 | Proyecto corriendo en local | HECHO en Docker (PHP 8.4.28, receta en el proyecto): suite en verde (5), bug reproducido (150000). `herramientas/lexcore.sh` |
 | Tarea 1 · SOP-114 ingresos | LISTA (sin commit; los commits los hace Jose): Repository + Strategy + DI, período validado; 23 tests en verde, Pint en verde en todo el proyecto; SOLUCION.md §Tarea 1 completa |
-| Tarea 2 · cobertura | IMPLEMENTADA sin commit (los commits los hace Jose): repo + service + enum + resumen + controller + badge + constantes; 48 tests en verde; D9 (seeder en zona del negocio) tras la revisión; SOLUCION.md §Tarea 2 completa |
-| Tarea 3 · criterio | ELEGIDA C + filtro de B (Jose); SOLUCION.md §Tarea 3 escrita; plan de implementación publicado (no se implementa); falta confirmar la frecuencia de avisos |
+| Tarea 2 · cobertura | IMPLEMENTADA sin commit (los commits los hace Jose): D1–D10; 50 tests en verde (80 aserciones); SOLUCION.md §Tarea 2 completa |
+| Tarea 3 · criterio | HECHA: C + filtro de B (Jose); respuesta de 214 palabras; plan de implementación publicado (no se implementa); aviso diario confirmado |
 | SOLUCION.md | creada: intro (agente + Confluence), cómo correr, Tarea 1 completa; T2 y T3 "en curso" |
 | PR | pendiente (paso final) |
 | Defensa | pendiente |
@@ -36,3 +36,6 @@ Actualizado: 2026-11-27
 
 ## Próxima acción
 Entorno listo. Pendiente: hook de suite antes de commit (Jose dijo sí, sin aplicar), commit del repo del agente, decisiones D1–D8 y opción de la Tarea 3. Después, Tarea 1 con la skill `depurar`.
+
+## Siguiente
+Las tres tareas están resueltas. Falta el paso final (bitácora en SOLUCION.md, rama, commits, PR y push con aprobación de Jose); no se empieza hasta que Jose lo indique.

@@ -24,7 +24,7 @@
 </tr>
 <tr>
 <td><strong>Estado</strong></td>
-<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro> <strong>Implementado el 28/11</strong> según este diseño: 48 tests en verde (26 de la Tarea 2, uno reemplaza al placeholder original), Pint en verde, endpoint verificado con el seeder. En la revisión se corrigió la zona horaria del seeder (D9). Pendiente el commit, que hace Jose.</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro> <strong>Implementado el 28/11</strong> según este diseño: 50 tests en verde (28 de la Tarea 2, uno reemplaza al placeholder original), Pint en verde, endpoint verificado con el seeder. En la revisión se corrigieron la zona horaria del seeder (D9) y el mensaje de <code>coverage:resend</code> (D10). Pendiente el commit, que hace Jose.</td>
 </tr>
 </tbody>
 </table></ac:rich-text-body></ac:structured-macro>
@@ -392,7 +392,7 @@ instalado y el enunciado evalúa el componente por lectura de código.</p>
 <tbody>
 <tr>
 <td>Tests</td>
-<td>escritos antes (17 en rojo); la Tarea 2 tiene <strong>26 tests, 45 aserciones</strong> (uno reemplaza al placeholder original); suite completa <strong>48 en verde, 74 aserciones</strong></td>
+<td>escritos antes (17 en rojo); la Tarea 2 tiene <strong>28 tests, 51 aserciones</strong> (uno reemplaza al placeholder original); suite completa <strong>50 en verde, 80 aserciones</strong></td>
 </tr>
 <tr>
 <td>Endpoint real con el seeder</td>
@@ -401,6 +401,10 @@ instalado y el enunciado evalúa el componente por lectura de código.</p>
 <tr>
 <td>Revisión contra el enunciado (D9)</td>
 <td>✘ → ✔ el seeder calculaba "hoy" en UTC: cargado desde las 18:00 de CDMX, Carla salía <code>expiring_soon</code>. Test nuevo a las 12:00, 18:00 y 23:59 (rojo), seeder en la zona del negocio (verde)</td>
+</tr>
+<tr>
+<td>Revisión de entregables (D10)</td>
+<td>✘ → ✔ <code>coverage:resend</code> decía "vencida (vence: sin registro)" a Pedro, que sí tiene planes. Ahora: "vencida" sin fecha, y "sin registro" solo si nunca contrató. Tests en rojo primero, comentario en el comando</td>
 </tr>
 <tr>
 <td>Mutación: ventana de 6 días</td>

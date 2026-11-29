@@ -76,8 +76,8 @@
 </tr>
 <tr>
 <td>T3-5</td>
-<td>El proceso <strong>corre cada noche</strong> y avisa a todos los que están en la ventana de 7 días</td>
-<td>Jose ("tal como lo establece el enunciado")</td>
+<td>El proceso <strong>corre cada noche</strong> y <strong>avisa todos los días</strong> a quienes están en la ventana de 7 días</td>
+<td>Jose ("tal como lo establece el enunciado"; confirmado: "se avisa todos los días")</td>
 <td>lectura literal del enunciado: un cliente en la ventana recibe un aviso por noche, como máximo <strong>uno por noche</strong></td>
 </tr>
 <tr>
@@ -1062,7 +1062,7 @@ docker compose --profile colas run --rm app-colas php artisan test --group=integ
 </table>
 <h2>14. Criterios de aceptación <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">aceptacion</ac:parameter></ac:structured-macro></h2>
 <ul>
-<li>[ ] Suite completa en verde (incluidos los 26 tests de la Tarea 2 sin modificarlos) y <code>pint --test</code> en verde.</li>
+<li>[ ] Suite completa en verde (incluidos los 28 tests de la Tarea 2 sin modificarlos) y <code>pint --test</code> en verde.</li>
 <li>[ ] Ningún archivo de la sección 3 queda sin hacer; ninguno fuera de esa lista fue modificado.</li>
 <li>[ ] <code>composer.lock</code> sin cambios.</li>
 <li>[ ] Sin literales repetidos: cola, métricas y estados salen de configuración o enums.</li>
@@ -1080,7 +1080,7 @@ docker compose --profile colas run --rm app-colas php artisan test --group=integ
 <h2>15. Riesgos y fuera de alcance</h2>
 <ul>
 <li><strong>Al menos una vez (T3-10):</strong> si el proceso muere entre el envío y el registro, ese usuario puede recibir dos correos. Si el proveedor acepta una clave de idempotencia por mensaje, usar <code>"{user_id}:{expires_at}:{notice_date}"</code> y el riesgo desaparece.</li>
-<li><strong>Ocho avisos por vencimiento (T3-5):</strong> es la lectura literal del enunciado. Si negocio prefiere uno solo, ver la nota de la sección 1.</li>
+<li><strong>Hasta ocho avisos por vencimiento (T3-5):</strong> decisión confirmada por Jose (aviso diario, como el enunciado). Si negocio cambiara de criterio, ver la nota de la sección 1.</li>
 <li><strong>Horizon</strong> daría panel y métricas de colas, pero exige <code>composer require</code>: queda como propuesta que necesita aprobar el cambio del lock.</li>
 <li><strong>Opción D</strong> queda como optimización futura (envío por lotes con la API del proveedor) si el volumen supera lo que permite el límite por mensaje.</li>
 <li>El endpoint sin autenticación (D8 de la Tarea 2) no tiene relación con este proceso.</li>
