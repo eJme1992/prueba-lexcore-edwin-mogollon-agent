@@ -202,6 +202,13 @@
 <td>tabla de 14 entradas con link a la completa; agente al día en GitHub</td>
 <td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
 </tr>
+<tr>
+<td>28</td>
+<td>28/11</td>
+<td>Paso final: rama, commits y descripción del PR</td>
+<td>9 commits verificados en una copia, suite en verde en cada uno</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+</tr>
 </tbody>
 </table>
 <ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Por qué hay tantas entradas antes del código</ac:parameter><ac:rich-text-body><p>Primero quise que el agente manejara herramientas y documentara con claridad: si se puede escribir el problema, se tiene más de la mitad del trabajo para resolverlo. Desde la #9 el proyecto corre; la #10 es la primera tarea resuelta.</p></ac:rich-text-body></ac:structured-macro>
@@ -448,4 +455,12 @@
 <li><strong>Pedido de Jose:</strong> completar los entregables. Primero, OK para subir el repo del agente (21 commits sin subir: GitHub mostraba el agente del 27/11). Después, la bitácora en SOLUCION.md: "una tabla con las entradas más importantes más un link al inicio a la bitácora completa" en Confluence.</li>
 <li><strong>Qué hizo la IA:</strong> antes del push revisó contenido e historial (sin datos del empleador actual ni credenciales) y que la cuenta fuera <code>eJme1992</code>. En SOLUCION.md, sección "Bitácora de IA" con el link y 14 filas: rechazos, correcciones, aceptaciones con condición y los errores de la IA.</li>
 <li><strong>Pendiente:</strong> verificar permisos en el repo de la prueba, rama, commits (Jose), PR y push final.</li>
+</ul>
+<h3>#28 · 2026-11-28 · Paso final: rama, commits y descripción del PR</h3>
+<ul>
+<li><strong>Pedido de Jose:</strong> "arma todo el paso 4 vos" (rama, commits y descripción del PR).</li>
+<li><strong>Qué hizo la IA:</strong> <code>salidas/entrega/commits.sh</code> crea la rama <code>solucion/edwin-mogollon</code> con 9 commits, uno por cambio y en el orden del trabajo (setup, Tarea 1 en dos, Tarea 2 en cinco, documentación), con un mensaje que explica el porqué; no hace push. <code>AppServiceProvider</code> cambió en las dos tareas: el commit de la Tarea 1 lleva solo su binding. Descripción del PR en <code>salidas/entrega/pr.md</code>.</li>
+<li><strong>Verificación:</strong> el script se corrió en una copia descartable dentro del contenedor (el repo real quedó en <code>main</code>, intacto). La suite queda en verde en los 9 commits (5 → 11 → 23 → 28 → 50 tests); el árbol final es idéntico al de trabajo; autor Edwin Mogollón en todos.</li>
+<li><strong>Nota:</strong> los dos primeros commits heredan los 3 archivos originales que no pasan Pint; se corrigen en el commit del arreglo de SOP-114, como decidió Jose (#12).</li>
+<li><strong>Pendiente de Jose:</strong> quién ejecuta los commits (la regla vigente dice que los hace él) y el push.</li>
 </ul>

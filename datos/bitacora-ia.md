@@ -458,3 +458,16 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   credenciales) y que la cuenta fuera `eJme1992`. En SOLUCION.md, sección "Bitácora de IA" con el link
   y 14 filas: rechazos, correcciones, aceptaciones con condición y los errores de la IA.
 - **Pendiente:** verificar permisos en el repo de la prueba, rama, commits (Jose), PR y push final.
+
+### #28 · 2026-11-28 · Paso final: rama, commits y descripción del PR
+- **Pedido de Jose:** "arma todo el paso 4 vos" (rama, commits y descripción del PR).
+- **Qué hizo la IA:** `salidas/entrega/commits.sh` crea la rama `solucion/edwin-mogollon` con 9 commits,
+  uno por cambio y en el orden del trabajo (setup, Tarea 1 en dos, Tarea 2 en cinco, documentación),
+  con un mensaje que explica el porqué; no hace push. `AppServiceProvider` cambió en las dos tareas: el
+  commit de la Tarea 1 lleva solo su binding. Descripción del PR en `salidas/entrega/pr.md`.
+- **Verificación:** el script se corrió en una copia descartable dentro del contenedor (el repo real
+  quedó en `main`, intacto). La suite queda en verde en los 9 commits (5 → 11 → 23 → 28 → 50 tests);
+  el árbol final es idéntico al de trabajo; autor Edwin Mogollón en todos.
+- **Nota:** los dos primeros commits heredan los 3 archivos originales que no pasan Pint; se corrigen
+  en el commit del arreglo de SOP-114, como decidió Jose (#12).
+- **Pendiente de Jose:** quién ejecuta los commits (la regla vigente dice que los hace él) y el push.
