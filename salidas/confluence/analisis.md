@@ -39,6 +39,7 @@ Request, que hace Jose. El estado al 27/11 se conserva más abajo como registro.
 | 🧩 [Tarea 2 · Diseño de la solución](confluence:Tarea 2 · Diseño de la solución) | ¿Cómo se construye la Tarea 2? Árbol de componentes, árbol de métodos, contrato, front y pruebas | quien vaya a implementar o revisar el código |
 | 📐 [Tarea 3 · Plan de implementación](confluence:Tarea 3 · Plan de implementación) | ¿Cómo se implementaría la opción elegida? Archivos, infraestructura, colas, concurrencia, pruebas de carga y criterios de aceptación | quien vaya a implementar el aviso nocturno |
 | 🤖 [Bitácora de IA](confluence:Bitácora de IA) | ¿Qué se le pidió a la IA y qué se aceptó, corrigió o rechazó? | quien evalúe el criterio con el que se usó la IA |
+| ⚙️ [Cómo funciona el agente testLaboral](confluence:Cómo funciona el agente testLaboral) | ¿Cómo trabaja el agente? Reglas, skills, permisos, barreras, memoria y mapa de archivos | quien quiera entender o reutilizar el agente |
 
 ## Estado al 28/11/2026
 

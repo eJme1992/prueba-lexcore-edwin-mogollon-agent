@@ -1,0 +1,19 @@
+// Mapa de archivos del agente testLaboral y del repo de la prueba (trabajo nuevo).
+digraph mapa { rankdir=LR; nodesep=0.12; ranksep=0.35; node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=10]; edge [color="#97A0AF" arrowhead=none];
+ labelloc=t; label="Mapa de archivos: dos repos en la misma carpeta"; fontname="DejaVu Sans"; fontsize=13;
+ raiz [label="testLaboral/\nrepo del agente (público)" fillcolor="#DEEBFF" color="#0052CC"];
+ agent [label="AGENT.md\n(CLAUDE.md · AGENTS.md · GEMINI.md)\nquién soy y mis 3 reglas" fillcolor="#E3FCEF" color="#00875A"];
+ pol [label="politicas/\nautonomia.md · codigo.md\nqué puedo hacer y cómo escribo código" fillcolor="#E3FCEF" color="#00875A"];
+ skills [label=".claude/skills/\n10 procedimientos\n(analisis, depurar, desarrollar…)" fillcolor="#E3FCEF" color="#00875A"];
+ perm [label=".claude/settings.json\npermisos: allow · ask · deny" fillcolor="#FFEBE6" color="#DE350B"];
+ con [label="conocimiento/\narquitectura · prueba · tareas/\nlo que sé del sistema" fillcolor="#FFF0B3" color="#FF991F"];
+ datos [label="datos/\ndecisiones.md · bitacora-ia.md\nlo que se decidió y la historia" fillcolor="#FFF0B3" color="#FF991F"];
+ state [label="STATE.md\ndónde quedamos" fillcolor="#FFF0B3" color="#FF991F"];
+ herr [label="herramientas/\nlexcore.sh · git-personal.sh\nconfluence.py · render-confluence.py\nsetup-local.sh" fillcolor="#F4F5F7" color="#6B778C"];
+ guard [label=".constructor/ + pre-commit\nguarda-secretos.py\nbloquea credenciales" fillcolor="#FFEBE6" color="#DE350B"];
+ ev [label="eval/\ncasos.yaml · pruebas/ · funcional/\ncómo me pruebo" fillcolor="#F4F5F7" color="#6B778C"];
+ sal [label="salidas/confluence/\n*.md → *.html · diagramas/\nlo que publico" fillcolor="#F4F5F7" color="#6B778C"];
+ cred [label="credenciales.local.md\nsolo local, nunca al repo" fillcolor="#FFEBE6" color="#DE350B" style="rounded,filled,dashed"];
+ proy [label="prueba-lexcore-edwin-mogollon/\nrepo del proyecto (git propio,\nignorado por el agente)\nLos commits los hace Jose" fillcolor="#DEEBFF" color="#0052CC" style="rounded,filled,bold"];
+ raiz -> {agent pol skills perm con datos state herr guard ev sal cred proy};
+}

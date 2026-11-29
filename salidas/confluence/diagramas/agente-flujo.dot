@@ -1,0 +1,20 @@
+// Cómo trabaja el agente un pedido de Jose (trabajo nuevo).
+digraph flujo { rankdir=TB; nodesep=0.3; ranksep=0.32; node [fontname="DejaVu Sans" fontsize=10 style=filled]; edge [fontname="DejaVu Sans" fontsize=9 color="#6B778C"];
+ labelloc=t; label="Cómo trabaja un pedido"; fontname="DejaVu Sans"; fontsize=13;
+ pide [shape=box style="rounded,filled" label="Jose pide algo" fillcolor="#DEEBFF" color="#0052CC"];
+ abre [shape=box style="rounded,filled" label="Lee STATE.md y decisiones.md\n(dónde quedamos)" fillcolor="#FFF0B3" color="#FF991F"];
+ tipo [shape=diamond label="¿Consulta o cambio?" fillcolor="#F4F5F7" color="#97A0AF"];
+ resp [shape=box style="rounded,filled" label="Responde SIN modificar nada\n(«consultar no es modificar»)" fillcolor="#E3FCEF" color="#00875A"];
+ skill [shape=box style="rounded,filled" label="Elige la skill\nanalisis · depurar · desarrollar · informe…" fillcolor="#DEEBFF" color="#0052CC"];
+ amb [shape=diamond label="¿Hay una decisión\nde negocio o de diseño?" fillcolor="#F4F5F7" color="#97A0AF"];
+ dec [shape=box style="rounded,filled" label="skill decidir: opciones, consecuencias\ny recomendación → ESPERA a Jose" fillcolor="#FFEBE6" color="#DE350B"];
+ test [shape=box style="rounded,filled" label="Tests primero (en rojo)" fillcolor="#E3FCEF" color="#00875A"];
+ impl [shape=box style="rounded,filled" label="Implementa sobre la estructura existente\n(en Docker, sin tocar composer.lock)" fillcolor="#E3FCEF" color="#00875A"];
+ rev [shape=box style="rounded,filled" label="skill revisar: suite, Pint, comentarios,\nliterales, mutaciones, prueba real" fillcolor="#E3FCEF" color="#00875A"];
+ ok [shape=diamond label="¿Todo en verde?" fillcolor="#F4F5F7" color="#97A0AF"];
+ doc [shape=box style="rounded,filled" label="Documenta: SOLUCION.md · Confluence\nbitácora de IA (durante, con errores)" fillcolor="#FFF0B3" color="#FF991F"];
+ fin [shape=box style="rounded,filled" label="Actualiza STATE.md y commitea\nSOLO el repo del agente.\nLos commits del proyecto los hace Jose" fillcolor="#DEEBFF" color="#0052CC"];
+ pide -> abre -> tipo; tipo -> resp [label="consulta"]; tipo -> skill [label="cambio"];
+ skill -> amb; amb -> dec [label="sí"]; dec -> test [label="Jose decidió"]; amb -> test [label="no"];
+ test -> impl -> rev -> ok; ok -> impl [label="no: corrige" style=dashed]; ok -> doc [label="sí"]; doc -> fin;
+}

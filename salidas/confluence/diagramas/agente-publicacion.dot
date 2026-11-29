@@ -1,0 +1,10 @@
+// Cómo publica el agente en Confluence (trabajo nuevo).
+digraph pub { rankdir=LR; nodesep=0.3; node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=10]; edge [color="#6B778C" fontname="DejaVu Sans" fontsize=9];
+ labelloc=t; label="Publicación en Confluence"; fontname="DejaVu Sans"; fontsize=13;
+ md [label="salidas/confluence/*.md\nMarkdown con paneles,\nestados y links" fillcolor="#E3FCEF" color="#00875A"];
+ dot [label="diagramas/*.dot\nGraphviz → *.png" fillcolor="#E3FCEF" color="#00875A"];
+ ren [label="render-confluence.py\n→ *.html (storage format)\n+ lista de adjuntos" fillcolor="#F4F5F7" color="#6B778C"];
+ api [label="confluence.py publicar\n(en la Mac de Jose:\nel proxy del agente\nbloquea atlassian.net)" fillcolor="#F4F5F7" color="#6B778C"];
+ conf [label="Confluence\nespacio DDS" fillcolor="#DEEBFF" color="#0052CC"];
+ md -> ren; dot -> ren [label="imágenes"]; ren -> api [label="HTML + adjuntos"]; api -> conf [label="API REST\ncrea o actualiza"];
+}

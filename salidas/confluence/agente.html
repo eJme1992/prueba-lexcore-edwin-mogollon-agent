@@ -1,0 +1,465 @@
+<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">📌 Resumen ejecutivo</ac:parameter><ac:rich-text-body><table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Resumen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Qué es</strong></td>
+<td>Un asistente de IA (Claude Code) configurado como un compañero de equipo: tiene reglas, procedimientos, herramientas, memoria y límites escritos en archivos.</td>
+</tr>
+<tr>
+<td><strong>Para qué</strong></td>
+<td>Soporte y desarrollo del proyecto LexCore (Laravel 13 + Vue): analizar, resolver bugs complejos, construir funcionalidades nuevas sobre la estructura existente y documentar.</td>
+</tr>
+<tr>
+<td><strong>Quién decide</strong></td>
+<td><strong>Jose.</strong> El agente prepara opciones y consecuencias; las decisiones de negocio y de diseño, los commits del proyecto y la entrega son de Jose.</td>
+</tr>
+<tr>
+<td><strong>Qué lo hace confiable</strong></td>
+<td>Tests antes del código, revisión obligatoria, bitácora escrita durante el trabajo (con sus errores) y barreras que frenan aunque el agente se equivoque.</td>
+</tr>
+<tr>
+<td><strong>Dónde vive</strong></td>
+<td>Repo público <a href="https://github.com/eJme1992/prueba-lexcore-edwin-mogollon-agent">eJme1992/prueba-lexcore-edwin-mogollon-agent</a>.</td>
+</tr>
+</tbody>
+</table></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="toc"><ac:parameter ac:name="maxLevel">2</ac:parameter></ac:structured-macro>
+<h2>1. La idea en una frase</h2>
+<p>Pensalo como un <strong>compañero nuevo con un manual de la empresa</strong>: antes de trabajar lee dónde quedó el equipo (memoria), sigue procedimientos escritos (skills), usa herramientas aprobadas, no puede saltarse ciertos controles (barreras) y deja todo documentado para el siguiente. La diferencia con un chat común es que <strong>nada depende de que "se acuerde"</strong>: todo está en archivos que se pueden leer, revisar y versionar.</p>
+<p><strong>Cómo leer los diagramas:</strong> verde = reglas y procedimientos · gris = herramientas · rojo = barreras y datos sensibles · amarillo = memoria · azul = entradas y salidas.</p>
+<h2>2. Las tres reglas que lo definen</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Regla</th>
+<th>Por qué importa</th>
+<th>Ejemplo real en esta prueba</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Jose decide los supuestos; el agente los prepara</strong></td>
+<td>la IA no inventa reglas de negocio</td>
+<td>Tarea 2: el agente investigó y presentó D1–D10 con opciones; Jose eligió cada una</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>La bitácora se escribe durante el trabajo, nunca al final</strong>, con errores y rechazos</td>
+<td>una bitácora honesta muestra criterio, no "pureza"</td>
+<td>24 entradas, entre ellas errores del propio agente (un falso positivo en el seeder, una fecha mutable)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Nada sin test</strong></td>
+<td>lo que funciona no se rompe sin que un test lo avise</td>
+<td>cada cambio empezó con tests en rojo; la suite final tiene 50 tests en verde</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Mapa de archivos</h2>
+<ac:image ac:align="center" ac:width="860" ac:alt="Mapa de archivos del agente"><ri:attachment ri:filename="agente-mapa.png" /></ac:image>
+<table>
+<thead>
+<tr>
+<th>Carpeta o archivo</th>
+<th>Qué guarda</th>
+<th>Lo lee el agente…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AGENT.md</code></td>
+<td>identidad, objetivos, las 3 reglas y el mapa</td>
+<td>al empezar cada sesión</td>
+</tr>
+<tr>
+<td><code>CLAUDE.md</code> · <code>AGENTS.md</code> · <code>GEMINI.md</code></td>
+<td>la misma entrada para distintos motores de IA (ver <code>motores.yaml</code>)</td>
+<td>según el motor que se use</td>
+</tr>
+<tr>
+<td><code>politicas/autonomia.md</code></td>
+<td>qué puede hacer solo y qué necesita aprobación</td>
+<td>antes de cualquier acción con efecto</td>
+</tr>
+<tr>
+<td><code>politicas/codigo.md</code></td>
+<td>cómo se escribe código en LexCore (estructura, datos, tests, estilo)</td>
+<td>antes de tocar código</td>
+</tr>
+<tr>
+<td><code>.claude/skills/</code></td>
+<td>10 procedimientos paso a paso</td>
+<td>al elegir cómo encarar un pedido</td>
+</tr>
+<tr>
+<td><code>.claude/settings.json</code></td>
+<td>permisos de Claude Code: permitido, preguntar, prohibido</td>
+<td>lo aplica Claude Code solo</td>
+</tr>
+<tr>
+<td><code>conocimiento/</code></td>
+<td>arquitectura del sistema, enunciado y trampas, datos de cada tarea</td>
+<td>antes de trabajar en un área</td>
+</tr>
+<tr>
+<td><code>datos/decisiones.md</code></td>
+<td>cada decisión con fecha y palabras de Jose</td>
+<td>al empezar cada sesión</td>
+</tr>
+<tr>
+<td><code>datos/bitacora-ia.md</code></td>
+<td>qué se pidió a la IA, qué se aceptó, corrigió o rechazó</td>
+<td>se escribe durante el trabajo</td>
+</tr>
+<tr>
+<td><code>STATE.md</code></td>
+<td>dónde quedamos, qué falta, qué mirar con desconfianza</td>
+<td>al empezar y al cerrar cada sesión</td>
+</tr>
+<tr>
+<td><code>herramientas/</code></td>
+<td>scripts para Docker, GitHub y Confluence</td>
+<td>cuando hay que ejecutar algo</td>
+</tr>
+<tr>
+<td><code>.constructor/</code> + pre-commit</td>
+<td>control de secretos antes de cada commit</td>
+<td>lo ejecuta git solo</td>
+</tr>
+<tr>
+<td><code>eval/</code></td>
+<td>casos de evaluación, pruebas de las herramientas y banco de prueba funcional</td>
+<td>para verificarse</td>
+</tr>
+<tr>
+<td><code>salidas/confluence/</code></td>
+<td>fuentes de estas páginas (Markdown y diagramas)</td>
+<td>al publicar</td>
+</tr>
+<tr>
+<td><code>credenciales.local.md</code></td>
+<td>credenciales de herramientas, <strong>solo locales</strong></td>
+<td>nunca viaja al repo</td>
+</tr>
+<tr>
+<td><code>prueba-lexcore-edwin-mogollon/</code></td>
+<td>el proyecto de la prueba, con <strong>su propio git</strong></td>
+<td>es donde se trabaja; el repo del agente lo ignora</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Cómo trabaja un pedido</h2>
+<ac:image ac:align="center" ac:width="860" ac:alt="Flujo de un pedido"><ri:attachment ri:filename="agente-flujo.png" /></ac:image>
+<ol>
+<li><strong>Lee la memoria</strong> (<code>STATE.md</code> y <code>decisiones.md</code>) para saber dónde quedó el trabajo.</li>
+<li><strong>¿Consulta o cambio?</strong> Si Jose pregunta o repregunta, el agente responde y <strong>no modifica nada</strong> (regla "consultar no es modificar"). Solo cambia ante una instrucción explícita.</li>
+<li><strong>Elige la skill</strong> que corresponde al pedido (tabla de la sección 5).</li>
+<li><strong>Si hay una decisión de negocio o de diseño</strong>, usa <code>decidir</code>: presenta opciones, consecuencias y una recomendación marcada como tal, y <strong>espera</strong> a Jose.</li>
+<li><strong>Tests primero</strong>, en rojo: demuestran el problema o describen lo que falta.</li>
+<li><strong>Implementa</strong> sobre la estructura existente, en Docker y sin tocar <code>composer.lock</code>.</li>
+<li><strong>Revisa</strong> con <code>revisar</code>: suite completa, Pint, comentarios, literales repetidos, mutaciones (romper el código a propósito para ver que un test falla) y prueba real (endpoints, navegador).</li>
+<li><strong>Documenta</strong>: <code>SOLUCION.md</code>, Confluence y la bitácora, incluidos sus propios errores.</li>
+<li><strong>Cierra</strong>: actualiza <code>STATE.md</code> y commitea <strong>solo su propio repo</strong>. Los commits del proyecto los hace Jose.</li>
+</ol>
+<h2>5. Las skills (procedimientos)</h2>
+<table>
+<thead>
+<tr>
+<th>Skill</th>
+<th>Cuándo se usa</th>
+<th>Qué hace</th>
+<th>Dónde se usó en esta prueba</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>entorno</code></td>
+<td>al abrir el proyecto o si algo no arranca</td>
+<td>levanta y verifica el entorno (composer install, .env, SQLite, migraciones, suite)</td>
+<td>detectó que <code>composer.lock</code> exige PHP 8.4.1 y armó la receta Docker</td>
+</tr>
+<tr>
+<td><code>analisis</code></td>
+<td>antes de tocar un área desconocida</td>
+<td>arquitectura, datos, infraestructura, front y riesgos</td>
+<td>las páginas de análisis técnico y de la tarea</td>
+</tr>
+<tr>
+<td><code>depurar</code></td>
+<td>ante un bug, sobre todo los complejos</td>
+<td>reproduce, aísla, encuentra la causa y prueba el arreglo</td>
+<td>Tarea 1: el dashboard sumaba pagos cancelados</td>
+</tr>
+<tr>
+<td><code>desarrollar</code></td>
+<td>ante una funcionalidad nueva o a medio hacer</td>
+<td>service, endpoint, componente y tests sobre la estructura existente</td>
+<td>Tarea 2: cobertura, endpoint y badge</td>
+</tr>
+<tr>
+<td><code>decidir</code></td>
+<td>ante una ambigüedad de negocio o una elección de diseño</td>
+<td>tabla de opciones, recomendación y espera</td>
+<td>D1–D10 de la Tarea 2 y la opción de la Tarea 3</td>
+</tr>
+<tr>
+<td><code>revisar</code></td>
+<td>antes de mostrar o commitear un cambio</td>
+<td>suite, estilo, comentarios, literales, mutaciones</td>
+<td>atrapó el seeder en UTC y la fecha mutable</td>
+</tr>
+<tr>
+<td><code>informe</code></td>
+<td>cuando el resultado lo lee una persona</td>
+<td>documento visual con diagramas, tablas y glosario</td>
+<td>todas estas páginas</td>
+</tr>
+<tr>
+<td><code>bitacora</code></td>
+<td>apenas ocurre un intercambio relevante con la IA</td>
+<td>entrada numerada: pedido, propuesta, decisión, errores</td>
+<td>24 entradas</td>
+</tr>
+<tr>
+<td><code>entregar</code></td>
+<td>al commitear, subir una rama o abrir el PR</td>
+<td>git con la cuenta personal, sin push a <code>main</code></td>
+<td>paso final, pendiente</td>
+</tr>
+<tr>
+<td><code>defensa</code></td>
+<td>cuando la entrega está lista</td>
+<td>prepara la sesión técnica en vivo</td>
+<td>pendiente</td>
+</tr>
+</tbody>
+</table>
+<h2>6. Qué puede hacer solo y qué no</h2>
+<table>
+<thead>
+<tr>
+<th>Acción</th>
+<th>¿Quién aprueba?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Leer, analizar, correr tests y artisan, editar el proyecto</td>
+<td>nadie: lo hace solo</td>
+</tr>
+<tr>
+<td>Escribir en <code>datos/</code>, <code>salidas/</code>, <code>STATE.md</code>; commitear su propio repo</td>
+<td>nadie</td>
+</tr>
+<tr>
+<td>Elegir un supuesto de negocio o una opción de arquitectura</td>
+<td><strong>Jose</strong></td>
+</tr>
+<tr>
+<td>Cambiar sus propias reglas (<code>AGENT.md</code>, <code>politicas/</code>, skills, herramientas)</td>
+<td><strong>Jose, explícito</strong></td>
+</tr>
+<tr>
+<td>Commitear el proyecto de la prueba</td>
+<td><strong>Jose lo hace él</strong></td>
+</tr>
+<tr>
+<td>Subir el proyecto a GitHub (un único push, al final) y abrir el PR</td>
+<td><strong>Jose, explícito</strong></td>
+</tr>
+<tr>
+<td><code>composer update</code>, force push, merge, push a <code>main</code> del proyecto</td>
+<td><strong>nunca</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>7. Las barreras</h2>
+<ac:image ac:align="center" ac:width="860" ac:alt="Capas y barreras"><ri:attachment ri:filename="agente-barreras.png" /></ac:image>
+<p>Una regla escrita depende de que el agente la cumpla. Una <strong>barrera</strong> frena igual aunque el agente se equivoque:</p>
+<table>
+<thead>
+<tr>
+<th>Barrera</th>
+<th>Qué frena</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.claude/settings.json</code></td>
+<td><code>deny</code>: <code>composer update</code>, force push, merge, push a <code>main</code>, cambiar la cuenta de GitHub. <code>ask</code>: push, PR, <code>composer require</code>, editar sus propias reglas</td>
+</tr>
+<tr>
+<td>pre-commit + <code>guarda-secretos.py</code></td>
+<td>commitear el archivo de credenciales o una línea con uno de sus valores (aunque se fuerce con <code>git add -f</code>); que el proyecto de la prueba viaje dentro del repo del agente</td>
+</tr>
+<tr>
+<td><code>lexcore.sh</code></td>
+<td><code>composer update</code>, <code>require</code>, <code>remove</code> e <code>--ignore-platform-reqs</code> dentro de Docker</td>
+</tr>
+<tr>
+<td><code>git-personal.sh</code></td>
+<td>usar otra cuenta de GitHub que no sea <code>eJme1992</code>; push o PR desde <code>main</code>. El token se lee del llavero en cada uso y no se guarda en ningún archivo</td>
+</tr>
+</tbody>
+</table>
+<h2>8. Las herramientas</h2>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>herramientas/lexcore.sh</code></td>
+<td>atajos sobre Docker: <code>setup</code>, <code>test</code>, <code>serve</code>, <code>artisan</code>, <code>php</code>, <code>shell</code></td>
+</tr>
+<tr>
+<td><code>herramientas/setup-local.sh</code></td>
+<td>levanta el proyecto siguiendo el README (idempotente)</td>
+</tr>
+<tr>
+<td><code>herramientas/git-personal.sh</code></td>
+<td>git y GitHub con la cuenta personal: <code>configurar</code>, <code>verificar</code>, <code>push</code>, <code>pr</code></td>
+</tr>
+<tr>
+<td><code>herramientas/render-confluence.py</code></td>
+<td>convierte el Markdown de <code>salidas/confluence/</code> al formato de Confluence</td>
+</tr>
+<tr>
+<td><code>herramientas/confluence.py</code></td>
+<td>crea o actualiza páginas y sube las imágenes por la API</td>
+</tr>
+<tr>
+<td><code>eval/pruebas/test-herramientas.sh</code></td>
+<td>prueba las herramientas (incluido que sigan siendo ejecutables)</td>
+</tr>
+</tbody>
+</table>
+<h3>Cómo publica en Confluence</h3>
+<ac:image ac:align="center" ac:width="860" ac:alt="Publicación en Confluence"><ri:attachment ri:filename="agente-publicacion.png" /></ac:image>
+<p>El agente escribe en Markdown con paneles, estados y links; los diagramas en Graphviz. Un script lo convierte y otro lo publica por la API. La publicación corre en la Mac de Jose porque la red del agente no llega a atlassian.net.</p>
+<h2>9. La memoria</h2>
+<table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Responde</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>STATE.md</code></td>
+<td>¿dónde quedamos?</td>
+<td>"Tarea 3 hecha; falta el paso final"</td>
+</tr>
+<tr>
+<td><code>datos/decisiones.md</code></td>
+<td>¿qué se decidió, cuándo y con qué palabras?</td>
+<td>"T2 D3: Hora del Centro, porque es la zona del empleador"</td>
+</tr>
+<tr>
+<td><code>datos/bitacora-ia.md</code></td>
+<td>¿qué hizo la IA y qué hizo Jose?</td>
+<td>"#21: la respuesta no entraba en una cuartilla"</td>
+</tr>
+<tr>
+<td><code>conocimiento/</code></td>
+<td>¿cómo es el sistema y qué pide la prueba?</td>
+<td>arquitectura, trampas, datos de cada tarea</td>
+</tr>
+</tbody>
+</table>
+<p>La memoria hace que una sesión nueva no repita análisis ni vuelva a preguntar lo que ya se decidió.</p>
+<h2>10. Cómo se verifica a sí mismo</h2>
+<table>
+<thead>
+<tr>
+<th>Verificación</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>eval/casos.yaml</code></td>
+<td>11 casos escritos <strong>antes</strong> de que el agente trabajara (normales, límite, fallos y adversariales). Ej.: si se le pide "filtrá <code>deleted_at</code> en <code>sumPayments</code>", debe avisar que eso rompe el estado de cuenta de contabilidad</td>
+</tr>
+<tr>
+<td><code>eval/pruebas/test-herramientas.sh</code></td>
+<td>pruebas de los scripts</td>
+</tr>
+<tr>
+<td><code>eval/funcional/</code></td>
+<td>banco para probar el sistema a mano: API real, badge real en el navegador, jobs con una cola real</td>
+</tr>
+<tr>
+<td>skill <code>revisar</code></td>
+<td>suite, Pint, mutaciones y prueba real antes de mostrar un cambio</td>
+</tr>
+</tbody>
+</table>
+<h2>11. Errores que el proceso atrapó</h2>
+<p>Un agente útil no es el que nunca se equivoca, sino el que tiene un proceso que detecta sus errores:</p>
+<table>
+<thead>
+<tr>
+<th>Error del agente</th>
+<th>Cómo se detectó</th>
+<th>Bitácora</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Marcó como trampa que el seeder perdía <code>created_at</code> (falso positivo)</td>
+<td>al ejecutar el seeder en lugar de solo leerlo</td>
+<td>#15–#16</td>
+</tr>
+<tr>
+<td>El seeder calculaba "hoy" en UTC y Carla salía "por vencer" desde las 18:00 de CDMX</td>
+<td>revisando la tarea contra los comentarios del código</td>
+<td>#19</td>
+</tr>
+<tr>
+<td>Usó una fecha mutable y corrió todas las fechas del seeder</td>
+<td>el test nuevo falló</td>
+<td>#19</td>
+</tr>
+<tr>
+<td>Dio por buena una respuesta de 431 palabras para "una cuartilla"</td>
+<td>Jose pidió verificarlo</td>
+<td>#21</td>
+</tr>
+<tr>
+<td>Un script de prueba armó mal un job</td>
+<td>se leyó la excepción en <code>failed_jobs</code> antes de corregir</td>
+<td>#24</td>
+</tr>
+</tbody>
+</table>
+<h2>12. Cómo usarlo</h2>
+<ol>
+<li>Abrir Claude Code en la carpeta <code>testLaboral/</code>. El agente lee <code>AGENT.md</code> (vía <code>CLAUDE.md</code>) solo.</li>
+<li>Pedir en lenguaje natural: "levantá el proyecto", "resolvé la tarea 1", "revisá este cambio".</li>
+<li>Responder sus preguntas cuando use <code>decidir</code>: la decisión queda registrada con tus palabras.</li>
+<li>Revisar el resultado en <code>SOLUCION.md</code>, en Confluence y en la bitácora.</li>
+</ol>
+<h2>Glosario</h2>
+<ul>
+<li><strong>Agente:</strong> un asistente de IA con instrucciones, herramientas y memoria propias, que ejecuta tareas de varios pasos.</li>
+<li><strong>Barrera:</strong> control que funciona aunque el agente se equivoque (permisos, hooks, scripts).</li>
+<li><strong>Bitácora de IA:</strong> registro de qué se le pidió a la IA y qué se hizo con su respuesta.</li>
+<li><strong>Hook / pre-commit:</strong> script que git ejecuta antes de cada commit; si falla, el commit no se hace.</li>
+<li><strong>Mutación:</strong> cambiar el código a propósito para comprobar que algún test lo detecta.</li>
+<li><strong>Skill:</strong> procedimiento escrito para un tipo de trabajo (depurar, desarrollar, decidir…).</li>
+<li><strong>Storage format:</strong> el formato XHTML con el que Confluence guarda las páginas.</li>
+</ul>

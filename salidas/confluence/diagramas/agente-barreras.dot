@@ -1,0 +1,16 @@
+// Capas y barreras del agente (trabajo nuevo).
+digraph capas { rankdir=TB; nodesep=0.25; ranksep=0.4; node [shape=box style="rounded,filled" fontname="DejaVu Sans" fontsize=10]; edge [color="#6B778C" fontname="DejaVu Sans" fontsize=9];
+ labelloc=t; label="Del pedido al resultado: seis capas"; fontname="DejaVu Sans"; fontsize=13;
+ r [label="1. Reglas — AGENT.md · politicas/\nquién soy, qué puedo hacer solo, cómo escribo código" fillcolor="#E3FCEF" color="#00875A"];
+ s [label="2. Procedimientos — .claude/skills/ (10 skills)\ncómo se hace cada tipo de trabajo, paso a paso" fillcolor="#E3FCEF" color="#00875A"];
+ h [label="3. Herramientas — herramientas/*.sh, *.py · Docker\nlos comandos que ejecutan el trabajo" fillcolor="#F4F5F7" color="#6B778C"];
+ subgraph cluster_b { label="4. Barreras: frenan aunque el agente se equivoque" fontname="DejaVu Sans" fontsize=11 style=rounded color="#DE350B";
+  b1 [label="settings.json\nallow · ask · deny" fillcolor="#FFEBE6" color="#DE350B"];
+  b2 [label="pre-commit\nguarda-secretos.py" fillcolor="#FFEBE6" color="#DE350B"];
+  b3 [label="lexcore.sh\nsin composer update" fillcolor="#FFEBE6" color="#DE350B"];
+  b4 [label="git-personal.sh\nsolo eJme1992" fillcolor="#FFEBE6" color="#DE350B"]; }
+ o [label="6. Salidas — código del proyecto · SOLUCION.md · Confluence" fillcolor="#DEEBFF" color="#0052CC"];
+ m [label="5. Memoria — STATE.md · decisiones.md · bitacora-ia.md · conocimiento/\nlo que la próxima sesión necesita saber" fillcolor="#FFF0B3" color="#FF991F"];
+ r -> s -> h; h -> {b1 b2 b3 b4}; {b1 b2 b3 b4} -> o; o -> m [label="se registra"];
+ m -> r [label="la próxima sesión empieza leyendo esto" style=dashed constraint=false];
+}

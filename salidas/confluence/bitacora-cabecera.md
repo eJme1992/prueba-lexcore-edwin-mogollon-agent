@@ -40,6 +40,7 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 | 22 | 28/11 | Revisión final de las tres tareas | 4 hallazgos de la IA; Jose decide D10 y confirma el aviso diario | {{estado:HECHO}} |
 | 23 | 28/11 | Prueba funcional en local, back y front | todo según lo esperado; el badge real probado en Chrome | {{estado:HECHO}} |
 | 24 | 28/11 | Jobs con una cola y un worker reales | todo DONE, incluido un job del código anterior; 2 errores del banco de la IA | {{estado:HECHO}} |
+| 25 | 28/11 | Página "Cómo funciona el agente testLaboral" | 4 diagramas; corte de línea en Confluence detectado al verificar | {{estado:HECHO}} |
 
 > [!TIP] Por qué hay tantas entradas antes del código
 > Primero quise que el agente manejara herramientas y documentara con claridad: si se puede

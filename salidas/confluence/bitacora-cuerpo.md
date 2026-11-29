@@ -427,3 +427,16 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   contenedor (se paró solo ese contenedor y se usó `--execute`); el script de payload viejo bajaba el
   contador de propiedades sin haber quitado ninguna y el job falló. Se investigó la excepción en
   `failed_jobs` antes de corregir: el error era del banco, no del código.
+
+### #25 · 2026-11-28 · Página "Cómo funciona el agente testLaboral"
+- **Pedido de Jose:** una página que explique cómo funciona el agente, entendible para un junior, con
+  esquemas, diagramas de flujo y mapa de archivos.
+- **Qué hizo la IA:** página nueva bajo "Desarrollo de software" con 4 diagramas (mapa de archivos, flujo
+  de un pedido, seis capas con las barreras, publicación en Confluence), tablas de skills, permisos,
+  barreras, herramientas y memoria, los errores que atrapó el proceso y un glosario. La sumó al índice
+  de "Análisis".
+- **Corrección propia:** el primer diagrama de capas salió enredado y se rehízo; al verificar la página
+  en Confluence, los saltos de línea dentro de los párrafos se veían como cortes duros. Se unieron las
+  líneas en la fuente de esta página.
+- **Pendiente de Jose:** el mismo corte afecta a las otras páginas; arreglarlo para todas es cambiar
+  `render-confluence.py`, que requiere su aprobación.
