@@ -415,3 +415,15 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   con 7 casos y clics en los botones.
 - **Resultado:** todo según lo esperado; sin errores en la consola. Detalle en `eval/funcional/README.md`.
 - **Nota:** el 404 trae la traza porque el entorno local tiene `APP_DEBUG=true`; en producción va en `false`.
+
+### #24 · 2026-11-28 · Jobs probados con una cola y un worker reales
+- **Pregunta de Jose:** "¿también probaste los jobs?". **Respuesta honesta de la IA:** solo en modo
+  `sync`, que no serializa ni pasa por la cola; propuso probarlo con `QUEUE_CONNECTION=database`. Jose dijo que sí.
+- **Resultado:** jobs nuevos con y sin período, un job con el payload del código anterior (solo
+  `userId`) y `queue:restart` con un worker corriendo: todo DONE, `failed_jobs` vacía.
+- **Hallazgo:** Laravel 13 no serializa propiedades con su valor por defecto; un job nuevo sin período
+  tiene el mismo payload que uno viejo. Confirma la decisión de `period` no promovido.
+- **Errores de la IA en el banco (2):** `tinker` con un archivo queda esperando entrada y colgó el
+  contenedor (se paró solo ese contenedor y se usó `--execute`); el script de payload viejo bajaba el
+  contador de propiedades sin haber quitado ninguna y el job falló. Se investigó la excepción en
+  `failed_jobs` antes de corregir: el error era del banco, no del código.

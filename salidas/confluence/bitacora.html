@@ -179,6 +179,13 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 <td>todo según lo esperado; el badge real probado en Chrome</td>
 <td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
 </tr>
+<tr>
+<td>24</td>
+<td>28/11</td>
+<td>Jobs con una cola y un worker reales</td>
+<td>todo DONE, incluido un job del código anterior; 2 errores del banco de la IA</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+</tr>
 </tbody>
 </table>
 <ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Por qué hay tantas entradas antes del código</ac:parameter><ac:rich-text-body><p>Primero quise que el agente manejara herramientas y documentara con claridad: si se puede
@@ -623,4 +630,17 @@ reglas: <code>flujos/bitacora.md</code>. Solo intercambios reales.</p>
   con 7 casos y clics en los botones.</li>
 <li><strong>Resultado:</strong> todo según lo esperado; sin errores en la consola. Detalle en <code>eval/funcional/README.md</code>.</li>
 <li><strong>Nota:</strong> el 404 trae la traza porque el entorno local tiene <code>APP_DEBUG=true</code>; en producción va en <code>false</code>.</li>
+</ul>
+<h3>#24 · 2026-11-28 · Jobs probados con una cola y un worker reales</h3>
+<ul>
+<li><strong>Pregunta de Jose:</strong> "¿también probaste los jobs?". <strong>Respuesta honesta de la IA:</strong> solo en modo
+  <code>sync</code>, que no serializa ni pasa por la cola; propuso probarlo con <code>QUEUE_CONNECTION=database</code>. Jose dijo que sí.</li>
+<li><strong>Resultado:</strong> jobs nuevos con y sin período, un job con el payload del código anterior (solo
+  <code>userId</code>) y <code>queue:restart</code> con un worker corriendo: todo DONE, <code>failed_jobs</code> vacía.</li>
+<li><strong>Hallazgo:</strong> Laravel 13 no serializa propiedades con su valor por defecto; un job nuevo sin período
+  tiene el mismo payload que uno viejo. Confirma la decisión de <code>period</code> no promovido.</li>
+<li><strong>Errores de la IA en el banco (2):</strong> <code>tinker</code> con un archivo queda esperando entrada y colgó el
+  contenedor (se paró solo ese contenedor y se usó <code>--execute</code>); el script de payload viejo bajaba el
+  contador de propiedades sin haber quitado ninguna y el job falló. Se investigó la excepción en
+  <code>failed_jobs</code> antes de corregir: el error era del banco, no del código.</li>
 </ul>
