@@ -406,3 +406,12 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   Tarea 3, "se avisa todos los días"; corregir los otros tres; **no** empezar todavía el paso final.
 - **Verificación:** 3 tests del comando en rojo primero; después 50 tests en verde (80 aserciones),
   Pint en verde. Constancias con el seeder: Ana y Luis vigentes con fecha, Carla y Pedro "vencida".
+
+### #23 · 2026-11-28 · Prueba funcional en local, back y front
+- **Pedido de Jose:** correr todo el sistema en local y probarlo a mano, más allá de los tests.
+- **Qué hizo la IA:** un banco en `eval/funcional/` (repo del agente) que sirve en el mismo origen la
+  API real, los archivos reales del badge y una página de prueba, sin instalar Vue ni tocar el
+  proyecto. Back: endpoints, comando, servicio del estado de cuenta y job. Front: el badge en Chrome
+  con 7 casos y clics en los botones.
+- **Resultado:** todo según lo esperado; sin errores en la consola. Detalle en `eval/funcional/README.md`.
+- **Nota:** el 404 trae la traza porque el entorno local tiene `APP_DEBUG=true`; en producción va en `false`.

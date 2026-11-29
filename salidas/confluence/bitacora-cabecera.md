@@ -38,6 +38,7 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 | 20 | 28/11 | Tarea 3: criterio de Jose y plan de implementación | Jose elige C + filtro de B con argumento propio; 5 aportes de la IA aceptados | {{estado:HECHO}} |
 | 21 | 28/11 | Tarea 3: la respuesta no entraba en una cuartilla | 1 error de la IA (medida de cuartilla); versión de 214 palabras aprobada | {{estado:HECHO}} |
 | 22 | 28/11 | Revisión final de las tres tareas | 4 hallazgos de la IA; Jose decide D10 y confirma el aviso diario | {{estado:HECHO}} |
+| 23 | 28/11 | Prueba funcional en local, back y front | todo según lo esperado; el badge real probado en Chrome | {{estado:HECHO}} |
 
 > [!TIP] Por qué hay tantas entradas antes del código
 > Primero quise que el agente manejara herramientas y documentara con claridad: si se puede

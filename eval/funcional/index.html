@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Prueba funcional · CoverageBadge</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vue3-sfc-loader/dist/vue3-sfc-loader.js"></script>
+</head>
+<body class="bg-gray-50 p-8 font-sans">
+  <h1 class="text-xl font-semibold mb-1">Prueba funcional · CoverageBadge.vue (archivo real del proyecto)</h1>
+  <p class="text-sm text-gray-600 mb-6">Cada fila monta el componente con un <code>user-id</code> contra la API real de Laravel.
+    Las respuestas se demoran 1,5 s a propósito para ver el estado de carga.</p>
+  <div id="app">
+    <table class="text-sm">
+      <tr v-for="c in casos" :key="c.id" class="border-b">
+        <td class="py-3 pr-6 text-gray-700 w-96">{{ c.label }}</td>
+        <td class="py-3"><coverage-badge :user-id="c.id" @renew="registrar('renew', c.id)" @contract="registrar('contract', c.id)" /></td>
+      </tr>
+    </table>
+    <h2 class="mt-8 font-semibold">Eventos emitidos por el botón</h2>
+    <ul id="eventos" class="text-sm text-gray-700 list-disc ml-6">
+      <li v-for="(e, i) in eventos" :key="i">{{ e }}</li>
+      <li v-if="!eventos.length" class="text-gray-400">ninguno todavía</li>
+    </ul>
+  </div>
+  <script>
+    // Demora y error de red simulados solo en el banco: el componente no se toca.
+    const realFetch = window.fetch.bind(window);
+    window.fetch = (url, opts) => new Promise((resolve, reject) => setTimeout(() => {
+      if (String(url).includes('/users/777/')) { reject(new TypeError('Failed to fetch')); return; }
+      realFetch(url, opts).then(resolve, reject);
+    }, 1500));
+
+    const { loadModule } = window['vue3-sfc-loader'];
+    const options = {
+      moduleCache: { vue: Vue },
+      async getFile(url) {
+        const res = await realFetch(url);
+        if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+        return { getContentData: () => res.text(), type: url.endsWith('.vue') ? '.vue' : '.mjs' };
+      },
+      addStyle() {},
+    };
+    const casos = [
+      { id: 1, label: 'Ana · plan pagado que vence en 3 meses → active' },
+      { id: 2, label: 'Luis · vence hoy → expiring_soon' },
+      { id: 3, label: 'Carla · venció ayer → expired, «Renovar»' },
+      { id: 4, label: 'Pedro · último plan impago (D7) → expired, «Renovar»' },
+      { id: 5, label: 'Nuevo · nunca contrató (D4) → expired, «Contratar»' },
+      { id: 999, label: 'Usuario inexistente → 404 → estado de error' },
+      { id: 777, label: 'Error de red simulado → estado de error' },
+    ];
+    Vue.createApp({
+      components: { CoverageBadge: Vue.defineAsyncComponent(() => loadModule('/src/components/CoverageBadge.vue', options)) },
+      data: () => ({ casos, eventos: [] }),
+      methods: { registrar(evento, id) { this.eventos.push(`usuario ${id} → evento «${evento}»`); } },
+    }).mount('#app');
+  </script>
+</body>
+</html>
