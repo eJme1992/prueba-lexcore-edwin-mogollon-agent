@@ -524,20 +524,13 @@ class SendExpiryEmailJob implements ShouldQueue, ShouldBeUnique
 <li><code>Mail::to($user-&gt;email)-&gt;send(new CoverageExpiringMail($user-&gt;name, $summary-&gt;expiresAt))</code>.</li>
 <li><code>$notices-&gt;record($user-&gt;id, $summary-&gt;expiresAt, $noticeDate)</code>.</li>
 <li>Métrica <code>Sent</code>.</li>
-<li>Errores del envío (<code>catch</code> alrededor del paso 6.2):
-   - <code>Symfony\Component\Mailer\Exception\UnexpectedResponseException</code> con <code>getCode()</code> entre 500 y 599 (rechazo permanente SMTP): métrica <code>FailedPermanent</code> y <code>$this-&gt;fail($e)</code>. <strong>No se reintenta.</strong>
-   - Cualquier otro error (código 4xx, caída de conexión, timeout): se relanza. Laravel reintenta con el backoff y <code>ThrottlesExceptionsWithRedis</code> frena a todos los workers si el proveedor está caído.</li>
+<li>Errores del envío (<code>catch</code> alrededor del paso 6.2): - <code>Symfony\Component\Mailer\Exception\UnexpectedResponseException</code> con <code>getCode()</code> entre 500 y 599 (rechazo permanente SMTP): métrica <code>FailedPermanent</code> y <code>$this-&gt;fail($e)</code>. <strong>No se reintenta.</strong> - Cualquier otro error (código 4xx, caída de conexión, timeout): se relanza. Laravel reintenta con el backoff y <code>ThrottlesExceptionsWithRedis</code> frena a todos los workers si el proveedor está caído.</li>
 </ol>
 <p><code>failed(?Throwable $e)</code>: métrica <code>Failed</code> y <code>Log::channel(config('coverage.notices.alert_channel'))-&gt;error('Aviso de vencimiento fallido', ['user_id' =&gt; $this-&gt;userId, 'error' =&gt; $e?-&gt;getMessage()])</code>.</p>
 <h3>4.8 <code>coverage:notify-expiring</code></h3>
 <ul>
 <li>Firma: <code>coverage:notify-expiring {--dry-run : Cuenta los candidatos sin despachar jobs}</code>.</li>
-<li><code>handle(CoverageService $coverage, ICoverageRepository $coverages, CoverageNoticeMetrics $metrics): int</code>:
-  1. <code>['from' =&gt; $from, 'to' =&gt; $to] = $coverage-&gt;expiringSoonWindow()</code> y <code>$noticeDate = $from</code>.
-  2. <code>$coverages-&gt;chunkCandidateUserIds($from, $to, config('coverage.notices.chunk_size'), function (array $ids) use (…) { … })</code>: suma <code>count($ids)</code>; si no es <code>--dry-run</code>, <code>SendExpiryEmailJob::dispatch($id)</code> por cada ID.
-  3. Sin <code>--dry-run</code>: métrica <code>Candidates</code> con el total.
-  4. Salida: <code>Ventana {from} a {to}: {n} candidatos[, {n} jobs despachados]. Memoria pico: {MB} MB.</code> (<code>memory_get_peak_usage(true)</code>), y un <code>Log::info</code> con los mismos datos.
-  5. Devuelve <code>self::SUCCESS</code>.</li>
+<li><code>handle(CoverageService $coverage, ICoverageRepository $coverages, CoverageNoticeMetrics $metrics): int</code>: 1. <code>['from' =&gt; $from, 'to' =&gt; $to] = $coverage-&gt;expiringSoonWindow()</code> y <code>$noticeDate = $from</code>. 2. <code>$coverages-&gt;chunkCandidateUserIds($from, $to, config('coverage.notices.chunk_size'), function (array $ids) use (…) { … })</code>: suma <code>count($ids)</code>; si no es <code>--dry-run</code>, <code>SendExpiryEmailJob::dispatch($id)</code> por cada ID. 3. Sin <code>--dry-run</code>: métrica <code>Candidates</code> con el total. 4. Salida: <code>Ventana {from} a {to}: {n} candidatos[, {n} jobs despachados]. Memoria pico: {MB} MB.</code> (<code>memory_get_peak_usage(true)</code>), y un <code>Log::info</code> con los mismos datos. 5. Devuelve <code>self::SUCCESS</code>.</li>
 <li>Correrlo dos veces en la misma noche es seguro: <code>ShouldBeUnique</code> descarta los jobs de usuarios que todavía están en cola, y el registro de avisos descarta los ya enviados.</li>
 </ul>
 <h3>4.9 <code>coverage:notices-report</code></h3>

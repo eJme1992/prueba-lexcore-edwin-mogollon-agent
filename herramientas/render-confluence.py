@@ -78,6 +78,17 @@ def separar_bloques(texto):
     return "\n".join(out)
 
 
+def unir_lineas(x):
+    """Confluence muestra cada salto de linea dentro de un parrafo como un corte duro. El Markdown
+    fuente se escribe en lineas de ~100 caracteres: se unen dentro de p, li, td y th (no en pre)."""
+    pres = []
+    x = re.sub(r"<pre>.*?</pre>", lambda m: pres.append(m.group(0)) or f"@@PRE{len(pres) - 1}@@", x, flags=re.S)
+    def una(m):
+        return "<" + m.group(1) + ">" + re.sub(r"\s*\n\s*", " ", m.group(2)) + "</" + m.group(1) + ">"
+    x = re.sub(r"<(p|li|td|th)>(.*?)</\1>", una, x, flags=re.S)
+    return re.sub(r"@@PRE(\d+)@@", lambda m: pres[int(m.group(1))], x)
+
+
 def render(texto):
     lineas, out, i = texto.splitlines(), [], 0
     while i < len(lineas):
@@ -95,7 +106,7 @@ def render(texto):
             x = macro(PANEL[tipo], {"title": titulo} if titulo else {}, interior)
         out += ["", guardar(x), ""]
     md = en_linea(separar_bloques("\n".join(out)))
-    return markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists"], output_format="xhtml")
+    return unir_lineas(markdown.markdown(md, extensions=["tables", "fenced_code", "sane_lists"], output_format="xhtml"))
 
 
 def restaurar(x):

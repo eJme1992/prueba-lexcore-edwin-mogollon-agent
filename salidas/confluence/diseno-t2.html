@@ -29,8 +29,7 @@
 </tbody>
 </table></ac:rich-text-body></ac:structured-macro>
 <ac:structured-macro ac:name="toc"><ac:parameter ac:name="maxLevel">2</ac:parameter></ac:structured-macro>
-<p><strong>Cómo leer los diagramas:</strong> verde = archivo <strong>nuevo</strong> · azul = se <strong>implementa o modifica</strong> ·
-gris = <strong>sin cambios</strong>. ◆ y "D1…D8" remiten a las decisiones de negocio.</p>
+<p><strong>Cómo leer los diagramas:</strong> verde = archivo <strong>nuevo</strong> · azul = se <strong>implementa o modifica</strong> · gris = <strong>sin cambios</strong>. ◆ y "D1…D8" remiten a las decisiones de negocio.</p>
 <h2>1. Por qué esta arquitectura</h2>
 <table>
 <thead>
@@ -208,14 +207,11 @@ gris = <strong>sin cambios</strong>. ◆ y "D1…D8" remiten a las decisiones de
 <h3>Cómo calcula <code>summarize()</code></h3>
 <ac:image ac:align="center" ac:width="860" ac:alt="Regla de cobertura con las decisiones tomadas"><ri:attachment ri:filename="t2-regla-decidida.png" /></ac:image>
 <ol>
-<li>Pide al repositorio el plan más reciente. <strong>Sin planes</strong> → <code>Expired</code>, <code>expiresAt: null</code>,
-   <code>contractedAt: null</code> (el front mostrará <strong>Contratar</strong>).</li>
+<li>Pide al repositorio el plan más reciente. <strong>Sin planes</strong> → <code>Expired</code>, <code>expiresAt: null</code>, <code>contractedAt: null</code> (el front mostrará <strong>Contratar</strong>).</li>
 <li><code>contractedAt</code> = <code>created_at</code> de ese plan, convertido a la Hora del Centro (D4).</li>
 <li><strong>Impago</strong> → <code>Expired</code> (D7, regla literal).</li>
-<li>Compara <strong>fechas, no horas</strong>: "hoy" en <code>America/Mexico_City</code> contra <code>expires_at</code>. Un plan que
-   vence hoy sigue vigente hasta las 23:59:59 (D3).</li>
-<li>Faltan de <strong>0 a 7</strong> <ac:link ac:anchor="g-naturales"><ac:plain-text-link-body><![CDATA[días naturales]]></ac:plain-text-link-body></ac:link> → <code>ExpiringSoon</code>; <strong>8 o más</strong> → <code>Active</code>. En ambos casos
-   <code>expiresAt</code> lleva la fecha; vencido, <code>null</code> (D5, D6).</li>
+<li>Compara <strong>fechas, no horas</strong>: "hoy" en <code>America/Mexico_City</code> contra <code>expires_at</code>. Un plan que vence hoy sigue vigente hasta las 23:59:59 (D3).</li>
+<li>Faltan de <strong>0 a 7</strong> <ac:link ac:anchor="g-naturales"><ac:plain-text-link-body><![CDATA[días naturales]]></ac:plain-text-link-body></ac:link> → <code>ExpiringSoon</code>; <strong>8 o más</strong> → <code>Active</code>. En ambos casos <code>expiresAt</code> lleva la fecha; vencido, <code>null</code> (D5, D6).</li>
 </ol>
 <h2>4. Contrato del endpoint</h2>
 <p><code>GET /api/users/{user}/coverage</code> → <code>200</code></p>
@@ -245,11 +241,9 @@ gris = <strong>sin cambios</strong>. ◆ y "D1…D8" remiten a las decisiones de
 </tr>
 </tbody>
 </table>
-<p>Usuario inexistente → <code>404</code>, generado por Laravel. El formato sugerido por el enunciado se amplía
-con <code>contracted_at</code>; la justificación va en <code>SOLUCION.md</code>.</p>
+<p>Usuario inexistente → <code>404</code>, generado por Laravel. El formato sugerido por el enunciado se amplía con <code>contracted_at</code>; la justificación va en <code>SOLUCION.md</code>.</p>
 <h2>5. Constantes: sin literales repetidos</h2>
-<ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Decisión de Jose</ac:parameter><ac:rich-text-body><p>"En el código no debe haber literales innecesarios." Los estados se escriben <strong>una sola vez</strong> en
-el back y <strong>una sola vez</strong> en el front.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Decisión de Jose</ac:parameter><ac:rich-text-body><p>"En el código no debe haber literales innecesarios." Los estados se escriben <strong>una sola vez</strong> en el back y <strong>una sola vez</strong> en el front.</p></ac:rich-text-body></ac:structured-macro>
 <table>
 <thead>
 <tr>
@@ -274,8 +268,7 @@ el back y <strong>una sola vez</strong> en el front.</p></ac:rich-text-body></ac
 </tr>
 </tbody>
 </table>
-<p>Los tests también usan <code>CoverageStatus::X</code> para armar lo esperado, así que si un valor cambia, cambia
-en un solo lugar.</p>
+<p>Los tests también usan <code>CoverageStatus::X</code> para armar lo esperado, así que si un valor cambia, cambia en un solo lugar.</p>
 <h2>6. Front: el badge</h2>
 <ac:image ac:align="center" ac:width="860" ac:alt="Front: constantes y CoverageBadge.vue"><ri:attachment ri:filename="t2-arbol-front.png" /></ac:image>
 <table>
@@ -326,8 +319,7 @@ en un solo lugar.</p>
 <li><strong>El botón emite un <ac:link ac:anchor="g-emit"><ac:plain-text-link-body><![CDATA[evento]]></ac:plain-text-link-body></ac:link>:</strong> la pantalla que use el badge decide adónde llevar al cliente.</li>
 </ul>
 <h2>7. Pruebas</h2>
-<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">Primero en rojo</ac:parameter><ac:rich-text-body><p>Los tests se escriben <strong>antes</strong> de implementar y deben fallar; después se implementa hasta
-ponerlos en verde. Reloj controlado con <code>Carbon::setTestNow</code> y usuarios con <code>User::create</code>.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">Primero en rojo</ac:parameter><ac:rich-text-body><p>Los tests se escriben <strong>antes</strong> de implementar y deben fallar; después se implementa hasta ponerlos en verde. Reloj controlado con <code>Carbon::setTestNow</code> y usuarios con <code>User::create</code>.</p></ac:rich-text-body></ac:structured-macro>
 <table>
 <thead>
 <tr>
@@ -369,8 +361,7 @@ ponerlos en verde. Reloj controlado con <code>Carbon::setTestNow</code> y usuari
 </tr>
 </tbody>
 </table>
-<p>Sin cambios: los tests de la Tarea 1 (deben seguir en verde). Sin tests de JavaScript: Vue no está
-instalado y el enunciado evalúa el componente por lectura de código.</p>
+<p>Sin cambios: los tests de la Tarea 1 (deben seguir en verde). Sin tests de JavaScript: Vue no está instalado y el enunciado evalúa el componente por lectura de código.</p>
 <h2>8. Orden de trabajo</h2>
 <ol>
 <li>Tests en rojo.</li>
@@ -378,8 +369,7 @@ instalado y el enunciado evalúa el componente por lectura de código.</p>
 <li><code>CoverageService</code>, configuración y binding.</li>
 <li><code>CoverageController</code>.</li>
 <li>Constantes del front y <code>CoverageBadge.vue</code>.</li>
-<li>Pint, autorevisión (comentarios y literales) y <code>SOLUCION.md</code> §Tarea 2 con las decisiones y los
-   riesgos documentados (D7, D8 y la búsqueda de email del comando).</li>
+<li>Pint, autorevisión (comentarios y literales) y <code>SOLUCION.md</code> §Tarea 2 con las decisiones y los riesgos documentados (D7, D8 y la búsqueda de email del comando).</li>
 </ol>
 <h2>9. Resultado de la implementación</h2>
 <table>
@@ -466,16 +456,10 @@ instalado y el enunciado evalúa el componente por lectura de código.</p>
 </tbody>
 </table>
 <ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: detalles finos</ac:parameter><ac:rich-text-body><ul>
-<li><strong>Fechas:</strong> <code>expires_at</code> es <code>date</code> y el cast lo carga a las 00:00 en UTC. Se compara por fecha
-  (<code>toDateString()</code>) contra "hoy" en <code>America/Mexico_City</code>, sin pasar por horas, para no correr el
-  día al convertir zonas. <code>contracted_at</code> sí es un instante: se convierte a la zona del negocio y
-  se toma su fecha.</li>
-<li><strong>Días que faltan:</strong> diferencia en días entre dos fechas a medianoche en la misma zona; la Zona
-  Centro no tiene horario de verano desde 2022, así que no hay días de 23 o 25 horas.</li>
-<li><strong>Compatibilidad:</strong> <code>isCoverageActive()</code> y <code>currentExpiration()</code> mantienen su firma; el comando
-  de soporte no se toca.</li>
-<li><strong>Fuera de alcance, documentado:</strong> autenticación del endpoint (D8) y la búsqueda de email con
-  mayúsculas del comando (riesgo R9 del análisis técnico).</li>
+<li><strong>Fechas:</strong> <code>expires_at</code> es <code>date</code> y el cast lo carga a las 00:00 en UTC. Se compara por fecha (<code>toDateString()</code>) contra "hoy" en <code>America/Mexico_City</code>, sin pasar por horas, para no correr el día al convertir zonas. <code>contracted_at</code> sí es un instante: se convierte a la zona del negocio y se toma su fecha.</li>
+<li><strong>Días que faltan:</strong> diferencia en días entre dos fechas a medianoche en la misma zona; la Zona Centro no tiene horario de verano desde 2022, así que no hay días de 23 o 25 horas.</li>
+<li><strong>Compatibilidad:</strong> <code>isCoverageActive()</code> y <code>currentExpiration()</code> mantienen su firma; el comando de soporte no se toca.</li>
+<li><strong>Fuera de alcance, documentado:</strong> autenticación del endpoint (D8) y la búsqueda de email con mayúsculas del comando (riesgo R9 del análisis técnico).</li>
 </ul></ac:rich-text-body></ac:structured-macro>
 <h2>Glosario</h2>
 <ul>

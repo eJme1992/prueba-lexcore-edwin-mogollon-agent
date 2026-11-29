@@ -1,11 +1,6 @@
-<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">En tres líneas</ac:parameter><ac:rich-text-body><p>LexCore es un SaaS legal en miniatura: usuarios que <strong>pagan</strong> por <strong>planes de cobertura</strong>
-para monitorear expedientes. Es una API en Laravel 13 con un componente Vue suelto. El código
-está ordenado y es chico, pero tiene <strong>un bug real en ingresos</strong> (confirmado ejecutando), una
-<strong>feature a medio hacer</strong> y un <strong>entorno que exige PHP 8.4</strong> (resuelto con Docker).</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">En tres líneas</ac:parameter><ac:rich-text-body><p>LexCore es un SaaS legal en miniatura: usuarios que <strong>pagan</strong> por <strong>planes de cobertura</strong> para monitorear expedientes. Es una API en Laravel 13 con un componente Vue suelto. El código está ordenado y es chico, pero tiene <strong>un bug real en ingresos</strong> (confirmado ejecutando), una <strong>feature a medio hacer</strong> y un <strong>entorno que exige PHP 8.4</strong> (resuelto con Docker).</p></ac:rich-text-body></ac:structured-macro>
 <ac:structured-macro ac:name="toc"><ac:parameter ac:name="maxLevel">2</ac:parameter></ac:structured-macro>
-<p>Fuente: repo de la prueba, commit <code>e3df609</code> (26/11/2026), leído completo el 27/11/2026.
-Desde el 27/11 el proyecto <strong>corre en Docker</strong> (PHP 8.4.28). Las etiquetas <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro>
-indican si se verificó <strong>ejecutando</strong> o <strong>leyendo</strong> el código.</p>
+<p>Fuente: repo de la prueba, commit <code>e3df609</code> (26/11/2026), leído completo el 27/11/2026. Desde el 27/11 el proyecto <strong>corre en Docker</strong> (PHP 8.4.28). Las etiquetas <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro> indican si se verificó <strong>ejecutando</strong> o <strong>leyendo</strong> el código.</p>
 <h2>1. Con qué está hecho</h2>
 <table>
 <thead>
@@ -57,35 +52,22 @@ indican si se verificó <strong>ejecutando</strong> o <strong>leyendo</strong> e
 </table>
 <h2>2. Entorno e infraestructura</h2>
 <ac:image ac:align="center" ac:width="860" ac:alt="Entorno: versiones de PHP y lo que corre en local"><ri:attachment ri:filename="entorno.png" /></ac:image>
-<p>El proyecto pide una versión de PHP más nueva que la de la máquina de desarrollo. <strong>No se
-"arregla" el proyecto: se adapta el entorno</strong> (<ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro> por Jose) con un contenedor
-Docker de PHP 8.4. Todo lo demás es
-local y simple: SQLite, correo a un log, cola que ejecuta los jobs al instante.</p>
-<ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">✅ Cómo se corre ahora</ac:parameter><ac:rich-text-body><p>El repo original no traía Docker ni CI. Agregamos la receta <strong>dentro del proyecto</strong>
-(<code>Dockerfile</code> con <code>php:8.4-cli</code> + composer 2, <code>docker-compose.yml</code>, <code>.dockerignore</code>). Es un
-cambio de setup y va en la descripción del PR. Verificado: <code>composer install</code> con el lock
-intacto, migraciones y seeder OK, suite en verde (5 tests).</p>
+<p>El proyecto pide una versión de PHP más nueva que la de la máquina de desarrollo. <strong>No se "arregla" el proyecto: se adapta el entorno</strong> (<ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro> por Jose) con un contenedor Docker de PHP 8.4. Todo lo demás es local y simple: SQLite, correo a un log, cola que ejecuta los jobs al instante.</p>
+<ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">✅ Cómo se corre ahora</ac:parameter><ac:rich-text-body><p>El repo original no traía Docker ni CI. Agregamos la receta <strong>dentro del proyecto</strong> (<code>Dockerfile</code> con <code>php:8.4-cli</code> + composer 2, <code>docker-compose.yml</code>, <code>.dockerignore</code>). Es un cambio de setup y va en la descripción del PR. Verificado: <code>composer install</code> con el lock intacto, migraciones y seeder OK, suite en verde (5 tests).</p>
 <pre><code>docker compose build
 docker compose run --rm app composer install
 docker compose run --rm app php artisan test
 docker compose up        # http://localhost:8000
 </code></pre></ac:rich-text-body></ac:structured-macro>
 <ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: por qué importa la cola y la zona horaria</ac:parameter><ac:rich-text-body><ul>
-<li><strong>Cola <code>sync</code></strong> en <code>.env.example</code>: en local el <ac:link ac:anchor="g-job"><ac:plain-text-link-body><![CDATA[job]]></ac:plain-text-link-body></ac:link> corre dentro del request, así
-  que nunca se ve un job serializado. En producción, con cola <code>database</code> o Redis, sí: cambiar
-  la firma o el nombre de algo que usa un job ya encolado puede romperlo al procesarse.</li>
-<li><strong>Zona horaria fija en UTC</strong> en <code>config/app.php</code> (no lee del .env). "Vence al final del
-  día" depende de en qué zona es ese día: para un cliente en UTC-3 el día termina 3 horas
-  después que en UTC.</li>
-<li>Un usuario inexistente en <code>/api/users/{user}/coverage</code> devuelve <strong>404 en JSON</strong> sin código
-  extra, por el <ac:link ac:anchor="g-binding"><ac:plain-text-link-body><![CDATA[route model binding]]></ac:plain-text-link-body></ac:link> y <code>shouldRenderJsonWhen</code> en <code>bootstrap/app.php</code>.</li>
+<li><strong>Cola <code>sync</code></strong> en <code>.env.example</code>: en local el <ac:link ac:anchor="g-job"><ac:plain-text-link-body><![CDATA[job]]></ac:plain-text-link-body></ac:link> corre dentro del request, así que nunca se ve un job serializado. En producción, con cola <code>database</code> o Redis, sí: cambiar la firma o el nombre de algo que usa un job ya encolado puede romperlo al procesarse.</li>
+<li><strong>Zona horaria fija en UTC</strong> en <code>config/app.php</code> (no lee del .env). "Vence al final del día" depende de en qué zona es ese día: para un cliente en UTC-3 el día termina 3 horas después que en UTC.</li>
+<li>Un usuario inexistente en <code>/api/users/{user}/coverage</code> devuelve <strong>404 en JSON</strong> sin código extra, por el <ac:link ac:anchor="g-binding"><ac:plain-text-link-body><![CDATA[route model binding]]></ac:plain-text-link-body></ac:link> y <code>shouldRenderJsonWhen</code> en <code>bootstrap/app.php</code>.</li>
 <li><code>.npmrc</code> con <code>ignore-scripts=true</code>: endurecido contra scripts maliciosos al instalar.</li>
 </ul></ac:rich-text-body></ac:structured-macro>
 <h2>3. Arquitectura en capas</h2>
 <ac:image ac:align="center" ac:width="860" ac:alt="Capas del backend y quién llama a quién"><ri:attachment ri:filename="capas.png" /></ac:image>
-<p>Un pedido entra por una ruta, el <strong>controller</strong> (fino) llama a un <strong>service</strong> (donde vive la
-lógica) y el service lee la base. El rojo marca el problema: <code>DashboardService::sumPayments()</code>
-lo usan <strong>dos</strong> consumidores que necesitan números distintos.</p>
+<p>Un pedido entra por una ruta, el <strong>controller</strong> (fino) llama a un <strong>service</strong> (donde vive la lógica) y el service lee la base. El rojo marca el problema: <code>DashboardService::sumPayments()</code> lo usan <strong>dos</strong> consumidores que necesitan números distintos.</p>
 <table>
 <thead>
 <tr>
@@ -142,14 +124,10 @@ lo usan <strong>dos</strong> consumidores que necesitan números distintos.</p>
 <li>✅ Pago cancelado = <ac:link ac:anchor="g-softdeletes"><ac:plain-text-link-body><![CDATA[SoftDeletes]]></ac:plain-text-link-body></ac:link> (borrado lógico).</li>
 <li>✅ Respuestas JSON planas, claves en <code>snake_case</code>; tests de tipo <ac:link ac:anchor="g-feature"><ac:plain-text-link-body><![CDATA[Feature]]></ac:plain-text-link-body></ac:link>.</li>
 </ul>
-<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: el punto de acoplamiento</ac:parameter><ac:rich-text-body><p><code>sumPayments()</code> es un método compartido con dos contratos implícitos distintos: el dashboard
-espera <strong>neto</strong> y el job espera <strong>bruto</strong>. Hoy coinciden por accidente (ambos reciben el
-bruto). Cualquier cambio dentro del método altera a los dos consumidores. Antes de tocar una
-función compartida: <code>grep -rn sumPayments</code> (dos usos) y <code>grep -rn CoverageService</code> (dos usos).</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: el punto de acoplamiento</ac:parameter><ac:rich-text-body><p><code>sumPayments()</code> es un método compartido con dos contratos implícitos distintos: el dashboard espera <strong>neto</strong> y el job espera <strong>bruto</strong>. Hoy coinciden por accidente (ambos reciben el bruto). Cualquier cambio dentro del método altera a los dos consumidores. Antes de tocar una función compartida: <code>grep -rn sumPayments</code> (dos usos) y <code>grep -rn CoverageService</code> (dos usos).</p></ac:rich-text-body></ac:structured-macro>
 <h2>4. Datos</h2>
 <ac:image ac:align="center" ac:width="860" ac:alt="Tablas y relaciones"><ri:attachment ri:filename="datos.png" /></ac:image>
-<p>Tres tablas: un usuario tiene muchos pagos y muchos planes de cobertura. En amarillo, lo que
-hay que tener en cuenta; en rojo, lo que origina el bug.</p>
+<p>Tres tablas: un usuario tiene muchos pagos y muchos planes de cobertura. En amarillo, lo que hay que tener en cuenta; en rojo, lo que origina el bug.</p>
 <table>
 <thead>
 <tr>
@@ -183,12 +161,8 @@ hay que tener en cuenta; en rojo, lo que origina el bug.</p>
 </table>
 <ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: detalles del esquema</ac:parameter><ac:rich-text-body><ul>
 <li><code>expires_at</code> es <strong>date</strong> (sin hora) y el <ac:link ac:anchor="g-cast"><ac:plain-text-link-body><![CDATA[cast]]></ac:plain-text-link-body></ac:link> lo carga a las 00:00.</li>
-<li><code>Coverage::$fillable</code> no incluye <code>created_at</code>, pero el seeder <strong>sí</strong> lo guarda: <code>db:seed</code> corre
-  los seeders con <code>Model::unguarded()</code>. El análisis inicial lo marcó como trampa; fue un
-  <strong>falso positivo</strong>, detectado al ejecutar <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro> ejecutado.</li>
-<li><code>User</code> no usa el trait <code>HasFactory</code>: <code>User::factory()</code> no existe. Y <code>UserFactory</code> usa
-  <code>password</code>, <code>remember_token</code> y <code>email_verified_at</code>, que la tabla no tiene
-  <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro> ejecutado.</li>
+<li><code>Coverage::$fillable</code> no incluye <code>created_at</code>, pero el seeder <strong>sí</strong> lo guarda: <code>db:seed</code> corre los seeders con <code>Model::unguarded()</code>. El análisis inicial lo marcó como trampa; fue un <strong>falso positivo</strong>, detectado al ejecutar <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro> ejecutado.</li>
+<li><code>User</code> no usa el trait <code>HasFactory</code>: <code>User::factory()</code> no existe. Y <code>UserFactory</code> usa <code>password</code>, <code>remember_token</code> y <code>email_verified_at</code>, que la tabla no tiene <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro> ejecutado.</li>
 <li>Ni <code>Payment</code> ni <code>Coverage</code> tienen la relación inversa <code>user()</code>. Sin índice en <code>deleted_at</code>.</li>
 </ul></ac:rich-text-body></ac:structured-macro>
 <h2>5. Frontend</h2>

@@ -41,6 +41,11 @@ if python3 -c "import markdown" 2>/dev/null; then
   python3 -c "import sys;h=open(sys.argv[1]).read();assert h.count('ac:name=\"warning\"')==1 and h.count('ac:name=\"expand\"')==1 and 'ac:name=\"status\"' in h and 'ac:anchor=\"a\"' in h and '@@' not in h" "$T.html" \
     && ok "render: paneles seguidos separados, estados y anclas" || ko "render: macros de Confluence"
   rm -f "$T.md" "$T.html" "$T.html.adjuntos"
+  printf 'una linea\nque sigue\n\n- item\n  que sigue\n\n```\ncodigo\nen dos\n```\n' > "$T.md"
+  python3 "$H/render-confluence.py" "$T.html" "$T.md" >/dev/null
+  python3 -c "import sys;h=open(sys.argv[1]).read();assert '<p>una linea que sigue</p>' in h and 'item que sigue' in h and 'codigo\nen dos' in h" "$T.html" \
+    && ok "render: une las lineas de un parrafo y respeta el codigo" || ko "render: saltos de linea en parrafos"
+  rm -f "$T.md" "$T.html" "$T.html.adjuntos"
 fi
 rm -rf "$T"
 echo "fallos: $fallos"; exit $fallos

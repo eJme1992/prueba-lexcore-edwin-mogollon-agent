@@ -440,3 +440,11 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   líneas en la fuente de esta página.
 - **Pendiente de Jose:** el mismo corte afecta a las otras páginas; arreglarlo para todas es cambiar
   `render-confluence.py`, que requiere su aprobación.
+
+### #26 · 2026-11-28 · Cortes de línea en todas las páginas de Confluence
+- **Pedido de Jose:** OK para cambiar `render-confluence.py` (herramienta del agente, requiere su aprobación).
+- **Qué hizo la IA:** el render une las líneas dentro de párrafos, ítems y celdas, y respeta los
+  bloques de código. Test nuevo en `test-herramientas.sh` (párrafo, ítem y código). Se regeneraron y
+  publicaron las 8 páginas; 0 párrafos con saltos internos, y se verificaron dos páginas en Chrome.
+- **Error de la IA, atrapado por los tests de las herramientas:** la primera versión usaba `\` dentro
+  de una f-string, que no compila en Python anterior a 3.12; se reescribió con una función auxiliar.

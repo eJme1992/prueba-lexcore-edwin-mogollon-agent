@@ -1,11 +1,5 @@
-<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">Para qué es esta página</ac:parameter><ac:rich-text-body><p>Justificar las decisiones de la Tarea 2. La regla de cobertura admite varias lecturas; en un
-proyecto real las definiría el analista con los responsables del negocio. En esta prueba las
-resuelve <strong>Jose</strong>, y cada decisión se apoya en esta investigación: <strong>cómo lo resuelven otros
-sistemas</strong>, <strong>las convenciones de Laravel</strong> y, con mayor peso, <strong>el marco contable y
-administrativo de México vigente en 2026</strong>.</p>
-<p><strong>Contexto confirmado por Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: el empleador está en <strong>Morelia, Michoacán
-(México)</strong>. Por eso se aplican la Hora del Centro y las reglas contables y administrativas de
-México. Volver a: <ac:link><ri:page ri:content-title="Análisis de la tarea" /><ac:plain-text-link-body><![CDATA[Análisis de la tarea]]></ac:plain-text-link-body></ac:link>.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">Para qué es esta página</ac:parameter><ac:rich-text-body><p>Justificar las decisiones de la Tarea 2. La regla de cobertura admite varias lecturas; en un proyecto real las definiría el analista con los responsables del negocio. En esta prueba las resuelve <strong>Jose</strong>, y cada decisión se apoya en esta investigación: <strong>cómo lo resuelven otros sistemas</strong>, <strong>las convenciones de Laravel</strong> y, con mayor peso, <strong>el marco contable y administrativo de México vigente en 2026</strong>.</p>
+<p><strong>Contexto confirmado por Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: el empleador está en <strong>Morelia, Michoacán (México)</strong>. Por eso se aplican la Hora del Centro y las reglas contables y administrativas de México. Volver a: <ac:link><ri:page ri:content-title="Análisis de la tarea" /><ac:plain-text-link-body><![CDATA[Análisis de la tarea]]></ac:plain-text-link-body></ac:link>.</p></ac:rich-text-body></ac:structured-macro>
 <ac:structured-macro ac:name="toc"><ac:parameter ac:name="maxLevel">2</ac:parameter></ac:structured-macro>
 <h2>Matriz de decisiones</h2>
 <table>
@@ -96,64 +90,37 @@ México. Volver a: <ac:link><ri:page ri:content-title="Análisis de la tarea" />
 </tbody>
 </table>
 <ac:image ac:align="center" ac:width="860" ac:alt="Ventana de estados según los días que faltan"><ri:attachment ri:filename="t2-ventana.png" /></ac:image>
-<p>La columna <strong>Decisión de Jose</strong> se completa cuando Jose elige; cada elección pasa a
-<code>SOLUCION.md</code> con su porqué.</p>
+<p>La columna <strong>Decisión de Jose</strong> se completa cuando Jose elige; cada elección pasa a <code>SOLUCION.md</code> con su porqué.</p>
 <h2>Detalle por decisión</h2>
 <h2>D1 · ¿Cuál es el plan "más reciente"?</h2>
 <ul>
-<li><strong>Otros sistemas:</strong> Laravel Cashier define la relación de suscripciones de un usuario ordenada
-  por <code>created_at</code> descendente: "la más reciente" es la última creada.</li>
-<li><strong>Por qué no <code>expires_at</code>:</strong> un plan comprado después puede vencer antes que otro (por ejemplo, un
-  plan mensual contratado después de uno semestral). "Reciente" habla de cuándo se contrató.</li>
+<li><strong>Otros sistemas:</strong> Laravel Cashier define la relación de suscripciones de un usuario ordenada por <code>created_at</code> descendente: "la más reciente" es la última creada.</li>
+<li><strong>Por qué no <code>expires_at</code>:</strong> un plan comprado después puede vencer antes que otro (por ejemplo, un plan mensual contratado después de uno semestral). "Reciente" habla de cuándo se contrató.</li>
 <li><strong>Desempate:</strong> con el mismo <code>created_at</code>, el <code>id</code> mayor (autoincremental) es el último insertado.</li>
 <li><strong>Recomendación:</strong> <code>orderByDesc('created_at')-&gt;orderByDesc('id')</code>.</li>
 <li><strong>Decisión de Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: OK, se sigue la recomendación.</li>
 </ul>
 <h2>D2 · El seeder pierde <code>created_at</code> — falso positivo</h2>
-<ac:structured-macro ac:name="warning"><ac:parameter ac:name="title">⚠️ Corrección: esta trampa no existe</ac:parameter><ac:rich-text-body><p>El análisis inicial (por lectura) concluyó que <code>Coverage::$fillable</code>, al no incluir <code>created_at</code>,
-hacía que el seeder lo descartara. <strong>Al ejecutarlo antes de implementar, resultó falso:</strong> el plan
-viejo de Pedro se guarda con <code>created_at</code> de hace 70 días. La causa está en Laravel: <code>db:seed</code>
-ejecuta los seeders dentro de <code>Model::unguarded()</code> (<code>SeedCommand</code>), y <code>$this-&gt;seed()</code> en los
-tests llama a ese mismo comando. Fuera del seeder, <code>Coverage::create()</code> sí lo descartaría.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="warning"><ac:parameter ac:name="title">⚠️ Corrección: esta trampa no existe</ac:parameter><ac:rich-text-body><p>El análisis inicial (por lectura) concluyó que <code>Coverage::$fillable</code>, al no incluir <code>created_at</code>, hacía que el seeder lo descartara. <strong>Al ejecutarlo antes de implementar, resultó falso:</strong> el plan viejo de Pedro se guarda con <code>created_at</code> de hace 70 días. La causa está en Laravel: <code>db:seed</code> ejecuta los seeders dentro de <code>Model::unguarded()</code> (<code>SeedCommand</code>), y <code>$this-&gt;seed()</code> en los tests llama a ese mismo comando. Fuera del seeder, <code>Coverage::create()</code> sí lo descartaría.</p></ac:rich-text-body></ac:structured-macro>
 <ul>
-<li><strong>Lo que se había analizado</strong> (se conserva como registro): no abrir <code>$fillable</code>, porque es una
-  lista blanca contra asignación masiva, y corregir el seeder con asignación explícita.</li>
-<li><strong>Decisión de Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: no se toca la lógica del seeder; se agrega un comentario
-  que explica por qué <code>created_at</code> funciona, para que nadie caiga en la misma confusión.</li>
+<li><strong>Lo que se había analizado</strong> (se conserva como registro): no abrir <code>$fillable</code>, porque es una lista blanca contra asignación masiva, y corregir el seeder con asignación explícita.</li>
+<li><strong>Decisión de Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: no se toca la lógica del seeder; se agrega un comentario que explica por qué <code>created_at</code> funciona, para que nadie caiga en la misma confusión.</li>
 </ul>
 <h2>D3 · ¿En qué zona horaria termina el día?</h2>
 <ul>
-<li><strong>México:</strong> desde la Ley de los Husos Horarios (DOF 28/10/2022) no hay horario de verano salvo en
-  la frontera norte; la <strong>Zona Centro</strong> (UTC−6 fijo, <code>America/Mexico_City</code>) cubre 26 estados.</li>
-<li><strong>Código Civil Federal:</strong> cuando un plazo se cuenta por días, cada día es de 24 horas naturales,
-  <strong>de las 24 a las 24</strong>, y <strong>el día en que termina el plazo debe ser completo</strong> (arts. 1178–1179,
-  aplicables a las obligaciones por el art. 1956). Respalda "vence al final del día": la cobertura
-  dura todo el día de <code>expires_at</code>.</li>
-<li><strong>Laravel:</strong> la app está en UTC. Cambiar <code>app.timezone</code> afecta todas las fechas; mejor calcular
-  "hoy" en la zona del negocio y comparar fechas, sin tocar cómo se guardan.</li>
-<li><strong>Recomendación:</strong> activa mientras <code>hoy (America/Mexico_City) &lt;= expires_at</code>. Con UTC, para un
-  cliente en CDMX la cobertura "terminaría" a las 18:00 de su día.</li>
-<li><strong>Límite conocido:</strong> Quintana Roo (UTC−5) y Baja California (con horario de verano) quedan con
-  algunas horas de diferencia. El modelo no guarda la zona del usuario; se documenta.</li>
-<li><strong>Decisión de Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: se usa la <strong>Hora del Centro (UTC−6,
-  <code>America/Mexico_City</code>)</strong>, porque es la zona del empleador (Morelia, Michoacán). Por la misma
-  razón se tomaron como referencia las reglas contables y administrativas de México.</li>
+<li><strong>México:</strong> desde la Ley de los Husos Horarios (DOF 28/10/2022) no hay horario de verano salvo en la frontera norte; la <strong>Zona Centro</strong> (UTC−6 fijo, <code>America/Mexico_City</code>) cubre 26 estados.</li>
+<li><strong>Código Civil Federal:</strong> cuando un plazo se cuenta por días, cada día es de 24 horas naturales, <strong>de las 24 a las 24</strong>, y <strong>el día en que termina el plazo debe ser completo</strong> (arts. 1178–1179, aplicables a las obligaciones por el art. 1956). Respalda "vence al final del día": la cobertura dura todo el día de <code>expires_at</code>.</li>
+<li><strong>Laravel:</strong> la app está en UTC. Cambiar <code>app.timezone</code> afecta todas las fechas; mejor calcular "hoy" en la zona del negocio y comparar fechas, sin tocar cómo se guardan.</li>
+<li><strong>Recomendación:</strong> activa mientras <code>hoy (America/Mexico_City) &lt;= expires_at</code>. Con UTC, para un cliente en CDMX la cobertura "terminaría" a las 18:00 de su día.</li>
+<li><strong>Límite conocido:</strong> Quintana Roo (UTC−5) y Baja California (con horario de verano) quedan con algunas horas de diferencia. El modelo no guarda la zona del usuario; se documenta.</li>
+<li><strong>Decisión de Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: se usa la <strong>Hora del Centro (UTC−6, <code>America/Mexico_City</code>)</strong>, porque es la zona del empleador (Morelia, Michoacán). Por la misma razón se tomaron como referencia las reglas contables y administrativas de México.</li>
 </ul>
 <h2>D4 · ¿Qué responde el endpoint para un usuario sin planes?</h2>
 <ul>
-<li><strong>Semántica HTTP:</strong> <code>404</code> significa que el recurso no existe. El usuario sí existe; lo que no tiene
-  es cobertura. Para un usuario inexistente, el route model binding ya responde <code>404</code>.</li>
-<li><strong>El componente:</strong> sus estados son <code>active</code>, <code>expiring_soon</code>, <code>expired</code>, <code>loading</code> y <code>error</code>; un
-  estado <code>none</code> obligaría a diseñar un estado visual nuevo.</li>
-<li><strong>Recomendación:</strong> <code>200</code> con <code>{"status": "expired", "expires_at": null}</code>: para el cliente, "no
-  tiene cobertura" se ve igual que "venció" (badge rojo y botón Renovar). Alternativa: <code>none</code>, si
-  negocio quiere distinguir "nunca contrató" de "dejó vencer".</li>
-<li><strong>Decisión de Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: el back responde como se recomendó, pero <strong>renovar no es
-  lo mismo que contratar</strong>. Primero se pensó una bandera (<code>has_plans</code>); Jose propuso algo mejor:
-  devolver <code>contracted_at</code>, la fecha de contratación del plan más reciente (su <code>created_at</code>). Si
-  nunca contrató, esa fecha no existe (<code>null</code>) y el front muestra <strong>"Contratar"</strong>; si existe,
-  <strong>"Renovar"</strong>. Es un dato de negocio real en lugar de una bandera, y no agrega consultas: el
-  plan más reciente ya se busca para D1.</li>
+<li><strong>Semántica HTTP:</strong> <code>404</code> significa que el recurso no existe. El usuario sí existe; lo que no tiene es cobertura. Para un usuario inexistente, el route model binding ya responde <code>404</code>.</li>
+<li><strong>El componente:</strong> sus estados son <code>active</code>, <code>expiring_soon</code>, <code>expired</code>, <code>loading</code> y <code>error</code>; un estado <code>none</code> obligaría a diseñar un estado visual nuevo.</li>
+<li><strong>Recomendación:</strong> <code>200</code> con <code>{"status": "expired", "expires_at": null}</code>: para el cliente, "no tiene cobertura" se ve igual que "venció" (badge rojo y botón Renovar). Alternativa: <code>none</code>, si negocio quiere distinguir "nunca contrató" de "dejó vencer".</li>
+<li><strong>Decisión de Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: el back responde como se recomendó, pero <strong>renovar no es lo mismo que contratar</strong>. Primero se pensó una bandera (<code>has_plans</code>); Jose propuso algo mejor: devolver <code>contracted_at</code>, la fecha de contratación del plan más reciente (su <code>created_at</code>). Si nunca contrató, esa fecha no existe (<code>null</code>) y el front muestra <strong>"Contratar"</strong>; si existe, <strong>"Renovar"</strong>. Es un dato de negocio real en lugar de una bandera, y no agrega consultas: el plan más reciente ya se busca para D1.</li>
 </ul>
 <table>
 <thead>
@@ -179,49 +146,32 @@ tests llama a ese mismo comando. Fuera del seeder, <code>Coverage::create()</cod
 <h2>D5 · ¿Qué devuelve <code>currentExpiration()</code>?</h2>
 <ul>
 <li><strong>El propio código</strong> dice "fecha de vencimiento <strong>vigente</strong>, o null". Vigente = en vigor hoy.</li>
-<li><strong>Riesgo de la otra lectura:</strong> si devuelve la fecha de un plan impago futuro, el comando de soporte
-  imprimiría "vencida (vence: en 5 días)", un mensaje contradictorio para un cliente.</li>
-<li><strong>Recomendación:</strong> la fecha solo cuando la cobertura está activa (incluye <code>expiring_soon</code>); si no,
-  <code>null</code>.</li>
-<li><strong>Decisión de Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: OK, solo si está vigente. El front no necesita la fecha de
-  un plan vencido: para elegir el botón usa <code>contracted_at</code> (D4).</li>
+<li><strong>Riesgo de la otra lectura:</strong> si devuelve la fecha de un plan impago futuro, el comando de soporte imprimiría "vencida (vence: en 5 días)", un mensaje contradictorio para un cliente.</li>
+<li><strong>Recomendación:</strong> la fecha solo cuando la cobertura está activa (incluye <code>expiring_soon</code>); si no, <code>null</code>.</li>
+<li><strong>Decisión de Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: OK, solo si está vigente. El front no necesita la fecha de un plan vencido: para elegir el botón usa <code>contracted_at</code> (D4).</li>
 </ul>
 <h2>D6 · ¿La ventana de <code>expiring_soon</code> incluye el día 7?</h2>
 <ul>
 <li><strong>El enunciado</strong> dice "a 7 días o menos": el 7 está incluido, y "vence hoy" (día 0) también.</li>
-<li><strong>México 2026:</strong> la reforma al art. 76 Bis de la LFPC (DOF 12/12/2025, vigente desde el 13/12/2025)
-  obliga a avisar una renovación automática <strong>al menos 5 días naturales antes</strong>. Una ventana de 7
-  días cubre ese mínimo con margen.</li>
+<li><strong>México 2026:</strong> la reforma al art. 76 Bis de la LFPC (DOF 12/12/2025, vigente desde el 13/12/2025) obliga a avisar una renovación automática <strong>al menos 5 días naturales antes</strong>. Una ventana de 7 días cubre ese mínimo con margen.</li>
 <li><strong>Recomendación:</strong> días naturales (no hábiles), de 0 a 7 inclusive, contados en la zona de D3.</li>
-<li><strong>Decisión de Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: de 0 a 7 días naturales inclusive, "para cumplir el
-  enunciado y la ley mexicana".</li>
+<li><strong>Decisión de Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: de 0 a 7 días naturales inclusive, "para cumplir el enunciado y la ley mexicana".</li>
 </ul>
 <h2>D7 · El último plan está impago, pero uno anterior pagado sigue vigente</h2>
 <ul>
 <li><strong>La regla dada</strong> es literal: activa solo si el plan <strong>más reciente</strong> está pagado y vigente.</li>
-<li><strong>Otros sistemas:</strong> Stripe deja de dar acceso cuando la suscripción queda <code>unpaid</code>, y suele dar un
-  período de gracia a <code>past_due</code>.</li>
-<li><strong>México:</strong> la LFPC (art. 7) obliga al proveedor a respetar los términos y plazos convenidos; quitar
-  la cobertura de un período ya pagado puede generar una queja ante Profeco.</li>
-<li><strong>Recomendación:</strong> aplicar la regla literal (es la regla de negocio recibida) y documentar este
-  caso como riesgo a revisar con negocio. El seeder no lo ejercita: el plan pagado de Pedro venció
-  hace 40 días.</li>
-<li><strong>Decisión de Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: regla literal. "No podemos contradecir al negocio; sí
-  avisar": el riesgo frente a la LFPC queda documentado para que negocio lo revise.</li>
+<li><strong>Otros sistemas:</strong> Stripe deja de dar acceso cuando la suscripción queda <code>unpaid</code>, y suele dar un período de gracia a <code>past_due</code>.</li>
+<li><strong>México:</strong> la LFPC (art. 7) obliga al proveedor a respetar los términos y plazos convenidos; quitar la cobertura de un período ya pagado puede generar una queja ante Profeco.</li>
+<li><strong>Recomendación:</strong> aplicar la regla literal (es la regla de negocio recibida) y documentar este caso como riesgo a revisar con negocio. El seeder no lo ejercita: el plan pagado de Pedro venció hace 40 días.</li>
+<li><strong>Decisión de Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: regla literal. "No podemos contradecir al negocio; sí avisar": el riesgo frente a la LFPC queda documentado para que negocio lo revise.</li>
 </ul>
 <h2>D8 · El endpoint no tiene autenticación</h2>
 <ul>
-<li><strong>OWASP:</strong> <em>Broken Object Level Authorization</em> es el riesgo número 1 del API Security Top 10 de
-  2023: cambiar el id en la URL muestra datos de otro usuario.</li>
-<li><strong>México:</strong> la nueva LFPDPPP (vigente desde el 21/03/2025) obliga a medidas de seguridad
-  administrativas, técnicas y físicas contra el acceso no autorizado a datos personales. El estatus
-  de cobertura de un cliente de un servicio legal es un dato personal.</li>
-<li><strong>El proyecto</strong> no tiene ningún sistema de autenticación (sin Sanctum; los usuarios no tienen
-  contraseña). Agregarlo excede el alcance de la tarea.</li>
-<li><strong>Recomendación:</strong> documentarlo como riesgo <strong>alto</strong> en <code>SOLUCION.md</code>, con la solución propuesta:
-  autenticación (Sanctum) y una Policy que solo deje ver la propia cobertura.</li>
-<li><strong>Decisión de Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: documentar, fuera de alcance. "La investigación era para
-  responder las definiciones faltantes, no para buscar definiciones nuevas."</li>
+<li><strong>OWASP:</strong> <em>Broken Object Level Authorization</em> es el riesgo número 1 del API Security Top 10 de 2023: cambiar el id en la URL muestra datos de otro usuario.</li>
+<li><strong>México:</strong> la nueva LFPDPPP (vigente desde el 21/03/2025) obliga a medidas de seguridad administrativas, técnicas y físicas contra el acceso no autorizado a datos personales. El estatus de cobertura de un cliente de un servicio legal es un dato personal.</li>
+<li><strong>El proyecto</strong> no tiene ningún sistema de autenticación (sin Sanctum; los usuarios no tienen contraseña). Agregarlo excede el alcance de la tarea.</li>
+<li><strong>Recomendación:</strong> documentarlo como riesgo <strong>alto</strong> en <code>SOLUCION.md</code>, con la solución propuesta: autenticación (Sanctum) y una Policy que solo deje ver la propia cobertura.</li>
+<li><strong>Decisión de Jose</strong> <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro>: documentar, fuera de alcance. "La investigación era para responder las definiciones faltantes, no para buscar definiciones nuevas."</li>
 </ul>
 <ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Fuentes</ac:parameter><ac:rich-text-body><ul>
 <li>Ley de los Husos Horarios en los Estados Unidos Mexicanos, DOF 28/10/2022: <a href="https://dof.gob.mx/nota_detalle.php?codigo=5670045&amp;fecha=28/10/2022">https://dof.gob.mx/nota_detalle.php?codigo=5670045&amp;fecha=28/10/2022</a></li>

@@ -1,6 +1,4 @@
-<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">En tres líneas</ac:parameter><ac:rich-text-body><p>La prueba tiene <strong>3 tareas</strong>: arreglar un bug de ingresos, completar una feature de
-cobertura y responder una pregunta de criterio. Cada tarea tiene <strong>trampas a propósito</strong>. Se
-evalúa el <strong>criterio</strong> (por qué se decidió cada cosa), no solo que funcione.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">En tres líneas</ac:parameter><ac:rich-text-body><p>La prueba tiene <strong>3 tareas</strong>: arreglar un bug de ingresos, completar una feature de cobertura y responder una pregunta de criterio. Cada tarea tiene <strong>trampas a propósito</strong>. Se evalúa el <strong>criterio</strong> (por qué se decidió cada cosa), no solo que funcione.</p></ac:rich-text-body></ac:structured-macro>
 <ac:structured-macro ac:name="toc"><ac:parameter ac:name="maxLevel">2</ac:parameter></ac:structured-macro>
 <h2>Qué hay que entregar</h2>
 <table>
@@ -34,8 +32,7 @@ evalúa el <strong>criterio</strong> (por qué se decidió cada cosa), no solo q
 </tr>
 </tbody>
 </table>
-<ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Regla de entrega acordada</ac:parameter><ac:rich-text-body><p>Commits locales, uno por cambio, y <strong>un único push</strong> al terminar todo, con aprobación
-explícita de Jose.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Regla de entrega acordada</ac:parameter><ac:rich-text-body><p>Commits locales, uno por cambio, y <strong>un único push</strong> al terminar todo, con aprobación explícita de Jose.</p></ac:rich-text-body></ac:structured-macro>
 <h2>Tarea 1 · SOP-114: el dashboard dice $1.500 y contabilidad $1.200</h2>
 <ac:structured-macro ac:name="info"><ac:parameter ac:name="title">📌 Resumen ejecutivo</ac:parameter><ac:rich-text-body><table>
 <thead>
@@ -76,16 +73,11 @@ explícita de Jose.</p></ac:rich-text-body></ac:structured-macro>
 </tbody>
 </table></ac:rich-text-body></ac:structured-macro>
 <ac:image ac:align="center" ac:width="860" ac:alt="Cómo se produce el bug"><ri:attachment ri:filename="t1-bug.png" /></ac:image>
-<p><strong>Qué pasa:</strong> el método que suma ingresos usa el <ac:link ac:anchor="g-qb"><ac:plain-text-link-body><![CDATA[query builder]]></ac:plain-text-link-body></ac:link>, que <strong>no excluye los
-pagos cancelados</strong>. Suma el pago cancelado de Carla (30.000) y el dashboard muestra 150.000 en
-vez de 120.000. <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro> ejecutado: <code>GET /api/dashboard/revenue</code> → <code>{"total_cents":150000}</code>.</p>
-<ac:structured-macro ac:name="warning"><ac:parameter ac:name="title">⚠️ Trampa 1: el arreglo obvio rompe a contabilidad</ac:parameter><ac:rich-text-body><p>El mismo método lo usa el job del estado de cuenta, y el ticket <strong>CONT-201</strong> pide ahí el
-<strong>bruto con cancelados</strong>. Si se filtran los cancelados dentro del método, el dashboard
-queda bien y contabilidad queda mal.</p></ac:rich-text-body></ac:structured-macro>
+<p><strong>Qué pasa:</strong> el método que suma ingresos usa el <ac:link ac:anchor="g-qb"><ac:plain-text-link-body><![CDATA[query builder]]></ac:plain-text-link-body></ac:link>, que <strong>no excluye los pagos cancelados</strong>. Suma el pago cancelado de Carla (30.000) y el dashboard muestra 150.000 en vez de 120.000. <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">CONFIRMED</ac:parameter></ac:structured-macro> ejecutado: <code>GET /api/dashboard/revenue</code> → <code>{"total_cents":150000}</code>.</p>
+<ac:structured-macro ac:name="warning"><ac:parameter ac:name="title">⚠️ Trampa 1: el arreglo obvio rompe a contabilidad</ac:parameter><ac:rich-text-body><p>El mismo método lo usa el job del estado de cuenta, y el ticket <strong>CONT-201</strong> pide ahí el <strong>bruto con cancelados</strong>. Si se filtran los cancelados dentro del método, el dashboard queda bien y contabilidad queda mal.</p></ac:rich-text-body></ac:structured-macro>
 <ac:structured-macro ac:name="warning"><ac:parameter ac:name="title">⚠️ Trampa 2: la suite &quot;llega en verde&quot; porque el test tiene el bug</ac:parameter><ac:rich-text-body><p><code>DashboardTest</code> afirma <code>150000</code>: el test confirma el error. Hay que corregirlo.</p></ac:rich-text-body></ac:structured-macro>
 <h3>Propuesta inicial del agente <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Grey</ac:parameter><ac:parameter ac:name="title">DESCARTADA</ac:parameter></ac:structured-macro></h3>
-<p>Separar los dos números en dos métodos con nombres claros dentro del servicio. Se conserva acá
-como registro: fue la base de la discusión y la descartó Jose.</p>
+<p>Separar los dos números en dos métodos con nombres claros dentro del servicio. Se conserva acá como registro: fue la base de la discusión y la descartó Jose.</p>
 <ac:image ac:align="center" ac:width="860" ac:alt="Arreglo propuesto: neto y bruto separados"><ri:attachment ri:filename="t1-arreglo.png" /></ac:image>
 <table>
 <thead>
@@ -113,35 +105,24 @@ como registro: fue la base de la discusión y la descartó Jose.</p>
 </tr>
 </tbody>
 </table>
-<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">Descartada el 28/11</ac:parameter><ac:rich-text-body><p>Jose la consideró eficaz pero poco elegante, poco escalable y no alineada con la separación de
-responsabilidades. Ver <ac:link ac:anchor="t1-decision"><ac:plain-text-link-body><![CDATA[la decisión]]></ac:plain-text-link-body></ac:link> y <ac:link ac:anchor="t1-comparacion"><ac:plain-text-link-body><![CDATA[la comparación]]></ac:plain-text-link-body></ac:link>.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">Descartada el 28/11</ac:parameter><ac:rich-text-body><p>Jose la consideró eficaz pero poco elegante, poco escalable y no alineada con la separación de responsabilidades. Ver <ac:link ac:anchor="t1-decision"><ac:plain-text-link-body><![CDATA[la decisión]]></ac:plain-text-link-body></ac:link> y <ac:link ac:anchor="t1-comparacion"><ac:plain-text-link-body><![CDATA[la comparación]]></ac:plain-text-link-body></ac:link>.</p></ac:rich-text-body></ac:structured-macro>
 <ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: despliegue y alcance</ac:parameter><ac:rich-text-body><ul>
-<li><strong>Job en cola:</strong> <code>GenerateMonthlyStatementJob</code> es <code>ShouldQueue</code>. Debe seguir recibiendo
-  <code>userId</code> con la misma firma; si se renombra lo que usa, los jobs ya serializados pueden
-  fallar al procesarse. En local no se ve (cola <code>sync</code>).</li>
-<li><strong>"El periodo":</strong> el ticket habla del periodo contable, pero el dashboard suma todo el
-  histórico. Se documenta como supuesto; no se cambia sin pedido.</li>
+<li><strong>Job en cola:</strong> <code>GenerateMonthlyStatementJob</code> es <code>ShouldQueue</code>. Debe seguir recibiendo <code>userId</code> con la misma firma; si se renombra lo que usa, los jobs ya serializados pueden fallar al procesarse. En local no se ve (cola <code>sync</code>).</li>
+<li><strong>"El periodo":</strong> el ticket habla del periodo contable, pero el dashboard suma todo el histórico. Se documenta como supuesto; no se cambia sin pedido.</li>
 <li>Solo cuenta <code>status = paid</code>: pending y failed quedan fuera, correcto.</li>
-<li>Código: <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Services/DashboardService.php">DashboardService</a> ·
-  <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Jobs/GenerateMonthlyStatementJob.php">el job</a> · <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/tests/Feature/DashboardTest.php">DashboardTest</a></li>
+<li>Código: <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Services/DashboardService.php">DashboardService</a> · <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Jobs/GenerateMonthlyStatementJob.php">el job</a> · <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/tests/Feature/DashboardTest.php">DashboardTest</a></li>
 </ul></ac:rich-text-body></ac:structured-macro>
 <h3>Decisión de Jose: Repository + Strategy <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">t1-decision</ac:parameter></ac:structured-macro></h3>
 <ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">📌 Por qué</ac:parameter><ac:rich-text-body><ul>
-<li>El cálculo de pagos <strong>no es del dashboard</strong>: es una operación de pagos. Va en un
-  <ac:link ac:anchor="g-repo"><ac:plain-text-link-body><![CDATA[repositorio]]></ac:plain-text-link-body></ac:link> de pagos, desacoplado de quien lo use.</li>
-<li><code>DashboardService</code> hace solo cosas del dashboard. El estado de cuenta tiene <strong>su propio
-  servicio</strong> (<code>MonthlyStatementService</code>): el job deja de depender del dashboard.</li>
-<li>Los dos necesitan "sumar pagos" con <strong>reglas distintas</strong> (neto y bruto): eso es una
-  <ac:link ac:anchor="g-strategy"><ac:plain-text-link-body><![CDATA[estrategia]]></ac:plain-text-link-body></ac:link> que cada consumidor elige.</li>
-<li>Una variante nueva se agrega <strong>sin tocar a los consumidores existentes</strong> ni sus reglas de
-  negocio (<ac:link ac:anchor="g-ocp"><ac:plain-text-link-body><![CDATA[principio abierto/cerrado]]></ac:plain-text-link-body></ac:link>).</li>
+<li>El cálculo de pagos <strong>no es del dashboard</strong>: es una operación de pagos. Va en un <ac:link ac:anchor="g-repo"><ac:plain-text-link-body><![CDATA[repositorio]]></ac:plain-text-link-body></ac:link> de pagos, desacoplado de quien lo use.</li>
+<li><code>DashboardService</code> hace solo cosas del dashboard. El estado de cuenta tiene <strong>su propio servicio</strong> (<code>MonthlyStatementService</code>): el job deja de depender del dashboard.</li>
+<li>Los dos necesitan "sumar pagos" con <strong>reglas distintas</strong> (neto y bruto): eso es una <ac:link ac:anchor="g-strategy"><ac:plain-text-link-body><![CDATA[estrategia]]></ac:plain-text-link-body></ac:link> que cada consumidor elige.</li>
+<li>Una variante nueva se agrega <strong>sin tocar a los consumidores existentes</strong> ni sus reglas de negocio (<ac:link ac:anchor="g-ocp"><ac:plain-text-link-body><![CDATA[principio abierto/cerrado]]></ac:plain-text-link-body></ac:link>).</li>
 <li><strong>Sin estrategia por defecto</strong>: es información contable, cada consumidor declara qué necesita.</li>
 </ul></ac:rich-text-body></ac:structured-macro>
 <h4>Antes y después</h4>
 <ac:image ac:align="center" ac:width="860" ac:alt="Antes y después de la decisión"><ri:attachment ri:filename="t1-antes-despues.png" /></ac:image>
-<p>Antes, dos consumidores con reglas distintas compartían un método del dashboard que no aplicaba
-ninguna regla. Ahora cada uno tiene su servicio y declara su regla; los dos llegan a los datos
-por la misma interfaz.</p>
+<p>Antes, dos consumidores con reglas distintas compartían un método del dashboard que no aplicaba ninguna regla. Ahora cada uno tiene su servicio y declara su regla; los dos llegan a los datos por la misma interfaz.</p>
 <h4>Cómo encajan las piezas</h4>
 <ac:image ac:align="center" ac:width="860" ac:alt="Clases e interfaces de la solución"><ri:attachment ri:filename="t1-solucion-clases.png" /></ac:image>
 <table>
@@ -202,8 +183,7 @@ por la misma interfaz.</p>
 </table>
 <h4>Cómo se calcula cada número</h4>
 <ac:image ac:align="center" ac:width="860" ac:alt="Recorrido de cada consumidor con los datos del seeder"><ri:attachment ri:filename="t1-solucion-flujo.png" /></ac:image>
-<p>Mismos datos, dos reglas: el dashboard muestra <strong>120.000</strong> (neto) y el estado de cuenta de
-Carla de noviembre reporta <strong>30.000</strong> (bruto, su pago cancelado incluido).</p>
+<p>Mismos datos, dos reglas: el dashboard muestra <strong>120.000</strong> (neto) y el estado de cuenta de Carla de noviembre reporta <strong>30.000</strong> (bruto, su pago cancelado incluido).</p>
 <h4>Lo que se revisó antes de implementar</h4>
 <table>
 <thead>
@@ -243,9 +223,7 @@ Carla de noviembre reporta <strong>30.000</strong> (bruto, su pago cancelado inc
 </table>
 <h4>Agregar una variante mañana</h4>
 <ac:image ac:align="center" ac:width="860" ac:alt="Ejemplo de extensión sin tocar lo existente"><ri:attachment ri:filename="t1-extension.png" /></ac:image>
-<p>Si contabilidad pidiera "solo cancelados" para las notas de crédito, se agrega una estrategia y
-un consumidor nuevos. El repositorio, las estrategias existentes y sus consumidores no se tocan.
-Es un ejemplo para mostrar el diseño: <strong>no está implementado</strong>.</p>
+<p>Si contabilidad pidiera "solo cancelados" para las notas de crédito, se agrega una estrategia y un consumidor nuevos. El repositorio, las estrategias existentes y sus consumidores no se tocan. Es un ejemplo para mostrar el diseño: <strong>no está implementado</strong>.</p>
 <h4>Tests</h4>
 <table>
 <thead>
@@ -269,21 +247,13 @@ Es un ejemplo para mostrar el diseño: <strong>no está implementado</strong>.</
 </tr>
 </tbody>
 </table>
-<p>Resultado: <strong>23 tests en verde</strong> (30 aserciones), <ac:link ac:anchor="g-pint"><ac:plain-text-link-body><![CDATA[Pint]]></ac:plain-text-link-body></ac:link> en verde en todo el proyecto.
-Los tests se escribieron antes de cada cambio, en dos ciclos: 14 en rojo antes del arreglo y 3
-de 5 casos en rojo antes de la validación del período.</p>
+<p>Resultado: <strong>23 tests en verde</strong> (30 aserciones), <ac:link ac:anchor="g-pint"><ac:plain-text-link-body><![CDATA[Pint]]></ac:plain-text-link-body></ac:link> en verde en todo el proyecto. Los tests se escribieron antes de cada cambio, en dos ciclos: 14 en rojo antes del arreglo y 3 de 5 casos en rojo antes de la validación del período.</p>
 <ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: decisiones finas y verificaciones extra</ac:parameter><ac:rich-text-body><ul>
-<li><strong>Exclusión explícita:</strong> <code>ExcludeCancelledStrategy</code> llama a <code>withoutTrashed()</code> aunque el scope
-  global ya excluya: la regla no depende de un comportamiento implícito del modelo.</li>
-<li><strong>Compatibilidad del job:</strong> <code>period</code> se declara como propiedad con valor por defecto, no
-  promovida en el constructor. Un job serializado antes del deploy no trae <code>period</code>; promovida,
-  quedaría sin inicializar y fallaría al leerla. Verificado deserializando un payload viejo.</li>
-<li><strong>Prueba de mutación:</strong> si se cambia la estrategia del dashboard por la del bruto, fallan 3
-  tests. Los tests detectan que alguien "unifique" las reglas.</li>
-<li><strong>Período:</strong> <code>Carbon::createFromFormat('!Y-m')</code> fija el día 1 y evita el desborde de fin de
-  mes (p. ej. pedir febrero un día 31).</li>
-<li><strong>Fuera de alcance, documentado:</strong> el dashboard sigue sumando todo el histórico (el ticket
-  habla de "el periodo"); no se cambia sin un pedido explícito.</li>
+<li><strong>Exclusión explícita:</strong> <code>ExcludeCancelledStrategy</code> llama a <code>withoutTrashed()</code> aunque el scope global ya excluya: la regla no depende de un comportamiento implícito del modelo.</li>
+<li><strong>Compatibilidad del job:</strong> <code>period</code> se declara como propiedad con valor por defecto, no promovida en el constructor. Un job serializado antes del deploy no trae <code>period</code>; promovida, quedaría sin inicializar y fallaría al leerla. Verificado deserializando un payload viejo.</li>
+<li><strong>Prueba de mutación:</strong> si se cambia la estrategia del dashboard por la del bruto, fallan 3 tests. Los tests detectan que alguien "unifique" las reglas.</li>
+<li><strong>Período:</strong> <code>Carbon::createFromFormat('!Y-m')</code> fija el día 1 y evita el desborde de fin de mes (p. ej. pedir febrero un día 31).</li>
+<li><strong>Fuera de alcance, documentado:</strong> el dashboard sigue sumando todo el histórico (el ticket habla de "el periodo"); no se cambia sin un pedido explícito.</li>
 </ul></ac:rich-text-body></ac:structured-macro>
 <h3>Comparación de las dos soluciones <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">t1-comparacion</ac:parameter></ac:structured-macro></h3>
 <table>
@@ -381,16 +351,11 @@ de 5 casos en rojo antes de la validación del período.</p>
 </tr>
 </tbody>
 </table></ac:rich-text-body></ac:structured-macro>
-<p><strong>La regla:</strong> un usuario tiene cobertura activa si su <strong>plan más reciente</strong> está <strong>pagado</strong> y
-<strong>no venció</strong>. Vence <strong>al final del día</strong> de la fecha de vencimiento.</p>
-<p><strong>Qué falta construir:</strong> <code>isCoverageActive()</code> y <code>currentExpiration()</code> en el service, el
-endpoint <code>GET /api/users/{user}/coverage</code>, el componente <code>CoverageBadge.vue</code> (active ·
-expiring_soon · expired · loading · error) y los tests de casos límite.</p>
+<p><strong>La regla:</strong> un usuario tiene cobertura activa si su <strong>plan más reciente</strong> está <strong>pagado</strong> y <strong>no venció</strong>. Vence <strong>al final del día</strong> de la fecha de vencimiento.</p>
+<p><strong>Qué falta construir:</strong> <code>isCoverageActive()</code> y <code>currentExpiration()</code> en el service, el endpoint <code>GET /api/users/{user}/coverage</code>, el componente <code>CoverageBadge.vue</code> (active · expiring_soon · expired · loading · error) y los tests de casos límite.</p>
 <ac:image ac:align="center" ac:width="860" ac:alt="La regla como diagrama de flujo, con sus puntos ambiguos"><ri:attachment ri:filename="t2-regla.png" /></ac:image>
-<p>Cada rombo o caja violeta (◆) es un punto donde <strong>la regla admite más de una lectura</strong>. La
-prueba pide decidir y justificar cada uno.</p>
-<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">Diagrama del análisis inicial</ac:parameter><ac:rich-text-body><p>Este es el diagrama <strong>antes</strong> de decidir y se conserva sin cambios como registro. La versión con
-las decisiones tomadas está en <ac:link ac:anchor="t2-regla-decidida"><ac:plain-text-link-body><![CDATA[La regla con las decisiones tomadas]]></ac:plain-text-link-body></ac:link>.</p></ac:rich-text-body></ac:structured-macro>
+<p>Cada rombo o caja violeta (◆) es un punto donde <strong>la regla admite más de una lectura</strong>. La prueba pide decidir y justificar cada uno.</p>
+<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">Diagrama del análisis inicial</ac:parameter><ac:rich-text-body><p>Este es el diagrama <strong>antes</strong> de decidir y se conserva sin cambios como registro. La versión con las decisiones tomadas está en <ac:link ac:anchor="t2-regla-decidida"><ac:plain-text-link-body><![CDATA[La regla con las decisiones tomadas]]></ac:plain-text-link-body></ac:link>.</p></ac:rich-text-body></ac:structured-macro>
 <h3>Los datos de prueba (seeder)</h3>
 <ac:image ac:align="center" ac:width="860" ac:alt="Vencimientos del seeder respecto de hoy"><ri:attachment ri:filename="seeder.png" /></ac:image>
 <table>
@@ -532,12 +497,9 @@ las decisiones tomadas está en <ac:link ac:anchor="t2-regla-decidida"><ac:plain
 </tr>
 </tbody>
 </table>
-<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">🧩 Las decide Jose</ac:parameter><ac:rich-text-body><p>Cada decisión va a <code>SOLUCION.md</code> con lo elegido, las alternativas y el porqué. Es parte
-de lo que se evalúa.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="note"><ac:parameter ac:name="title">🧩 Las decide Jose</ac:parameter><ac:rich-text-body><p>Cada decisión va a <code>SOLUCION.md</code> con lo elegido, las alternativas y el porqué. Es parte de lo que se evalúa.</p></ac:rich-text-body></ac:structured-macro>
 <h3>Investigación por decisión <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">t2-investigacion</ac:parameter></ac:structured-macro></h3>
-<p>Cada decisión se investigó (otros sistemas, Laravel y el marco contable y administrativo de
-México 2026). La matriz completa, el detalle y las fuentes están en una página propia:
-<strong><ac:link><ri:page ri:content-title="Tarea 2 · Investigación de decisiones de negocio" /><ac:plain-text-link-body><![CDATA[Tarea 2 · Investigación de decisiones de negocio]]></ac:plain-text-link-body></ac:link></strong>.</p>
+<p>Cada decisión se investigó (otros sistemas, Laravel y el marco contable y administrativo de México 2026). La matriz completa, el detalle y las fuentes están en una página propia: <strong><ac:link><ri:page ri:content-title="Tarea 2 · Investigación de decisiones de negocio" /><ac:plain-text-link-body><![CDATA[Tarea 2 · Investigación de decisiones de negocio]]></ac:plain-text-link-body></ac:link></strong>.</p>
 <table>
 <thead>
 <tr>
@@ -590,10 +552,7 @@ México 2026). La matriz completa, el detalle y las fuentes están en una págin
 </tbody>
 </table>
 <h3>La regla con las decisiones tomadas <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">t2-regla-decidida</ac:parameter></ac:structured-macro></h3>
-<ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">✅ Trabajo del 28/11: las ocho decisiones, aplicadas</ac:parameter><ac:rich-text-body><p>Jose resolvió D1–D8 una por una sobre la
-<ac:link><ri:page ri:content-title="Tarea 2 · Investigación de decisiones de negocio" /><ac:plain-text-link-body><![CDATA[investigación]]></ac:plain-text-link-body></ac:link>. Este diagrama es
-<strong>nuevo</strong>: muestra la regla completa ya sin ambigüedades. El del análisis inicial queda arriba
-como registro.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">✅ Trabajo del 28/11: las ocho decisiones, aplicadas</ac:parameter><ac:rich-text-body><p>Jose resolvió D1–D8 una por una sobre la <ac:link><ri:page ri:content-title="Tarea 2 · Investigación de decisiones de negocio" /><ac:plain-text-link-body><![CDATA[investigación]]></ac:plain-text-link-body></ac:link>. Este diagrama es <strong>nuevo</strong>: muestra la regla completa ya sin ambigüedades. El del análisis inicial queda arriba como registro.</p></ac:rich-text-body></ac:structured-macro>
 <ac:image ac:align="center" ac:width="860" ac:alt="Regla de cobertura con las decisiones tomadas"><ri:attachment ri:filename="t2-regla-decidida.png" /></ac:image>
 <table>
 <thead>
@@ -688,19 +647,12 @@ como registro.</p></ac:rich-text-body></ac:structured-macro>
 </tr>
 </tbody>
 </table>
-<ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">🧩 Diseño de la solución</ac:parameter><ac:rich-text-body><p>Componentes, métodos, contrato del endpoint, constantes, badge y pruebas:
-<ac:link><ri:page ri:content-title="Tarea 2 · Diseño de la solución" /><ac:plain-text-link-body><![CDATA[Tarea 2 · Diseño de la solución]]></ac:plain-text-link-body></ac:link>.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">🧩 Diseño de la solución</ac:parameter><ac:rich-text-body><p>Componentes, métodos, contrato del endpoint, constantes, badge y pruebas: <ac:link><ri:page ri:content-title="Tarea 2 · Diseño de la solución" /><ac:plain-text-link-body><![CDATA[Tarea 2 · Diseño de la solución]]></ac:plain-text-link-body></ac:link>.</p></ac:rich-text-body></ac:structured-macro>
 <ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">Para seniors: implementación y tests</ac:parameter><ac:rich-text-body><ul>
-<li>Un solo punto en el service resuelve "el plan más reciente" y la comparación de fechas
-  (<code>Carbon::today()</code> / <code>endOfDay()</code> según D3), para que endpoint y comando no diverjan.</li>
-<li>Tests con <code>Carbon::setTestNow()</code>: vence hoy, venció ayer, a 7 y a 8 días, 23:59:59 contra
-  00:00 del día siguiente, impago más reciente, sin planes, varios planes, formato del
-  endpoint y 404.</li>
-<li>Componente: <code>loading</code> hasta que termine el pedido; manejar respuesta no OK y error de red;
-  una fecha <code>YYYY-MM-DD</code> con <code>new Date()</code> se interpreta en UTC y puede mostrar un día menos.</li>
-<li>Código: <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Services/CoverageService.php">CoverageService</a> ·
-  <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Models/Coverage.php">Coverage</a> · <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/database/seeders/DemoSeeder.php">DemoSeeder</a> ·
-  <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/resources/js/components/CoverageBadge.vue">CoverageBadge.vue</a></li>
+<li>Un solo punto en el service resuelve "el plan más reciente" y la comparación de fechas (<code>Carbon::today()</code> / <code>endOfDay()</code> según D3), para que endpoint y comando no diverjan.</li>
+<li>Tests con <code>Carbon::setTestNow()</code>: vence hoy, venció ayer, a 7 y a 8 días, 23:59:59 contra 00:00 del día siguiente, impago más reciente, sin planes, varios planes, formato del endpoint y 404.</li>
+<li>Componente: <code>loading</code> hasta que termine el pedido; manejar respuesta no OK y error de red; una fecha <code>YYYY-MM-DD</code> con <code>new Date()</code> se interpreta en UTC y puede mostrar un día menos.</li>
+<li>Código: <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Services/CoverageService.php">CoverageService</a> · <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/app/Models/Coverage.php">Coverage</a> · <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/database/seeders/DemoSeeder.php">DemoSeeder</a> · <a href="https://github.com/pjvgit/prueba-lexcore-edwin-mogollon/blob/main/resources/js/components/CoverageBadge.vue">CoverageBadge.vue</a></li>
 </ul></ac:rich-text-body></ac:structured-macro>
 <h2>Tarea 3 · Pregunta de criterio</h2>
 <ac:structured-macro ac:name="info"><ac:parameter ac:name="title">📌 Resumen ejecutivo</ac:parameter><ac:rich-text-body><table>
@@ -737,8 +689,7 @@ como registro.</p></ac:rich-text-body></ac:structured-macro>
 </tr>
 </tbody>
 </table></ac:rich-text-body></ac:structured-macro>
-<p><strong>El problema:</strong> un proceso nocturno revisa 50.000 usuarios y avisa por correo a quienes les
-vence la cobertura en 7 días. Hay cuatro soluciones, las cuatro funcionan hoy.</p>
+<p><strong>El problema:</strong> un proceso nocturno revisa 50.000 usuarios y avisa por correo a quienes les vence la cobertura en 7 días. Hay cuatro soluciones, las cuatro funcionan hoy.</p>
 <ac:image ac:align="center" ac:width="860" ac:alt="Las cuatro opciones"><ri:attachment ri:filename="t3-opciones.png" /></ac:image>
 <table>
 <thead>
@@ -772,16 +723,11 @@ vence la cobertura en 7 días. Hay cuatro soluciones, las cuatro funcionan hoy.<
 <li>Qué se rompe primero en las otras tres con <strong>500.000</strong> usuarios.</li>
 <li>Qué le falta a la elegida: observabilidad, reintentos, <ac:link ac:anchor="g-idem"><ac:plain-text-link-body><![CDATA[idempotencia]]></ac:plain-text-link-body></ac:link>.</li>
 </ol>
-<p>Criterios para comparar: 🧠 memoria · ⏱️ tiempo total · 📮 límite de envíos del proveedor ·
-🔁 reintentos · 📬 doble envío · 📈 métricas y alertas.</p>
+<p>Criterios para comparar: 🧠 memoria · ⏱️ tiempo total · 📮 límite de envíos del proveedor · 🔁 reintentos · 📬 doble envío · 📈 métricas y alertas.</p>
 <h3>La decisión de Jose: C con el filtro de B <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">t3-decision</ac:parameter></ac:structured-macro></h3>
 <ac:image ac:align="center" ac:width="860" ac:alt="Flujo del aviso nocturno con la opción elegida"><ri:attachment ri:filename="t3-plan-flujo.png" /></ac:image>
-<p><strong>Su idea:</strong> la base filtra y devuelve solo los IDs de los usuarios a notificar, paginados con
-<code>chunkById</code> en bloques de 500 (los bloques son solo de lectura). Por cada ID se despacha un job que
-recibe únicamente ese ID, busca sus datos, valida que el usuario siga cumpliendo y envía. Los jobs van
-a una cola compartida por los workers de todos los servidores.</p>
-<p><strong>Sus argumentos:</strong> separar la identificación de los destinatarios del envío, y aislar los fallos:
-si falla un correo se reintenta solo ese job, sin reprocesar el bloque ni afectar al resto.</p>
+<p><strong>Su idea:</strong> la base filtra y devuelve solo los IDs de los usuarios a notificar, paginados con <code>chunkById</code> en bloques de 500 (los bloques son solo de lectura). Por cada ID se despacha un job que recibe únicamente ese ID, busca sus datos, valida que el usuario siga cumpliendo y envía. Los jobs van a una cola compartida por los workers de todos los servidores.</p>
+<p><strong>Sus argumentos:</strong> separar la identificación de los destinatarios del envío, y aislar los fallos: si falla un correo se reintenta solo ese job, sin reprocesar el bloque ni afectar al resto.</p>
 <table>
 <thead>
 <tr>
@@ -818,21 +764,10 @@ si falla un correo se reintenta solo ese job, sin reprocesar el bloque ni afecta
 </tr>
 </tbody>
 </table>
-<p><strong>Aportes del agente que Jose aceptó:</strong> la consulta como superconjunto barato y la regla exacta en el
-job (no se copia a SQL); idempotencia por usuario, vencimiento y noche; <code>onOneServer()</code>; rate limit
-global; distinguir errores temporales de permanentes. <strong>Frecuencia, confirmada por Jose:</strong> el proceso
-corre cada noche y avisa todos los días a quienes están en la ventana de 7 días, como dice el enunciado.</p>
-<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">📐 Plan de implementación</ac:parameter><ac:rich-text-body><p>Archivos, infraestructura, Docker, Redis, colas, consultas e índices, concurrencia, reintentos,
-observabilidad, pruebas con 50.000 y 500.000 usuarios, comandos y criterios de aceptación:
-<ac:link><ri:page ri:content-title="Tarea 3 · Plan de implementación" /><ac:plain-text-link-body><![CDATA[Tarea 3 · Plan de implementación]]></ac:plain-text-link-body></ac:link>. <strong>Alcance acordado:
-documentar, no implementar.</strong></p></ac:rich-text-body></ac:structured-macro>
+<p><strong>Aportes del agente que Jose aceptó:</strong> la consulta como superconjunto barato y la regla exacta en el job (no se copia a SQL); idempotencia por usuario, vencimiento y noche; <code>onOneServer()</code>; rate limit global; distinguir errores temporales de permanentes. <strong>Frecuencia, confirmada por Jose:</strong> el proceso corre cada noche y avisa todos los días a quienes están en la ventana de 7 días, como dice el enunciado.</p>
+<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">📐 Plan de implementación</ac:parameter><ac:rich-text-body><p>Archivos, infraestructura, Docker, Redis, colas, consultas e índices, concurrencia, reintentos, observabilidad, pruebas con 50.000 y 500.000 usuarios, comandos y criterios de aceptación: <ac:link><ri:page ri:content-title="Tarea 3 · Plan de implementación" /><ac:plain-text-link-body><![CDATA[Tarea 3 · Plan de implementación]]></ac:plain-text-link-body></ac:link>. <strong>Alcance acordado: documentar, no implementar.</strong></p></ac:rich-text-body></ac:structured-macro>
 <h2>Setup: se respeta el versionado</h2>
-<p><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro> El <code>composer.lock</code> de la prueba exige PHP ≥ 8.4.1 aunque <code>composer.json</code>
-diga <code>^8.3</code>. Como en un sistema legacy no sabemos qué tiene el servidor ni si actualizar
-rompe algo, <strong>se adapta el entorno, no el proyecto</strong>: <code>composer install</code> sobre PHP ≥ 8.4.1,
-nunca <code>composer update</code>. <strong>Corre en Docker con PHP 8.4.28</strong> (receta dentro del proyecto, lock
-intacto, suite en verde). La inconsistencia y la receta se documentan en el PR. Detalle en
-<ac:link><ri:page ri:content-title="Análisis técnico del repo" /><ac:plain-text-link-body><![CDATA[Análisis técnico del repo]]></ac:plain-text-link-body></ac:link>.</p>
+<p><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">DECIDIDO</ac:parameter></ac:structured-macro> El <code>composer.lock</code> de la prueba exige PHP ≥ 8.4.1 aunque <code>composer.json</code> diga <code>^8.3</code>. Como en un sistema legacy no sabemos qué tiene el servidor ni si actualizar rompe algo, <strong>se adapta el entorno, no el proyecto</strong>: <code>composer install</code> sobre PHP ≥ 8.4.1, nunca <code>composer update</code>. <strong>Corre en Docker con PHP 8.4.28</strong> (receta dentro del proyecto, lock intacto, suite en verde). La inconsistencia y la receta se documentan en el PR. Detalle en <ac:link><ri:page ri:content-title="Análisis técnico del repo" /><ac:plain-text-link-body><![CDATA[Análisis técnico del repo]]></ac:plain-text-link-body></ac:link>.</p>
 <h2>Glosario</h2>
 <ul>
 <li><strong>Abierto/cerrado</strong> <ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">g-ocp</ac:parameter></ac:structured-macro>: principio de diseño: se agrega comportamiento nuevo sin modificar el código que ya funciona.</li>
