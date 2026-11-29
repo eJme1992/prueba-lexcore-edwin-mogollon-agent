@@ -384,3 +384,12 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
   SMTP que usa el plan.
 - **Entregables:** SOLUCION.md §Tarea 3 (431 palabras, una cuartilla) y la página "Tarea 3 · Plan de
   implementación", escrita para que otra persona o un modelo más económico la ejecute sin volver a decidir.
+
+### #21 · 2026-11-28 · Tarea 3: la respuesta no entraba en una cuartilla
+- **Pedido de Jose:** verificar que la Tarea 3 sea una respuesta escrita de máximo una cuartilla.
+- **Error de la IA:** había dado por buena una versión de 431 palabras (2.641 caracteres) tomando como
+  medida una hoja carta a espacio simple. La convención en español es de ~1.700 caracteres o 200–250 palabras.
+- **Corrección:** la IA propuso una versión de ~215 palabras con todos los argumentos de Jose; Jose la
+  aprobó y pidió agregar en el punto 3 el link a la Tarea 3 de "Análisis de la tarea". Resultado:
+  214 palabras. El link al plan sale de la sección de arriba para no pasar el límite; el plan queda
+  enlazado desde esa página.
