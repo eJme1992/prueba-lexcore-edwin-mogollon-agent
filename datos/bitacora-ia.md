@@ -471,3 +471,11 @@ reglas: `flujos/bitacora.md`. Solo intercambios reales.
 - **Nota:** los dos primeros commits heredan los 3 archivos originales que no pasan Pint; se corrigen
   en el commit del arreglo de SOP-114, como decidió Jose (#12).
 - **Pendiente de Jose:** quién ejecuta los commits (la regla vigente dice que los hace él) y el push.
+
+### #29 · 2026-11-28 · Commits en el repo real y verificación de la rama
+- **Decisión de Jose:** "los commits los indico yo, más los corres vos"; dejar la coautoría de la IA en
+  los mensajes.
+- **Qué hizo la IA:** corrió `commits.sh` en el repo real: rama `solucion/edwin-mogollon`, 9 commits,
+  árbol limpio, sin push. Verificación final sobre la rama: 50 tests en verde (80 aserciones), Pint en
+  verde en 51 archivos, dashboard 120.000 y cobertura de los 4 usuarios del seeder como se esperaba.
+- **Pendiente:** push único y PR, solo con la aprobación explícita de Jose.

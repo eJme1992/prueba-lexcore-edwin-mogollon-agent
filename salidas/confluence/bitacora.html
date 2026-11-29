@@ -209,6 +209,13 @@
 <td>9 commits verificados en una copia, suite en verde en cada uno</td>
 <td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
 </tr>
+<tr>
+<td>29</td>
+<td>28/11</td>
+<td>Commits en el repo real y verificación de la rama</td>
+<td>9 commits sin push; suite, Pint y endpoints en verde</td>
+<td><ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">HECHO</ac:parameter></ac:structured-macro></td>
+</tr>
 </tbody>
 </table>
 <ac:structured-macro ac:name="tip"><ac:parameter ac:name="title">Por qué hay tantas entradas antes del código</ac:parameter><ac:rich-text-body><p>Primero quise que el agente manejara herramientas y documentara con claridad: si se puede escribir el problema, se tiene más de la mitad del trabajo para resolverlo. Desde la #9 el proyecto corre; la #10 es la primera tarea resuelta.</p></ac:rich-text-body></ac:structured-macro>
@@ -463,4 +470,10 @@
 <li><strong>Verificación:</strong> el script se corrió en una copia descartable dentro del contenedor (el repo real quedó en <code>main</code>, intacto). La suite queda en verde en los 9 commits (5 → 11 → 23 → 28 → 50 tests); el árbol final es idéntico al de trabajo; autor Edwin Mogollón en todos.</li>
 <li><strong>Nota:</strong> los dos primeros commits heredan los 3 archivos originales que no pasan Pint; se corrigen en el commit del arreglo de SOP-114, como decidió Jose (#12).</li>
 <li><strong>Pendiente de Jose:</strong> quién ejecuta los commits (la regla vigente dice que los hace él) y el push.</li>
+</ul>
+<h3>#29 · 2026-11-28 · Commits en el repo real y verificación de la rama</h3>
+<ul>
+<li><strong>Decisión de Jose:</strong> "los commits los indico yo, más los corres vos"; dejar la coautoría de la IA en los mensajes.</li>
+<li><strong>Qué hizo la IA:</strong> corrió <code>commits.sh</code> en el repo real: rama <code>solucion/edwin-mogollon</code>, 9 commits, árbol limpio, sin push. Verificación final sobre la rama: 50 tests en verde (80 aserciones), Pint en verde en 51 archivos, dashboard 120.000 y cobertura de los 4 usuarios del seeder como se esperaba.</li>
+<li><strong>Pendiente:</strong> push único y PR, solo con la aprobación explícita de Jose.</li>
 </ul>

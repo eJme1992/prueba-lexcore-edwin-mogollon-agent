@@ -38,4 +38,4 @@ Actualizado: 2026-11-27
 Entorno listo. Pendiente: hook de suite antes de commit (Jose dijo sí, sin aplicar), commit del repo del agente, decisiones D1–D8 y opción de la Tarea 3. Después, Tarea 1 con la skill `depurar`.
 
 ## Siguiente
-Las tres tareas están resueltas. Paso final en curso: agente subido a GitHub y bitácora en SOLUCION.md (hecho); falta verificar permisos en el repo de la prueba, rama, commits (Jose), PR y push con aprobación explícita.
+Las tres tareas están resueltas. Paso final en curso: agente subido a GitHub y bitácora en SOLUCION.md (hecho); permisos verificados (eJme1992 con push); rama solucion/edwin-mogollon con 9 commits, verificada. Falta: push único y PR (salidas/entrega/pr.md) con aprobación explícita de Jose.

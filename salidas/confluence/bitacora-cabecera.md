@@ -44,6 +44,7 @@ que la IA propuso algo y decidí otra cosa, con un motivo. El conteo es manual, 
 | 26 | 28/11 | Cortes de línea en todas las páginas | render corregido con OK de Jose; 1 error de la IA atrapado por los tests | {{estado:HECHO}} |
 | 27 | 28/11 | Bitácora dentro de SOLUCION.md y push del agente | tabla de 14 entradas con link a la completa; agente al día en GitHub | {{estado:HECHO}} |
 | 28 | 28/11 | Paso final: rama, commits y descripción del PR | 9 commits verificados en una copia, suite en verde en cada uno | {{estado:HECHO}} |
+| 29 | 28/11 | Commits en el repo real y verificación de la rama | 9 commits sin push; suite, Pint y endpoints en verde | {{estado:HECHO}} |
 
 > [!TIP] Por qué hay tantas entradas antes del código
 > Primero quise que el agente manejara herramientas y documentara con claridad: si se puede
